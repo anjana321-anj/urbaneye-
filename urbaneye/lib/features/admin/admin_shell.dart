@@ -15,6 +15,8 @@ import 'admin_dashboard.dart';
 import 'admin_insights.dart';
 import 'admin_ops.dart';
 import 'admin_reports.dart';
+import '../streetlight/streetlight_admin_dashboard.dart';
+import '../traffic/forward_to_traffic_police.dart';
 
 class AdminNav extends ChangeNotifier {
   String page = 'dashboard';
@@ -53,10 +55,11 @@ class _Item {
 const _items = [
   _Item('dashboard', Icons.space_dashboard_outlined, 'Dashboard'),
   _Item('reports', Icons.inbox_outlined, 'Reports'),
+  _Item('streetlights', Icons.lightbulb_outline_rounded, 'Streetlights Maintenance'),
+  _Item('traffic', Icons.local_police_outlined, 'Traffic Police Forwarding'),
   _Item('waste', Icons.delete_outline_rounded, 'Waste Management'),
   _Item('reports', Icons.local_parking_rounded, 'Illegal Parking', cat: ReportCategory.parking),
   _Item('reports', Icons.water_drop_outlined, 'Water Leakage', cat: ReportCategory.water),
-  _Item('reports', Icons.lightbulb_outline_rounded, 'Streetlights', cat: ReportCategory.streetlight),
   _Item('reports', Icons.foundation_rounded, 'Infrastructure', cat: ReportCategory.infrastructure),
   _Item('reports', Icons.add_road_rounded, 'Road Conditions', cat: ReportCategory.road),
   _Item('users', Icons.people_outline_rounded, 'Users', perm: Perm.manageUsers),
@@ -90,6 +93,8 @@ class _AdminBody extends StatelessWidget {
       key: ValueKey('${nav.page}:${nav.category?.name}'),
       child: switch (nav.page) {
         'reports' => AdminReportsPage(category: nav.category),
+        'streetlights' => const StreetlightAdminDashboard(),
+        'traffic' => const ForwardToTrafficPolicePage(),
         'waste' => const AdminWastePage(),
         'teams' => const AdminTeamsPage(),
         'analytics' => const AdminAnalyticsPage(),
