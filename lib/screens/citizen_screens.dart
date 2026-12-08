@@ -32,6 +32,7 @@ class _CitizenHomeState extends ConsumerState<CitizenHome> {
     final tabs = [const PublicFeed(), const MyReports()];
     return Scaffold(
       appBar: AppBar(title: const Text('UrbanEye'), actions: [
+        IconButton(tooltip: 'Collection schedule', icon: const Icon(Icons.local_shipping_outlined), onPressed: () => context.push('/citizen/schedule')),
         IconButton(icon: const Icon(Icons.notifications), onPressed: () => context.push('/notifications')),
         IconButton(icon: const Icon(Icons.logout), onPressed: () => ref.read(authServiceProvider).signOut()),
       ]),
