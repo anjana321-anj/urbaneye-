@@ -79,7 +79,11 @@ class _AdminState extends ConsumerState<AdminDashboard> {
         : svc.department(dept);
     final subOptions = AppConstants.categories.firstWhere((c) => c.department == dept, orElse: () => AppConstants.categories.first).subs;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.workerMode ? 'My tasks' : '$dept Admin'), actions: [IconButton(icon: const Icon(Icons.logout), onPressed: () => ref.read(authServiceProvider).signOut())]),
+      appBar: AppBar(title: Text(widget.workerMode ? 'My tasks' : '$dept Admin'), actions: [
+        // US-25: Waste admin edits ward-wise collection schedules
+        if (isWaste && !widget.workerMode)
+          IconButton(tooltip: 'Collection schedules', icon: const Icon(Icons.local_shipping_outlined), onPressed: () => context.push('/admin/schedule')),
+        IconButton(icon: const Icon(Icons.logout), onPressed: () => ref.read(authServiceProvider).signOut())]),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: q.snapshots(),
         builder: (c, s) {

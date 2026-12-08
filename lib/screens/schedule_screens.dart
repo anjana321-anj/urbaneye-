@@ -124,3 +124,138 @@ class _Week extends StatelessWidget {
     ]);
   }
 }
+
+/// US-25.2: Waste Management admin adds and edits the schedule of every ward.
+class ManageSchedulesScreen extends ConsumerWidget {
+  const ManageSchedulesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final me = ref.watch(currentUserProvider).value;
+    if (me == null || !(me.isSuper || (me.isAdmin && me.department == 'Waste Management'))) {
+      return Scaffold(appBar: AppBar(), body: const EmptyStateWidget('Only the Waste Management admin can edit schedules'));
+    }
+    return Scaffold(
+      appBar: AppBar(title: const Text('Collection schedules')),
+      body: ref.watch(allSchedulesProvider).when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (e, _) => Center(child: Text('Could not load schedules: $e')),
+            data: (byWard) => ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: AppConstants.wards.length,
+              itemBuilder: (context, i) {
+                final ward = AppConstants.wards[i];
+                final s = byWard[ward];
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    leading: CircleAvatar(child: Text('$ward')),
+                    title: Text('Ward $ward'),
+                    subtitle: Text(s == null || s.slots.isEmpty
+                        ? 'No schedule yet'
+                        : s.sorted.map((e) => '${e.day.substring(0, 3)} ${e.label}').join(' · ')),
+                    trailing: const Icon(Icons.edit_outlined),
+                    onTap: () => Navigator.push(context,
+                        MaterialPageRoute(builder: (_) => EditWardScheduleScreen(ward: ward, existing: s))),
+                  ),
+                );
+              },
+            ),
+          ),
+    );
+  }
+}
+
+class EditWardScheduleScreen extends ConsumerStatefulWidget {
+  final int ward;
+  final CollectionSchedule? existing;
+  const EditWardScheduleScreen({super.key, required this.ward, this.existing});
+  @override
+  ConsumerState<EditWardScheduleScreen> createState() => _EditWardScheduleState();
+}
+
+class _EditWardScheduleState extends ConsumerState<EditWardScheduleScreen> {
+  late List<ScheduleSlot> _slots = [...?widget.existing?.sorted];
+  bool _saving = false;
+
+  String _fmt(TimeOfDay t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+  TimeOfDay _parse(String s) => TimeOfDay(hour: int.parse(s.split(':')[0]), minute: int.parse(s.split(':')[1]));
+
+  Future<void> _pickTime(int i, bool start) async {
+    final slot = _slots[i];
+    final picked = await showTimePicker(context: context, initialTime: _parse(start ? slot.startTime : slot.endTime));
+    if (picked == null) return;
+    setState(() => _slots[i] = start ? slot.copyWith(startTime: _fmt(picked)) : slot.copyWith(endTime: _fmt(picked)));
+  }
+
+  Future<void> _save() async {
+    final me = ref.read(currentUserProvider).value;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _saving = true);
+    try {
+      await ref.read(scheduleServiceProvider).save(widget.ward, _slots, updatedBy: me?.name ?? me?.email ?? 'Waste Admin');
+      messenger.showSnackBar(SnackBar(content: Text('Ward ${widget.ward} schedule saved')));
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Ward ${widget.ward} schedule')),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        if (_slots.isEmpty)
+          const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: Center(child: Text('No collection days yet. Add one below.'))),
+        for (var i = 0; i < _slots.length; i++)
+          Card(
+            margin: const EdgeInsets.only(bottom: 10),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(children: [
+                Row(children: [
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      // ignore: deprecated_member_use
+                      value: _slots[i].day,
+                      decoration: const InputDecoration(labelText: 'Day'),
+                      items: [for (final d in ScheduleSlot.weekDays) DropdownMenuItem(value: d, child: Text(d))],
+                      onChanged: (v) => setState(() => _slots[i] = _slots[i].copyWith(day: v)),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Remove',
+                    icon: const Icon(Icons.delete_outline, color: Colors.red),
+                    onPressed: () => setState(() => _slots.removeAt(i)),
+                  ),
+                ]),
+                const SizedBox(height: 8),
+                Row(children: [
+                  Expanded(child: OutlinedButton.icon(onPressed: () => _pickTime(i, true), icon: const Icon(Icons.schedule), label: Text('From ${_slots[i].startTime}'))),
+                  const SizedBox(width: 8),
+                  Expanded(child: OutlinedButton.icon(onPressed: () => _pickTime(i, false), icon: const Icon(Icons.schedule), label: Text('To ${_slots[i].endTime}'))),
+                ]),
+              ]),
+            ),
+          ),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+          onPressed: () => setState(() => _slots = [..._slots, const ScheduleSlot(day: 'Sunday', startTime: '07:00', endTime: '09:00')]),
+          icon: const Icon(Icons.add),
+          label: const Text('Add collection day'),
+        ),
+        const SizedBox(height: 20),
+        SizedBox(
+          height: 50,
+          child: FilledButton(
+            onPressed: _saving ? null : _save,
+            child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Save schedule'),
+          ),
+        ),
+      ]),
+    );
+  }
+}
