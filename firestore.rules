@@ -36,6 +36,12 @@ service cloud.firestore {
       allow read, update: if signedIn() && request.auth.uid == uid;
       allow create, delete: if false;
     }
+    // US-25: ward-wise garbage collection schedule (doc id ward_<n>).
+    // Everyone signed in can read; only the Waste Management admin or Super Admin edits.
+    match /collection_schedules/{wardId} {
+      allow read: if signedIn();
+      allow write: if isSuper() || isDeptAdmin('Waste Management');
+    }
     match /counters/{k} { allow read, write: if false; }
     match /mail/{k} { allow read, write: if false; }
   }
