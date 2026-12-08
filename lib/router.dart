@@ -46,6 +46,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/report/:id', builder: (_, s) => ReportDetailScreen(reportId: s.pathParameters['id']!)),
       GoRoute(path: '/notifications', builder: (_, __) => const NotificationsScreen()),
       GoRoute(path: '/admin', builder: (_, __) => const AdminDashboard()),
+      GoRoute(path: '/admin/schedule', builder: (_, __) => const ManageSchedulesScreen()),
       GoRoute(path: '/worker', builder: (_, __) => const AdminDashboard(workerMode: true)),
       GoRoute(path: '/super', builder: (_, __) => const SuperAdminScreen()),
     ],
