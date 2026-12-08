@@ -40,6 +40,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
       GoRoute(path: '/denied', builder: (_, __) => const AccessDeniedScreen()),
       GoRoute(path: '/citizen', builder: (_, __) => const CitizenHome()),
+      GoRoute(path: '/citizen/schedule', builder: (_, __) => const CollectionScheduleScreen()),
       GoRoute(path: '/citizen/submit', builder: (_, __) => const SubmitReportScreen()),
       GoRoute(path: '/citizen/success/:id', builder: (_, s) => SuccessScreen(reportId: s.pathParameters['id']!)),
       GoRoute(path: '/report/:id', builder: (_, s) => ReportDetailScreen(reportId: s.pathParameters['id']!)),
