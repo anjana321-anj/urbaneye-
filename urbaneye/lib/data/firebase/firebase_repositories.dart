@@ -256,6 +256,41 @@ class FirestoreReportRepository implements ReportRepository {
   }
 
   @override
+  Future<List<Report>> assignTeamBulk(List<String> reportIds, String teamId, {required AppUser actor, DateTime? eta}) async {
+    final updated = <Report>[];
+    for (final id in reportIds) {
+      final r = await assignTeam(id, teamId, actor: actor, eta: eta);
+      updated.add(r);
+    }
+    return updated;
+  }
+
+  @override
+  Future<Report> editReport(String reportId, {required AppUser user, String? description, Severity? severity, String? notes}) async {
+    final r = await getReport(reportId);
+    final Map<String, dynamic> updates = {'updatedAt': DateTime.now().toIso8601String()};
+    if (description != null) {
+      r.description = description;
+      updates['description'] = description;
+    }
+    if (severity != null) {
+      r.severity = severity;
+      updates['severity'] = severity.name;
+    }
+    if (notes != null) {
+      r.notes = notes;
+      updates['notes'] = notes;
+    }
+    await _db.collection('reports').doc(reportId).update(updates);
+    return r;
+  }
+
+  @override
+  Future<Report> withdrawReport(String reportId, {required AppUser user, String? reason}) async {
+    return transition(reportId, ReportStatus.closed, actor: user, note: reason ?? 'Withdrawn by citizen');
+  }
+
+  @override
   Future<Report> setPriority(String reportId, Severity severity, {required AppUser actor}) async {
     final r = await getReport(reportId);
     r.severity = severity;

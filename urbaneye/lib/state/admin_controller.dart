@@ -166,6 +166,9 @@ class AdminController extends ChangeNotifier {
   Future<String?> assign(Report r, String teamId) =>
       _guard(Perm.assignTeam, () => _reports.assignTeam(r.id, teamId, actor: actor));
 
+  Future<String?> assignBulk(List<String> reportIds, String teamId) =>
+      _guard(Perm.assignTeam, () => _reports.assignTeamBulk(reportIds, teamId, actor: actor));
+
   Future<String?> setPriority(Report r, Severity s) =>
       _guard(Perm.updateStatus, () => _reports.setPriority(r.id, s, actor: actor));
 

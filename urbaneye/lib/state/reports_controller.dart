@@ -167,6 +167,18 @@ class ReportsController extends ChangeNotifier {
     await _repo.support(id, _user!.id);
   }
 
+  Future<void> editReport(String reportId, {String? description, Severity? severity, String? notes}) async {
+    if (_user == null) return;
+    await _repo.editReport(reportId, user: _user!, description: description, severity: severity, notes: notes);
+    await refresh(silent: true);
+  }
+
+  Future<void> withdrawReport(String reportId, {String? reason}) async {
+    if (_user == null) return;
+    await _repo.withdrawReport(reportId, user: _user!, reason: reason);
+    await refresh(silent: true);
+  }
+
   Future<void> feedback(String id, CitizenFeedback f) async {
     await _repo.submitFeedback(id, f, _user!);
   }

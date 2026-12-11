@@ -318,6 +318,70 @@ class MockReportRepository implements ReportRepository {
   }
 
   @override
+  Future<List<Report>> assignTeamBulk(List<String> reportIds, String teamId, {required AppUser actor, DateTime? eta}) async {
+    await _latency(500);
+    final team = db.teams.firstWhere((t) => t.id == teamId);
+    final updated = <Report>[];
+    for (final id in reportIds) {
+      final r = db.reports[id] ?? db.reports.values.where((r) => r.ticket == id).firstOrNull;
+      if (r == null) continue;
+      if (r.status == ReportStatus.submitted || r.status == ReportStatus.underReview || r.status == ReportStatus.reopened) {
+        _apply(r, ReportStatus.verified, actor.name, actor.role, 'Verified during bulk assignment');
+      }
+      r.assignment = Assignment(
+        teamId: teamId,
+        teamName: team.name,
+        assignedBy: actor.name,
+        at: DateTime.now(),
+        eta: eta ?? DateTime.now().add(const Duration(hours: 4)),
+      );
+      team.activeTasks++;
+      if (r.status.canTransitionTo(ReportStatus.assigned)) {
+        _apply(r, ReportStatus.assigned, actor.name, actor.role, 'Assigned to ${team.name} (Bulk)');
+      } else {
+        _audit(actor.name, actor.role, 'Reassigned to ${team.name}', r.id, r.status, r.status, null);
+      }
+      updated.add(r);
+    }
+    db.emit('reports');
+    return updated;
+  }
+
+  @override
+  Future<Report> editReport(String reportId, {required AppUser user, String? description, Severity? severity, String? notes}) async {
+    await _latency(400);
+    final r = await getReport(reportId);
+    if (r.citizenId != user.id && !user.role.isStaff) {
+      throw const ApiException('Not authorized to edit this report.', code: 403);
+    }
+    if (description != null && description.trim().isNotEmpty) {
+      r.description = description.trim();
+    }
+    if (severity != null) {
+      r.severity = severity;
+    }
+    if (notes != null) {
+      r.notes = notes;
+    }
+    r.updatedAt = DateTime.now();
+    _audit(user.name, user.role, 'Report details updated by ${user.name}', r.id, r.status, r.status, null);
+    db.emit('reports');
+    return r;
+  }
+
+  @override
+  Future<Report> withdrawReport(String reportId, {required AppUser user, String? reason}) async {
+    await _latency(400);
+    final r = await getReport(reportId);
+    if (r.citizenId != user.id && !user.role.isStaff) {
+      throw const ApiException('Not authorized to withdraw this report.', code: 403);
+    }
+    final note = reason ?? 'Withdrawn by citizen';
+    _apply(r, ReportStatus.closed, user.name, user.role, note);
+    return r;
+  }
+
+  @override
   Future<Report> setPriority(String reportId, Severity severity, {required AppUser actor}) async {
     await _latency(300);
     final r = await getReport(reportId);
