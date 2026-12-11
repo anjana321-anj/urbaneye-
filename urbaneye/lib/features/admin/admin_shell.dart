@@ -448,7 +448,7 @@ class PanelCard extends StatelessWidget {
 
 /// Lightweight data table with sticky header styling and hover rows.
 class AdminTable extends StatelessWidget {
-  final List<String> columns;
+  final List<dynamic> columns;
   final List<int> flex;
   final List<List<Widget>> rows;
   final void Function(int index)? onRowTap;
@@ -470,7 +470,12 @@ class AdminTable extends StatelessWidget {
             decoration: BoxDecoration(color: ue.surfaceAlt, borderRadius: BorderRadius.circular(AppRadii.md)),
             child: Row(children: [
               for (var i = 0; i < columns.length; i++)
-                Expanded(flex: flex[i], child: Text(context.t(columns[i]).toUpperCase(), style: AppText.overline(context).copyWith(fontSize: 10.5))),
+                Expanded(
+                  flex: flex[i],
+                  child: columns[i] is Widget
+                      ? columns[i] as Widget
+                      : Text(context.t(columns[i].toString()).toUpperCase(), style: AppText.overline(context).copyWith(fontSize: 10.5)),
+                ),
             ]),
           ),
           for (var r = 0; r < rows.length; r++)
