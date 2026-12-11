@@ -119,6 +119,138 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
     }
   }
 
+  Future<void> _editReport(Report r) async {
+    final descCtrl = TextEditingController(text: r.description);
+    final notesCtrl = TextEditingController(text: r.notes ?? '');
+    Severity selectedSeverity = r.severity;
+
+    final updated = await showUeSheet<bool>(context, builder: (ctx) {
+      return StatefulBuilder(
+        builder: (ctx, setSheetState) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(ctx.t('Edit Report Details'), style: AppText.h3(ctx)),
+            const SizedBox(height: 4),
+            Text(ctx.t('Update report details before team assignment.'), style: AppText.caption(ctx)),
+            const SizedBox(height: 14),
+            TextField(
+              controller: descCtrl,
+              maxLines: 3,
+              decoration: InputDecoration(
+                labelText: ctx.t('Description'),
+                hintText: ctx.t('Describe the issue...'),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(ctx.t('Severity'), style: AppText.label(ctx)),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              children: Severity.values.map((s) {
+                final isSelected = s == selectedSeverity;
+                return ChoiceChip(
+                  label: Text(s.label),
+                  selected: isSelected,
+                  selectedColor: s.color.withValues(alpha: 0.2),
+                  onSelected: (val) {
+                    if (val) setSheetState(() => selectedSeverity = s);
+                  },
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: notesCtrl,
+              maxLines: 2,
+              decoration: InputDecoration(
+                labelText: ctx.t('Additional Notes (Optional)'),
+                hintText: ctx.t('Any extra location or access instructions...'),
+              ),
+            ),
+            const SizedBox(height: 16),
+            UeButton(
+              label: 'Save Changes',
+              icon: Icons.check_rounded,
+              onPressed: () {
+                if (descCtrl.text.trim().isEmpty) return;
+                Navigator.pop(ctx, true);
+              },
+            ),
+          ],
+        ),
+      );
+    });
+
+    if (updated != true || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await context.read<ReportsController>().editReport(
+            r.id,
+            description: descCtrl.text.trim(),
+            severity: selectedSeverity,
+            notes: notesCtrl.text.trim().isNotEmpty ? notesCtrl.text.trim() : null,
+          );
+      if (mounted) {
+        showToast(context, 'Report updated successfully', kind: ToastKind.success);
+        _load();
+      }
+    } catch (_) {
+      if (mounted) showToast(context, 'Failed to update report', kind: ToastKind.error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _withdrawReport(Report r) async {
+    final reasonCtrl = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(ctx.t('Withdraw Report'), style: AppText.h3(ctx)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              ctx.t('Are you sure you want to withdraw this report (${r.ticket})? The municipality will stop processing it.'),
+              style: AppText.bodySm(ctx),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: reasonCtrl,
+              decoration: InputDecoration(
+                hintText: ctx.t('Reason for withdrawal (optional)'),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.t('Cancel'))),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: ctx.ue.error),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(ctx.t('Withdraw')),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      final reason = reasonCtrl.text.trim().isNotEmpty ? reasonCtrl.text.trim() : 'Withdrawn by citizen';
+      await context.read<ReportsController>().withdrawReport(r.id, reason: reason);
+      if (mounted) {
+        showToast(context, 'Report ${r.ticket} withdrawn', kind: ToastKind.warning);
+        _load();
+      }
+    } catch (_) {
+      if (mounted) showToast(context, 'Failed to withdraw report', kind: ToastKind.error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final rc = context.watch<ReportsController>();
@@ -307,6 +439,32 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
 
               if (mine && r.status.isOpen) ...[
                 const SizedBox(height: 18),
+                if (r.status == ReportStatus.submitted || r.status == ReportStatus.underReview || r.status == ReportStatus.reopened) ...[
+                  Row(children: [
+                    Expanded(
+                      child: UeButton(
+                        label: 'Edit Report',
+                        icon: Icons.edit_outlined,
+                        variant: ButtonVariant.outline,
+                        height: 48,
+                        loading: _busy,
+                        onPressed: () => _editReport(r),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: UeButton(
+                        label: 'Withdraw',
+                        icon: Icons.cancel_outlined,
+                        variant: ButtonVariant.outline,
+                        height: 48,
+                        loading: _busy,
+                        onPressed: () => _withdrawReport(r),
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 10),
+                ],
                 Row(children: [
                   Expanded(child: UeButton(label: 'Add Information', icon: Icons.edit_note_rounded, variant: ButtonVariant.outline, height: 48, onPressed: () => _message(r, title: 'Add Information', hint: 'More details about the issue…'))),
                   const SizedBox(width: 10),

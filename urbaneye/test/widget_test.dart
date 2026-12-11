@@ -54,4 +54,10 @@ void main() {
     expect(parsed.description, equals(draft.description));
     expect(parsed.severity, equals(Severity.high));
   });
+
+  test('withdraw report status transition is allowed', () {
+    expect(ReportStatus.submitted.canTransitionTo(ReportStatus.closed), isTrue);
+    expect(ReportStatus.underReview.canTransitionTo(ReportStatus.closed), isTrue);
+    expect(ReportStatus.reopened.canTransitionTo(ReportStatus.closed), isTrue);
+  });
 }
