@@ -206,6 +206,7 @@ class AdminRepoImpl implements AdminRepo {
     int reportCount = parent.reportCount;
     int upvotes = parent.upvotes;
     final upvoterIds = <String>{...parent.upvoterIds};
+    final isUrgent = parent.isUrgent || duplicates.any((d) => d.isUrgent);
 
     for (final dup in duplicates) {
       reporterIds.addAll(dup.reporterIds.isEmpty ? [dup.reporterId] : dup.reporterIds);
@@ -235,8 +236,9 @@ class AdminRepoImpl implements AdminRepo {
       'reportCount': reportCount,
       'upvotes': upvotes,
       'upvoterIds': upvoterIds.toList(),
+      'isUrgent': isUrgent,
       'priorityScore': PriorityService.calculate(
-        isUrgent: parent.isUrgent || duplicates.any((d) => d.isUrgent),
+        isUrgent: isUrgent,
         severity: parent.severity,
         reportCount: reportCount,
         upvotes: upvotes,
