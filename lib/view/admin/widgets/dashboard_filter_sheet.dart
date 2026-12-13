@@ -54,7 +54,7 @@ class _DashboardFilterSheetState extends State<DashboardFilterSheet> {
   void _apply() {
     context.read<AdminViewModel>().applyFilter((f) {
       f.ward = ward;
-      f.status = status;
+      f.showStatus(status);
       f.type = type;
       f.from = range?.start;
       f.to = range?.end;

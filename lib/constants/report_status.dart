@@ -41,6 +41,14 @@ class ReportStatus {
     forwarded,
   ];
 
+  /// Statuses counted by the "In Progress" dashboard card (US-15).
+  static const List<String> active = [
+    verified,
+    assigned,
+    inProgress,
+    forwarded,
+  ];
+
   static String label(String status) {
     switch (status) {
       case submitted:

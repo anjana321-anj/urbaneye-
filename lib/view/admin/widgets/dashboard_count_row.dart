@@ -20,7 +20,7 @@ class DashboardCountRow extends StatelessWidget {
           count: vm.newCount,
           color: AppColors.info,
           icon: Icons.fiber_new_outlined,
-          onTap: () => vm.applyFilter((f) => f.status = ReportStatus.submitted),
+          onTap: () => vm.applyFilter((f) => f.showStatus(ReportStatus.submitted)),
         ),
         const SizedBox(width: 8),
         CountCard(
@@ -28,7 +28,7 @@ class DashboardCountRow extends StatelessWidget {
           count: vm.inProgressCount,
           color: const Color(0xFFEA580C),
           icon: Icons.autorenew,
-          onTap: () => vm.applyFilter((f) => f.status = ReportStatus.inProgress),
+          onTap: () => vm.applyFilter((f) => f.showActive()),
         ),
         const SizedBox(width: 8),
         CountCard(
@@ -36,7 +36,7 @@ class DashboardCountRow extends StatelessWidget {
           count: vm.resolvedCount,
           color: AppColors.success,
           icon: Icons.check_circle_outline,
-          onTap: () => vm.applyFilter((f) => f.status = ReportStatus.resolved),
+          onTap: () => vm.applyFilter((f) => f.showStatus(ReportStatus.resolved)),
         ),
       ],
     );
