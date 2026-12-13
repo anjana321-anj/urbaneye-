@@ -58,6 +58,9 @@ abstract class ReportRepository {
   Future<Report> support(String reportId, String userId);
   Future<Report> transition(String reportId, ReportStatus to, {required AppUser actor, String? note});
   Future<Report> assignTeam(String reportId, String teamId, {required AppUser actor, DateTime? eta});
+  Future<List<Report>> assignTeamBulk(List<String> reportIds, String teamId, {required AppUser actor, DateTime? eta});
+  Future<Report> editReport(String reportId, {required AppUser user, String? description, Severity? severity, String? notes});
+  Future<Report> withdrawReport(String reportId, {required AppUser user, String? reason});
   Future<Report> setPriority(String reportId, Severity severity, {required AppUser actor});
   Future<Report> addComment(String reportId, Comment comment, {AppUser? actor});
   Future<Report> addEvidence(String reportId, Evidence evidence, {bool after = false});

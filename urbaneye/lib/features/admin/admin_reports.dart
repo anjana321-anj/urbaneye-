@@ -32,6 +32,7 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
   bool _escalatedOnly = false;
   int _page = 0;
   static const _pageSize = 12;
+  final Set<String> _selectedReportIds = {};
 
   List<Report> _filtered(AdminController ac) {
     var l = ac.reports.where((r) => widget.category == null || r.category == widget.category);
@@ -68,6 +69,7 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
     final pages = (all.length / _pageSize).ceil().clamp(1, 999).toInt();
     final page = _page.clamp(0, pages - 1).toInt();
     final rows = all.skip(page * _pageSize).take(_pageSize).toList();
+    final allSelected = rows.isNotEmpty && rows.every((r) => _selectedReportIds.contains(r.id));
 
     final list = AdminPage(
       title: widget.category == null ? 'Reports' : widget.category!.label,
@@ -78,6 +80,10 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
       ],
       children: [
         _filters(context),
+        if (_selectedReportIds.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          _bulkActionBar(context, ac),
+        ],
         const SizedBox(height: 14),
         AppCard(
           padding: const EdgeInsets.all(8),
@@ -86,8 +92,37 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
               : rows.isEmpty
                   ? const SizedBox(height: 320, child: EmptyState(kind: EmptyKind.search))
                   : AdminTable(
-                      columns: const ['Ticket ID', 'Category', 'Citizen', 'Location', 'Date', 'Priority', 'Assigned Team', 'Status', 'SLA', ''],
-                      flex: const [10, 13, 11, 13, 10, 9, 13, 11, 11, 4],
+                      columns: [
+                        SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: Checkbox(
+                            value: allSelected,
+                            onChanged: (v) {
+                              setState(() {
+                                if (v == true) {
+                                  _selectedReportIds.addAll(rows.map((r) => r.id));
+                                } else {
+                                  for (final r in rows) {
+                                    _selectedReportIds.remove(r.id);
+                                  }
+                                }
+                              });
+                            },
+                          ),
+                        ),
+                        'Ticket ID',
+                        'Category',
+                        'Citizen',
+                        'Location',
+                        'Date',
+                        'Priority',
+                        'Assigned Team',
+                        'Status',
+                        'SLA',
+                        '',
+                      ],
+                      flex: const [3, 10, 13, 11, 13, 10, 9, 13, 11, 11, 4],
                       selectedIndex: open == null ? null : rows.indexOf(open),
                       onRowTap: (i) => nav.openReport(rows[i].id),
                       rows: [for (final r in rows) _row(context, ac, r)],
@@ -148,6 +183,59 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
     ]);
   }
 
+  Widget _bulkActionBar(BuildContext context, AdminController ac) {
+    final ue = context.ue;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: ue.secondary.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        border: Border.all(color: ue.secondary.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.checklist_rounded, color: ue.secondary),
+          const SizedBox(width: 10),
+          Text(
+            '${_selectedReportIds.length} ${context.t('reports selected')}',
+            style: AppText.label(context).copyWith(fontWeight: FontWeight.bold),
+          ),
+          const Spacer(),
+          UeButton(
+            label: '${context.t('Assign Team')} (${_selectedReportIds.length})',
+            icon: Icons.groups_2_outlined,
+            expand: false,
+            height: 38,
+            onPressed: ac.can(Perm.assignTeam) ? () => _runBulkAssign(context, ac) : null,
+          ),
+          const SizedBox(width: 8),
+          UeButton(
+            label: context.t('Clear Selection'),
+            variant: ButtonVariant.outline,
+            expand: false,
+            height: 38,
+            onPressed: () => setState(() => _selectedReportIds.clear()),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _runBulkAssign(BuildContext context, AdminController ac) async {
+    final selectedReports = ac.reports.where((r) => _selectedReportIds.contains(r.id)).toList();
+    if (selectedReports.isEmpty) return;
+    final teamId = await _assignBulkDialog(context, ac, selectedReports);
+    if (teamId == null || !context.mounted) return;
+    final err = await ac.assignBulk(_selectedReportIds.toList(), teamId);
+    if (!context.mounted) return;
+    if (err != null) {
+      showToast(context, err, kind: ToastKind.error);
+    } else {
+      showToast(context, 'Assigned ${_selectedReportIds.length} reports to team', kind: ToastKind.success);
+      setState(() => _selectedReportIds.clear());
+    }
+  }
+
   Widget _drop<T>(BuildContext context, String label, T? value, List<T> items, String Function(T) text, ValueChanged<T?> onChanged) {
     final ue = context.ue;
     return Container(
@@ -171,7 +259,24 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
     final cap = AppText.caption(context).copyWith(color: context.ue.text, fontWeight: FontWeight.w600);
     final team = ac.team(r.assignment?.teamId);
     final showName = ac.can(Perm.viewCitizenIdentity);
+    final isSelected = _selectedReportIds.contains(r.id);
     return [
+      SizedBox(
+        width: 24,
+        height: 24,
+        child: Checkbox(
+          value: isSelected,
+          onChanged: (v) {
+            setState(() {
+              if (v == true) {
+                _selectedReportIds.add(r.id);
+              } else {
+                _selectedReportIds.remove(r.id);
+              }
+            });
+          },
+        ),
+      ),
       Row(children: [
         if (r.escalated) Padding(padding: const EdgeInsets.only(right: 4), child: Icon(Icons.priority_high_rounded, size: 14, color: context.ue.error)),
         Flexible(child: Text(r.ticket, style: AppText.label(context).copyWith(fontSize: 12.5))),
@@ -335,6 +440,65 @@ Future<String?> _assignDialog(BuildContext context, Report r) {
               ),
             ),
         ]),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.t('Cancel')))],
+    ),
+  );
+}
+
+Future<String?> _assignBulkDialog(BuildContext context, AdminController ac, List<Report> selectedReports) {
+  final teams = [...ac.teams]..sort((a, b) => a.workload.compareTo(b.workload));
+  return showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text('${ctx.t('Bulk Assign Team')} (${selectedReports.length} ${ctx.t('reports')})', style: AppText.h3(ctx)),
+      content: SizedBox(
+        width: 460,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              ctx.t('Select a team to assign to all selected reports:'),
+              style: AppText.caption(ctx),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final r in selectedReports.take(6))
+                  Pill(r.ticket, color: ctx.ue.secondary),
+                if (selectedReports.length > 6)
+                  Pill('+${selectedReports.length - 6} more', color: ctx.ue.border),
+              ],
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 240,
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    for (final t in teams)
+                      ListTile(
+                        onTap: () => Navigator.pop(ctx, t.id),
+                        leading: IconTile(icon: t.primaryCategory.icon, color: t.primaryCategory.color, size: 40),
+                        title: Text(t.name, style: AppText.label(ctx)),
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Row(children: [
+                            Expanded(child: UeProgressBar(value: t.workload, height: 6, color: t.workload > 0.8 ? ctx.ue.error : ctx.ue.secondary)),
+                            const SizedBox(width: 8),
+                            Text('${t.activeTasks}/${t.capacity}', style: AppText.caption(ctx)),
+                          ]),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.t('Cancel')))],
     ),

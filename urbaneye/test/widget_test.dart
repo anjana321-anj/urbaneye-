@@ -1,9 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:urbaneye/domain/models/enums.dart';
-<<<<<<< HEAD
-=======
 import 'package:urbaneye/domain/models/models.dart';
->>>>>>> origin/lakpa-sherpa
 
 void main() {
   test('report status transitions are validated', () {
@@ -17,8 +14,6 @@ void main() {
     expect(UserRole.supervisor.can(Perm.assignTeam), isTrue);
     expect(UserRole.operator.can(Perm.configureSla), isFalse);
   });
-<<<<<<< HEAD
-=======
 
   test('GeoPoint equality and distance calculation', () {
     const p1 = GeoPoint(27.7040, 85.3200);
@@ -59,5 +54,10 @@ void main() {
     expect(parsed.description, equals(draft.description));
     expect(parsed.severity, equals(Severity.high));
   });
->>>>>>> origin/lakpa-sherpa
+
+  test('withdraw report status transition is allowed', () {
+    expect(ReportStatus.submitted.canTransitionTo(ReportStatus.closed), isTrue);
+    expect(ReportStatus.underReview.canTransitionTo(ReportStatus.closed), isTrue);
+    expect(ReportStatus.reopened.canTransitionTo(ReportStatus.closed), isTrue);
+  });
 }

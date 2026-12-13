@@ -158,14 +158,14 @@ enum ReportStatus {
 
 const Map<ReportStatus, Set<ReportStatus>> _transitions = {
   ReportStatus.draft: {ReportStatus.submitted},
-  ReportStatus.submitted: {ReportStatus.underReview, ReportStatus.verified, ReportStatus.rejected},
-  ReportStatus.underReview: {ReportStatus.verified, ReportStatus.rejected},
+  ReportStatus.submitted: {ReportStatus.underReview, ReportStatus.verified, ReportStatus.rejected, ReportStatus.closed},
+  ReportStatus.underReview: {ReportStatus.verified, ReportStatus.rejected, ReportStatus.closed},
   ReportStatus.verified: {ReportStatus.assigned, ReportStatus.rejected},
   ReportStatus.assigned: {ReportStatus.onTheWay, ReportStatus.inProgress, ReportStatus.resolved},
   ReportStatus.onTheWay: {ReportStatus.inProgress, ReportStatus.resolved},
   ReportStatus.inProgress: {ReportStatus.onTheWay, ReportStatus.resolved},
   ReportStatus.resolved: {ReportStatus.closed, ReportStatus.reopened},
-  ReportStatus.reopened: {ReportStatus.underReview, ReportStatus.verified, ReportStatus.assigned},
+  ReportStatus.reopened: {ReportStatus.underReview, ReportStatus.verified, ReportStatus.assigned, ReportStatus.closed},
   ReportStatus.rejected: {ReportStatus.closed, ReportStatus.reopened},
   ReportStatus.closed: {ReportStatus.reopened},
 };
