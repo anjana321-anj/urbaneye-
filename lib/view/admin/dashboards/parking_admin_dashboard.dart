@@ -1,0 +1,57 @@
+import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_colors.dart';
+import 'package:urban_eye/constants/app_constants.dart';
+import 'package:urban_eye/constants/report_categories.dart';
+import 'package:urban_eye/view/admin/traffic_police_settings_screen.dart';
+import 'package:urban_eye/view/admin/widgets/dashboard_config.dart';
+import 'package:urban_eye/view/admin/widgets/department_dashboard_view.dart';
+import 'package:urban_eye/view/common/role_guard.dart';
+import 'package:urban_eye/view/common/widgets/pill.dart';
+
+/// Sprint 2 - US-15 Parking Admin dashboard
+/// Only Illegal Parking reports with photo, plate number, location and
+/// time; filters by ward, date, status and violation type (US-17); count
+/// cards. Forward to traffic police (US-21) is on the report screen.
+class ParkingAdminDashboard extends StatelessWidget {
+  final bool showBack;
+
+  const ParkingAdminDashboard({super.key, this.showBack = true});
+
+  @override
+  Widget build(BuildContext context) {
+    return RoleGuard(
+      allowed: const [Roles.deptAdmin, Roles.superAdmin],
+      department: Categories.parking,
+      child: DepartmentDashboardView(
+        showBack: showBack,
+        config: DashboardConfig(
+          department: Categories.parking,
+          title: "Parking Admin",
+          typeFilterLabel: "Violation type",
+          typeOptions: Categories.violationTypes,
+          extraInfo: (report) => [
+            Pill(
+              report.plateNumber ?? "No plate",
+              color: AppColors.textDark,
+              icon: Icons.directions_car,
+            ),
+            if (report.violationType != null)
+              Pill(report.violationType!, color: AppColors.info),
+          ],
+          appBarActions: (context) => [
+            IconButton(
+              tooltip: "Traffic police email",
+              icon: const Icon(Icons.local_police_outlined),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const TrafficPoliceSettingsScreen(),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
