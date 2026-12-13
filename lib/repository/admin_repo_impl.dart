@@ -140,6 +140,7 @@ class AdminRepoImpl implements AdminRepo {
         'status': ReportStatus.assigned,
         'assignedWorkerId': worker.id,
         'assignedWorkerName': worker.name,
+        'isPublished': !report.isConfidential, // US-14
         'timeline': FieldValue.arrayUnion([entry.toMap()]),
         'updatedAt': Timestamp.fromDate(now),
       });

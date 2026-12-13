@@ -39,8 +39,14 @@ class ReportStatusHelper {
       ...extra,
     };
 
-    if (status == ReportStatus.verified) {
+    // US-14: an admin who assigns or moves a report on has accepted it, so it
+    // is published too. Field workers may not write this field (rules).
+    if (!actor.isFieldWorker &&
+        (ReportStatus.active.contains(status) ||
+            status == ReportStatus.resolved)) {
       update['isPublished'] = !report.isConfidential;
+    }
+    if (status == ReportStatus.verified) {
       update['rejectReason'] = null;
     }
     if (status == ReportStatus.rejected) {
