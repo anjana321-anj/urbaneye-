@@ -55,12 +55,7 @@ class AdminViewModel extends ChangeNotifier {
       _reports.where((r) => r.status == ReportStatus.submitted).length;
 
   int get inProgressCount => _reports
-      .where((r) => [
-            ReportStatus.verified,
-            ReportStatus.assigned,
-            ReportStatus.inProgress,
-            ReportStatus.forwarded,
-          ].contains(r.status))
+      .where((r) => ReportStatus.active.contains(r.status))
       .length;
 
   int get resolvedCount =>
@@ -208,6 +203,10 @@ class AdminViewModel extends ChangeNotifier {
     final chosen = _reports.where((r) => _selected.contains(r.id)).toList();
     if (chosen.isEmpty) {
       setErrorMessage("Select at least one report");
+      return false;
+    }
+    if (chosen.any((r) => !r.isOpen)) {
+      setErrorMessage("Only open reports can be assigned. Unselect closed ones.");
       return false;
     }
     final ok = await _run(() => _adminRepo.bulkAssign(chosen, worker, actor));
