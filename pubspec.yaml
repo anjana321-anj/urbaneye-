@@ -1,96 +1,59 @@
-name: urbaneye
-description: "UrbanEye — See It. Report It. Fix It. Smart-city civic reporting and municipal management platform."
+name: urban_eye
+description: "Urban Eye - civic issue reporting app for Kathmandu (Sprint 1 to Sprint 4)."
 publish_to: 'none'
 
-description: UrbanEye civic issue reporting (Sprint 1 & 2).
-publish_to: none
-
 version: 1.0.0+1
-environment:
 
-  sdk: '>=3.6.0 <4.0.0'
+environment:
+  sdk: ^3.6.0
 
 dependencies:
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
 
+  cupertino_icons: ^1.0.8
 
-  # State management & Routing
-  provider: ^6.1.2
-  flutter_riverpod: ^2.5.1
-  go_router: ^14.2.7
+  # ---------- Firebase (database, auth, storage, push) ----------
+  firebase_core:
+  firebase_auth:
+  cloud_firestore:
+  firebase_storage:
+  firebase_messaging:
 
-  # Firebase
+  # ---------- State management (MVVM) ----------
+  provider: ^6.1.5+1
 
-  sdk: ">=3.3.0 <4.0.0"
-dependencies:
-  flutter: {sdk: flutter}
+  # ---------- UI helpers ----------
+  fluttertoast:
+  flutter_spinkit:
+  shimmer: ^3.0.0
+  intl: ^0.20.2
 
-  firebase_core: ^3.6.0
-  firebase_auth: ^5.3.1
-  cloud_firestore: ^5.4.4
-  firebase_storage: ^12.3.4
-  firebase_messaging: ^15.1.3
-  cloud_functions: ^5.1.3
-
-
-  # Typography
-  google_fonts: ^6.2.1
-
-  # Device capabilities & Sensors
-  camera: ^0.11.0+2
+  # ---------- Reporting: media, location, map ----------
   image_picker: ^1.1.2
-  permission_handler: ^11.3.1
-  geolocator: ^13.0.1
-  geocoding: ^3.0.0
-  connectivity_plus: ^6.0.5
-  flutter_image_compress: ^2.3.0
-  path_provider: ^2.1.4
-
-  # Maps
+  video_player: ^2.9.2
+  geolocator: ^14.0.0
+  geocoding: ^4.0.0
   flutter_map: ^8.1.1
   latlong2: ^0.9.1
-  google_maps_flutter: ^2.9.0
+  url_launcher: ^6.3.1
 
-  # Storage & formatting
+  # ---------- Watermark (US-18) + OCR (US-16) ----------
+  image: ^4.2.0
+  google_mlkit_text_recognition: ^0.15.0
+
+  # ---------- Local reminders (US-26) + settings ----------
+  flutter_local_notifications: ^19.0.0
+  timezone: ^0.10.1
   shared_preferences: ^2.3.2
-  intl: any
-
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.8
-  google_maps_flutter: ^2.9.0
-  geolocator: ^13.0.1
-  geocoding: ^3.0.0
-  cloud_firestore: ^5.4.4
-  cloud_functions: ^5.1.3
-  firebase_auth: ^5.3.1
-  flutter_riverpod: ^2.5.1
-  go_router: ^14.2.7
-
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^4.0.0
-
-
-  flutter_riverpod: ^2.5.1
-  go_router: ^14.2.7
-  google_maps_flutter: ^2.9.0
-  geolocator: ^13.0.1
-  geocoding: ^3.0.0
-  image_picker: ^1.1.2
-  flutter_image_compress: ^2.3.0
-  path_provider: ^2.1.4
-  intl: ^0.19.0
-dev_dependencies:
-  flutter_test: {sdk: flutter}
-  flutter_lints: ^4.0.0
+  flutter_lints: ^6.0.0
 
 flutter:
   uses-material-design: true
+
   assets:
     - assets/images/

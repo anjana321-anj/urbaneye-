@@ -1,26 +1,31 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/constants/report_categories.dart';
+import 'package:urban_eye/constants/report_status.dart';
 import 'package:urban_eye/constants/sort_by.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/schedule_model.dart';
 import 'package:urban_eye/services/location_service.dart';
 import 'package:urban_eye/services/ocr_service.dart';
 import 'package:urban_eye/services/priority_service.dart';
-import 'package:urban_eye/viewmodel/auth_view_model.dart';
 import 'package:urban_eye/viewmodel/report_filter.dart';
+import 'package:urban_eye/viewmodel/user_view_model.dart';
 
 /// Pure logic tests (no Firebase needed):  flutter test
 void main() {
-  group('US-01 Nepali mobile validation', () {
-    test('accepts 98/97 numbers with 10 digits', () {
-      expect(AuthViewModel.isValidNepaliMobile('9812345678'), isTrue);
-      expect(AuthViewModel.isValidNepaliMobile('9741234567'), isTrue);
+  group('US-01 email registration validation', () {
+    test('accepts valid emails', () {
+      expect(UserViewModel.isValidEmail('ram@gmail.com'), isTrue);
+      expect(UserViewModel.isValidEmail('admin@kathmandu.gov.np'), isTrue);
     });
-    test('rejects wrong numbers', () {
-      expect(AuthViewModel.isValidNepaliMobile('981234567'), isFalse);
-      expect(AuthViewModel.isValidNepaliMobile('9612345678'), isFalse);
-      expect(AuthViewModel.isValidNepaliMobile('01-4123456'), isFalse);
+    test('rejects invalid emails', () {
+      expect(UserViewModel.isValidEmail('ram@'), isFalse);
+      expect(UserViewModel.isValidEmail('ram.gmail.com'), isFalse);
+    });
+    test('mobile number must be a Nepali 97/98 number', () {
+      expect(UserViewModel.isValidContact('9812345678'), isTrue);
+      expect(UserViewModel.isValidContact('9612345678'), isFalse);
+      expect(UserViewModel.isValidContact('981234567'), isFalse);
     });
   });
 
@@ -36,7 +41,10 @@ void main() {
       final base = PriorityService.calculate(isUrgent: false);
       final more = PriorityService.calculate(
           isUrgent: false, reportCount: 3, upvotes: 5);
-      expect(more, base + 2 * PriorityService.perExtraReporter + 5 * PriorityService.perUpvote);
+      expect(
+        more,
+        base + 2 * PriorityService.perExtraReporter + 5 * PriorityService.perUpvote,
+      );
     });
   });
 
@@ -49,10 +57,12 @@ void main() {
     });
     test('hazardous waste is high priority', () {
       expect(
-          Categories.isUrgent(
-              subCategory: 'Garbage pile',
-              wasteTypes: [Categories.hazardousWaste]),
-          isTrue);
+        Categories.isUrgent(
+          subCategory: 'Garbage pile',
+          wasteTypes: [Categories.hazardousWaste],
+        ),
+        isTrue,
+      );
     });
   });
 
@@ -80,14 +90,50 @@ void main() {
   });
 
   test('US-25 weekday mapping', () {
-    expect(ScheduleSlot(day: 'Sunday', startTime: '07:00', endTime: '09:00').weekdayNumber,
-        DateTime.sunday);
-    expect(ScheduleSlot(day: 'Monday', startTime: '07:00', endTime: '09:00').weekdayNumber,
-        DateTime.monday);
+    expect(
+      ScheduleSlot(day: 'Sunday', startTime: '07:00', endTime: '09:00').weekdayNumber,
+      DateTime.sunday,
+    );
+    expect(
+      ScheduleSlot(day: 'Monday', startTime: '07:00', endTime: '09:00').weekdayNumber,
+      DateTime.monday,
+    );
+  });
+
+  test('US-15 In Progress card shows every status it counts', () {
+    ReportModel report(String status) => ReportModel(
+          id: status,
+          trackingId: status,
+          category: Categories.parking,
+          subCategory: 'Car',
+          description: '',
+          mediaUrls: const [],
+          mediaType: 'photo',
+          latitude: 27.7,
+          longitude: 85.3,
+          address: '',
+          ward: 1,
+          reporterId: 'u',
+          reporterName: 'u',
+          status: status,
+          capturedAt: DateTime(2026),
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        );
+    final all = [...ReportStatus.active, 'submitted', 'resolved', 'rejected']
+        .map(report)
+        .toList();
+    final filter = ReportFilter()..showActive();
+    expect(filter.isEmpty, isFalse);
+    expect(filter.apply(all).map((r) => r.id).toSet(), ReportStatus.active.toSet());
+    filter.showStatus(ReportStatus.resolved);
+    expect(filter.apply(all).map((r) => r.id), ['resolved']);
+    filter.clear();
+    expect(filter.apply(all).length, all.length);
   });
 
   test('US-41 urgent reports on top, then priority', () {
-    ReportModel r(String id, bool urgent, int score) => ReportModel(
+    ReportModel report(String id, bool urgent, int score) => ReportModel(
           id: id,
           trackingId: id,
           category: Categories.water,
@@ -109,8 +155,9 @@ void main() {
         );
     final filter = ReportFilter()..sortBy = SortBy.priority;
     final sorted = filter.apply(
-        [r('a', false, 90), r('b', true, 10), r('c', false, 50)],
-        urgentOnTop: true);
+      [report('a', false, 90), report('b', true, 10), report('c', false, 50)],
+      urgentOnTop: true,
+    );
     expect(sorted.map((e) => e.id).toList(), ['b', 'a', 'c']);
   });
 }

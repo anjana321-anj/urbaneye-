@@ -1,0 +1,43 @@
+import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_colors.dart';
+import 'package:urban_eye/constants/app_constants.dart';
+import 'package:urban_eye/constants/report_categories.dart';
+import 'package:urban_eye/view/admin/widgets/dashboard_config.dart';
+import 'package:urban_eye/view/admin/widgets/department_dashboard_view.dart';
+import 'package:urban_eye/view/common/role_guard.dart';
+import 'package:urban_eye/view/common/widgets/pill.dart';
+
+/// Sprint 3 - US-41 Water & Drainage Admin dashboard
+/// Only Water & Drainage reports; open manhole and contaminated water
+/// reports are shown at the top as urgent; verify, reject, assign, update.
+class WaterAdminDashboard extends StatelessWidget {
+  final bool showBack;
+
+  const WaterAdminDashboard({super.key, this.showBack = true});
+
+  @override
+  Widget build(BuildContext context) {
+    return RoleGuard(
+      allowed: const [Roles.deptAdmin, Roles.superAdmin],
+      department: Categories.water,
+      child: DepartmentDashboardView(
+        showBack: showBack,
+        config: DashboardConfig(
+          department: Categories.water,
+          title: "Water & Drainage Admin",
+          typeFilterLabel: "Problem type",
+          typeOptions: Categories.byKey(Categories.water).subCategories,
+          urgentOnTop: true,
+          extraInfo: (report) => [
+            Pill(
+              report.subCategory,
+              color: report.isUrgent ? AppColors.danger : const Color(0xFF0891B2),
+              icon: Icons.water_drop_outlined,
+            ),
+          ],
+          appBarActions: noActions,
+        ),
+      ),
+    );
+  }
+}
