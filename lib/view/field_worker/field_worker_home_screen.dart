@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:provider/provider.dart';
-import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/constants/app_constants.dart';
-import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/view/common/role_guard.dart';
-import 'package:urban_eye/view/common/widgets/app_widgets.dart';
-import 'package:urban_eye/view/common/widgets/report_card.dart';
-import 'package:urban_eye/view/field_worker/task_detail_screen.dart';
-import 'package:urban_eye/viewmodel/auth_view_model.dart';
+import 'package:urban_eye/view/field_worker/widgets/task_list.dart';
+import 'package:urban_eye/view/profile/profile_screen.dart';
 import 'package:urban_eye/viewmodel/field_worker_view_model.dart';
+import 'package:urban_eye/viewmodel/user_view_model.dart';
 
 /// Sprint 3 - US-71 Field worker app with tasks and navigation.
-/// The field worker sees only tasks assigned to them.
+/// The field worker sees only the tasks assigned to them.
 class FieldWorkerHomeScreen extends StatefulWidget {
   const FieldWorkerHomeScreen({super.key});
 
@@ -20,6 +19,8 @@ class FieldWorkerHomeScreen extends StatefulWidget {
 }
 
 class _FieldWorkerHomeScreenState extends State<FieldWorkerHomeScreen> {
+  int selectedIndex = 0;
+
   @override
   void initState() {
     super.initState();
@@ -27,74 +28,52 @@ class _FieldWorkerHomeScreenState extends State<FieldWorkerHomeScreen> {
   }
 
   Future<void> _load() async {
-    final user = context.read<AuthViewModel>().currentUser;
+    final user = context.read<UserViewModel>().currentUser;
     if (user != null) {
       await context.read<FieldWorkerViewModel>().getMyTasks(user.id);
     }
-  }
-
-  Widget _list(List<ReportModel> tasks, FieldWorkerViewModel vm, bool open) {
-    if (vm.loading && tasks.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    return RefreshIndicator(
-      onRefresh: _load,
-      child: tasks.isEmpty
-          ? ListView(children: [
-              const SizedBox(height: 80),
-              EmptyState(
-                icon: open ? Icons.task_alt : Icons.history,
-                title: open ? "No open tasks" : "No completed tasks yet",
-                message: open ? "New assignments appear here." : null,
-              ),
-            ])
-          : ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: tasks.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
-              itemBuilder: (context, i) {
-                final t = tasks[i];
-                return ReportCard(
-                  report: t,
-                  showReporter: false,
-                  trailing: open
-                      ? IconButton(
-                          tooltip: "Navigate",
-                          icon: const Icon(Icons.directions, color: AppColors.primary),
-                          onPressed: () => vm.navigateTo(t),
-                        )
-                      : null,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => TaskDetailScreen(reportId: t.id)),
-                  ).then((_) => _load()),
-                );
-              },
-            ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<FieldWorkerViewModel>();
 
+    final tasksPage = DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          title: const TText("My tasks"),
+          bottom: TabBar(
+            tabs: [
+              Tab(text: "${tr("Open")} (${vm.openTasks.length})"),
+              Tab(text: "${tr("Done")} (${vm.doneTasks.length})"),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            TaskList(tasks: vm.openTasks, open: true, onRefresh: _load),
+            TaskList(tasks: vm.doneTasks, open: false, onRefresh: _load),
+          ],
+        ),
+      ),
+    );
+
     return RoleGuard(
       allowed: const [Roles.fieldWorker],
-      child: DefaultTabController(
-        length: 2,
-        child: Scaffold(
-          appBar: AppBar(
-            automaticallyImplyLeading: false,
-            title: const Text("My tasks"),
-            bottom: TabBar(tabs: [
-              Tab(text: "Open (${vm.openTasks.length})"),
-              Tab(text: "Done (${vm.doneTasks.length})"),
-            ]),
-          ),
-          body: TabBarView(children: [
-            _list(vm.openTasks, vm, true),
-            _list(vm.doneTasks, vm, false),
-          ]),
+      child: Scaffold(
+        body: IndexedStack(
+          index: selectedIndex,
+          children: [tasksPage, const ProfileScreen()],
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: selectedIndex,
+          onDestinationSelected: (index) => setState(() => selectedIndex = index),
+          destinations: [
+            NavigationDestination(icon: const Icon(Icons.task_outlined), label: tr("Tasks")),
+            NavigationDestination(icon: const Icon(Icons.person_outline), label: tr("Profile")),
+          ],
         ),
       ),
     );

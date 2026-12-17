@@ -1,16 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/constants/report_categories.dart';
 import 'package:urban_eye/model/staff_model.dart';
-import 'package:urban_eye/view/common/widgets/app_widgets.dart';
-import 'package:urban_eye/viewmodel/auth_view_model.dart';
+import 'package:urban_eye/view/common/widgets/app_text_field.dart';
+import 'package:urban_eye/view/common/widgets/pill.dart';
+import 'package:urban_eye/view/common/widgets/primary_button.dart';
+import 'package:urban_eye/view/staff/widgets/ward_chip_selector.dart';
 import 'package:urban_eye/viewmodel/staff_view_model.dart';
+import 'package:urban_eye/viewmodel/user_view_model.dart';
 
 /// US-65: add / edit an admin email for a department (format validated,
 /// duplicates refused, invitation email sent).
-/// US-66: limit an admin to selected wards; mark the default admin.
+/// US-66: limit to selected wards; mark the default admin.
 class StaffFormScreen extends StatefulWidget {
   final StaffModel? existing;
   final String role;
@@ -34,6 +40,8 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
   late Set<int> wards;
   late bool isDefault;
 
+  bool get isAdmin => widget.role == Roles.deptAdmin;
+
   @override
   void initState() {
     super.initState();
@@ -53,102 +61,91 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
   }
 
   Future<void> _save(StaffViewModel vm) async {
-    final me = context.read<AuthViewModel>().currentUser!;
+    final me = context.read<UserViewModel>().currentUser!;
+    final e = widget.existing;
     final model = StaffModel(
       email: emailController.text.trim().toLowerCase(),
       name: nameController.text.trim(),
       role: widget.role,
       department: department,
       wards: wards.toList()..sort(),
-      isActive: widget.existing?.isActive ?? true,
-      isDefault: widget.role == Roles.deptAdmin ? isDefault : false,
-      uid: widget.existing?.uid,
-      invitedBy: widget.existing?.invitedBy ?? me.id,
-      invitedAt: widget.existing?.invitedAt ?? DateTime.now(),
+      isActive: e?.isActive ?? true,
+      isDefault: isAdmin ? isDefault : false,
+      uid: e?.uid,
+      invitedBy: e?.invitedBy ?? me.id,
+      invitedAt: e?.invitedAt ?? DateTime.now(),
     );
-    final ok = widget.existing == null
-        ? await vm.addStaff(model)
-        : await vm.editStaff(widget.existing!.email, model);
+    final ok = e == null ? await vm.addStaff(model) : await vm.editStaff(e.email, model);
     if (!mounted) return;
     if (ok) {
-      showToast(widget.existing == null
-          ? "Added · invitation email sent to ${model.email}"
-          : "Saved");
+      Fluttertoast.showToast(
+        msg: e == null ? "Added · invitation email sent to ${model.email}" : "Saved",
+      );
       Navigator.pop(context);
     } else {
-      showToast(vm.error);
+      Fluttertoast.showToast(msg: tr(vm.error ?? "Could not save"));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<StaffViewModel>();
-    final isAdmin = widget.role == Roles.deptAdmin;
+    final title = widget.existing != null
+        ? "Edit ${widget.existing!.name}"
+        : (isAdmin ? "Add department admin" : "Add field worker");
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.existing == null
-            ? (isAdmin ? "Add department admin" : "Add field worker")
-            : "Edit ${widget.existing!.name}"),
-      ),
+      appBar: AppBar(title: Text(title)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          AppTextField(controller: nameController, label: "Full name"),
+          AppTextField(
+            controller: nameController,
+            label: "Full name",
+            prefixIcon: Icons.person_outline,
+          ),
           const SizedBox(height: 12),
           AppTextField(
             controller: emailController,
             label: "Email",
             hint: "name@kathmandu.gov.np",
             keyboardType: TextInputType.emailAddress,
+            prefixIcon: Icons.email_outlined,
           ),
           const SizedBox(height: 12),
           if (widget.fixedDepartment == null)
             DropdownButtonFormField<String>(
               // ignore: deprecated_member_use
               value: department,
-              decoration: const InputDecoration(labelText: "Department"),
+              decoration: InputDecoration(labelText: tr("Department")),
               items: [
                 for (final c in Categories.all)
                   DropdownMenuItem(value: c.key, child: Text(c.adminTitle)),
               ],
-              onChanged: (v) => setState(() => department = v!),
+              onChanged: (value) => setState(() => department = value!),
             )
           else
-            Pill("Department: ${Categories.byKey(department).name}",
-                color: AppColors.purple),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Pill(
+                "Department: ${Categories.byKey(department).name}",
+                color: AppColors.purple,
+              ),
+            ),
           if (isAdmin)
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               value: isDefault,
-              onChanged: (v) => setState(() => isDefault = v),
-              title: const Text("Default admin of this department"),
-              subtitle: const Text(
-                  "Gets reports from wards that no other admin covers"),
+              onChanged: (value) => setState(() => isDefault = value),
+              title: const TText("Default admin of this department"),
+              subtitle: const TText("Gets reports from wards that no other admin covers"),
             ),
-          SectionTitle("Wards",
-              subtitle: wards.isEmpty
-                  ? "None selected = all wards"
-                  : "${wards.length} ward(s) selected",
-              trailing: wards.isEmpty
-                  ? null
-                  : TextButton(
-                      onPressed: () => setState(() => wards.clear()),
-                      child: const Text("All wards"),
-                    )),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (int w = 1; w <= AppRules.totalWards; w++)
-                FilterChip(
-                  label: Text("$w"),
-                  selected: wards.contains(w),
-                  onSelected: (_) => setState(() {
-                    if (!wards.remove(w)) wards.add(w);
-                  }),
-                ),
-            ],
+          WardChipSelector(
+            selected: wards,
+            onToggle: (ward) => setState(() {
+              if (!wards.remove(ward)) wards.add(ward);
+            }),
+            onClear: () => setState(() => wards.clear()),
           ),
           const SizedBox(height: 24),
           PrimaryButton(
