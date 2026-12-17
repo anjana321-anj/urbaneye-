@@ -1,25 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 
 /// US-08: six categories, each with its own sub-categories.
 /// One category = one department, so category key is also the department key.
+/// Names are stored in English and shown in the selected language (US-03).
 class ReportCategory {
   final String key;
-  final String name;
+  final String _name;
   final String code; // used in tracking ID: UE-<CODE>-<YEAR>-<NUMBER> (US-11)
-  final String adminTitle;
+  final String _adminTitle;
   final IconData icon;
   final Color color;
-  final List<String> subCategories;
+  final List<String> subCategories; // saved in English, shown with tr()
 
   const ReportCategory({
     required this.key,
-    required this.name,
+    required String name,
     required this.code,
-    required this.adminTitle,
+    required String adminTitle,
     required this.icon,
     required this.color,
     required this.subCategories,
-  });
+  })  : _name = name,
+        _adminTitle = adminTitle;
+
+  String get name => tr(_name);
+
+  String get adminTitle => tr(_adminTitle);
+
+  /// English names for emails and data saved in Firestore.
+  String get nameEn => _name;
+
+  String get adminTitleEn => _adminTitle;
 }
 
 class Categories {
@@ -92,7 +104,7 @@ class Categories {
         "Blocked road",
       ],
     ),
-    // US-42 + US-43
+    // US-42 + US-43 + US-44
     ReportCategory(
       key: water,
       name: "Water & Drainage",
@@ -109,6 +121,7 @@ class Categories {
         "Overflowing drain",
         "Open manhole",
         "Broken cover",
+        "Waterlogging", // US-44 (Sprint 5)
       ],
     ),
     // US-48
@@ -124,6 +137,11 @@ class Categories {
         "Public land encroachment",
         "River bank encroachment",
         "Road extension encroachment",
+        // US-49 unsafe construction (Sprint 5)
+        "No safety net",
+        "Debris on road",
+        "Blocking footpath",
+        "Night-time noise",
       ],
     ),
   ];
@@ -171,12 +189,28 @@ class Categories {
     "Open manhole",
   ];
 
-  /// US-24: hazardous waste is high priority.
+  // US-44 waterlogging depth (waist or above = urgent)
+  static const String waterlogging = "Waterlogging";
+  static const String depthAnkle = "Ankle";
+  static const String depthKnee = "Knee";
+  static const String depthWaist = "Waist or above";
+  static const List<String> waterDepths = [depthAnkle, depthKnee, depthWaist];
+
+  // US-49: debris on the road is shared with the Road Admin as well
+  static const String debrisOnRoad = "Debris on road";
+
+  static List<String> sharedDepartmentsFor(String subCategory) {
+    return subCategory == debrisOnRoad ? const [road] : const [];
+  }
+
+  /// US-24 hazardous waste and US-44 waist-deep water are high priority.
   static bool isUrgent({
     required String subCategory,
     List<String> wasteTypes = const [],
+    String? waterDepth,
   }) {
     return urgentSubCategories.contains(subCategory) ||
-        wasteTypes.contains(hazardousWaste);
+        wasteTypes.contains(hazardousWaste) ||
+        (subCategory == waterlogging && waterDepth == depthWaist);
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:urban_eye/constants/app_colors.dart';
+import 'package:urban_eye/constants/app_language.dart';
 
 /// Report life cycle used by the status timeline (US-12) and dashboards.
 class ReportStatus {
@@ -12,6 +13,7 @@ class ReportStatus {
   static const String withdrawn = "withdrawn"; // US-13
   static const String forwarded = "forwarded"; // US-21
   static const String merged = "merged"; // US-55
+  static const String reopened = "reopened"; // US-62 (timeline event only)
 
   /// The five stages shown on the citizen timeline (US-12).
   static const List<String> timelineStages = [
@@ -41,7 +43,13 @@ class ReportStatus {
     forwarded,
   ];
 
-  static String label(String status) {
+  /// Status name in the selected language (US-03).
+  static String label(String status) => tr(_english(status));
+
+  /// English name for notifications / emails saved in Firestore.
+  static String englishLabel(String status) => _english(status);
+
+  static String _english(String status) {
     switch (status) {
       case submitted:
         return "Submitted";
@@ -61,6 +69,8 @@ class ReportStatus {
         return "Forwarded";
       case merged:
         return "Merged";
+      case reopened:
+        return "Reopened";
       default:
         return status;
     }
@@ -82,6 +92,8 @@ class ReportStatus {
         return AppColors.danger;
       case forwarded:
         return const Color(0xFF0891B2);
+      case reopened:
+        return AppColors.warning;
       default:
         return AppColors.textGrey;
     }
