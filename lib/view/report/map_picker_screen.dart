@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/constants/app_constants.dart';
-import 'package:urban_eye/view/common/widgets/app_widgets.dart';
+import 'package:urban_eye/view/report/widgets/map_pin_card.dart';
 import 'package:urban_eye/viewmodel/report_view_model.dart';
 
-/// US-07: map opens centred on the auto-detected location; the user drags
-/// the map (pin stays in the centre) or taps anywhere to set the location.
-/// Address and ward update when the pin moves; outside the municipality
-/// boundary a warning is shown. Uses OpenStreetMap (no API key needed).
+/// US-07: the map opens on the detected location; the user drags the map
+/// (the pin stays in the centre) or taps to move it. Address and ward are
+/// updated; outside the municipality a warning is shown.
+/// Uses OpenStreetMap, so no API key is needed.
 class MapPickerScreen extends StatefulWidget {
   const MapPickerScreen({super.key});
 
@@ -25,19 +28,27 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
   @override
   void initState() {
     super.initState();
-    final d = context.read<ReportViewModel>().draft!;
-    pin = d.hasLocation
-        ? LatLng(d.latitude!, d.longitude!)
+    final draft = context.read<ReportViewModel>().draft!;
+    pin = draft.hasLocation
+        ? LatLng(draft.latitude!, draft.longitude!)
         : const LatLng(AppRules.defaultLat, AppRules.defaultLng);
+  }
+
+  Future<void> _confirm(ReportViewModel vm) async {
+    await vm.setPinLocation(pin.latitude, pin.longitude);
+    if (!mounted) return;
+    if (vm.outsideBoundary) {
+      Fluttertoast.showToast(msg: tr("Warning: location is outside the municipality"));
+    }
+    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<ReportViewModel>();
-    final inside = AppRules.isInsideMunicipality(pin.latitude, pin.longitude);
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Set location")),
+      appBar: AppBar(title: const TText("Set location")),
       body: Stack(
         children: [
           FlutterMap(
@@ -60,7 +71,6 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
               ),
             ],
           ),
-          // pin fixed in the middle of the map
           const IgnorePointer(
             child: Center(
               child: Padding(
@@ -73,41 +83,12 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
             left: 16,
             right: 16,
             bottom: 24,
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "${pin.latitude.toStringAsFixed(5)}, ${pin.longitude.toStringAsFixed(5)}",
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    if (!inside)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 6),
-                        child: Text(
-                          "Outside Kathmandu Metropolitan City boundary",
-                          style: TextStyle(color: AppColors.warning),
-                        ),
-                      ),
-                    const SizedBox(height: 12),
-                    PrimaryButton(
-                      label: "Use this location",
-                      loading: vm.locationLoading,
-                      onPressed: () async {
-                        await vm.setPinLocation(pin.latitude, pin.longitude);
-                        if (!context.mounted) return;
-                        if (vm.outsideBoundary) {
-                          showToast("Warning: location is outside the municipality");
-                        }
-                        Navigator.pop(context);
-                      },
-                    ),
-                  ],
-                ),
-              ),
+            child: MapPinCard(
+              latitude: pin.latitude,
+              longitude: pin.longitude,
+              inside: AppRules.isInsideMunicipality(pin.latitude, pin.longitude),
+              loading: vm.locationLoading,
+              onConfirm: () => _confirm(vm),
             ),
           ),
         ],

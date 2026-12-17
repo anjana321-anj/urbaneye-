@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:provider/provider.dart';
-import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/constants/report_categories.dart';
 import 'package:urban_eye/view/report/create_report_screen.dart';
+import 'package:urban_eye/view/report/widgets/category_tile.dart';
 import 'package:urban_eye/viewmodel/report_view_model.dart';
 
-/// US-08: six categories are shown; category selection is required.
+/// US-08: the six categories; choosing one is required.
 class SelectCategoryScreen extends StatelessWidget {
   const SelectCategoryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("What do you want to report?")),
+      appBar: AppBar(title: const TText("What do you want to report?")),
       body: GridView.builder(
         padding: const EdgeInsets.all(16),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -23,46 +24,16 @@ class SelectCategoryScreen extends StatelessWidget {
         ),
         itemCount: Categories.all.length,
         itemBuilder: (context, index) {
-          final c = Categories.all[index];
-          return Card(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () {
-                context.read<ReportViewModel>().startDraft(c.key);
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (_) => const CreateReportScreen()),
-                );
-              },
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: c.color.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(c.icon, color: c.color, size: 28),
-                    ),
-                    const Spacer(),
-                    Text(c.name,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 15)),
-                    const SizedBox(height: 2),
-                    Text(
-                      c.subCategories.take(2).join(", "),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 12, color: AppColors.textGrey),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          final category = Categories.all[index];
+          return CategoryTile(
+            category: category,
+            onTap: () {
+              context.read<ReportViewModel>().startDraft(category.key);
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => const CreateReportScreen()),
+              );
+            },
           );
         },
       ),
