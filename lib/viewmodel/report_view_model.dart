@@ -16,6 +16,8 @@ import 'package:urban_eye/services/ocr_service.dart';
 /// US-05 media, US-06 GPS, US-07 pin, US-08 category, US-09 anonymous,
 /// US-11 tracking ID, US-13 edit/withdraw, US-16 OCR, US-17 violation type,
 /// US-18 watermark (applied in the repo), US-24 waste type, US-37 severity
+/// Sprint 5: US-44 water depth, US-49 unsafe construction,
+/// US-50 confidential mode, US-62 reopen
 class ReportViewModel extends ChangeNotifier {
   final ReportRepo _reportRepo;
   final ImagePicker _picker = ImagePicker();
@@ -82,6 +84,8 @@ class ReportViewModel extends ChangeNotifier {
       ..wasteTypes = List<String>.from(report.wasteTypes)
       ..poleId = report.poleId ?? ''
       ..severity = report.severity
+      ..waterDepth = report.waterDepth
+      ..isConfidential = report.isConfidential
       ..capturedAt = report.capturedAt;
     _draft = d;
     _editing = report;
@@ -323,11 +327,31 @@ class ReportViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  // US-44 waterlogging depth
+  void setWaterDepth(String? value) {
+    _draft?.waterDepth = value;
+    notifyListeners();
+  }
+
+  bool get isWaterlogging => _draft?.subCategory == Categories.waterlogging;
+
+  // US-50 confidential whistleblower (construction reports only)
+  void setConfidential(bool value) {
+    _draft?.isConfidential = value;
+    notifyListeners();
+  }
+
+  bool get canBeConfidential =>
+      _draft?.category == Categories.construction && !isEditing;
+
   bool get willBeUrgent {
     final d = _draft;
     if (d == null) return false;
     return Categories.isUrgent(
-        subCategory: d.subCategory, wasteTypes: d.wasteTypes);
+      subCategory: d.subCategory,
+      wasteTypes: d.wasteTypes,
+      waterDepth: d.waterDepth,
+    );
   }
 
   /// Returns the first problem with the form, or null when ready.
@@ -345,6 +369,9 @@ class ReportViewModel extends ChangeNotifier {
     }
     if (d.category == Categories.road && d.severity == null) {
       return "Rate how serious the road damage is"; // US-37
+    }
+    if (d.subCategory == Categories.waterlogging && d.waterDepth == null) {
+      return "Select how deep the water is"; // US-44
     }
     return null;
   }
@@ -381,6 +408,52 @@ class ReportViewModel extends ChangeNotifier {
     try {
       await _reportRepo.withdrawReport(report, user);
       await getMyReports(user.id);
+      return true;
+    } on Exception catch (e) {
+      setErrorMessage(_clean(e));
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // ---------------- US-62 reopen ----------------
+
+  File? _reopenPhoto;
+
+  File? get reopenPhoto => _reopenPhoto;
+
+  void clearReopen() {
+    _reopenPhoto = null;
+    notifyListeners();
+  }
+
+  /// A new photo is required to reopen; taken with the camera.
+  Future<void> pickReopenPhoto() async {
+    final x = await _picker.pickImage(
+      source: ImageSource.camera,
+      imageQuality: 75,
+      maxWidth: 1920,
+    );
+    if (x == null) return;
+    _reopenPhoto = File(x.path);
+    notifyListeners();
+  }
+
+  Future<bool> reopen(ReportModel report, String reason, UserModel user) async {
+    if (reason.trim().length < 5) {
+      setErrorMessage("Tell us why the problem is not fixed");
+      return false;
+    }
+    if (_reopenPhoto == null) {
+      setErrorMessage("Add a new photo of the problem");
+      return false;
+    }
+    setLoading(true);
+    setErrorMessage(null);
+    try {
+      await _reportRepo.reopenReport(report, reason, _reopenPhoto!, user);
+      _reopenPhoto = null;
       return true;
     } on Exception catch (e) {
       setErrorMessage(_clean(e));

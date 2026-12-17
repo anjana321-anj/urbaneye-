@@ -64,9 +64,9 @@ class RoutingRepoImpl implements RoutingRepo {
       'createdAt': FieldValue.serverTimestamp(),
       'message': {
         'subject':
-            "${report.isUrgent ? '[URGENT] ' : ''}New ${category.name} report ${report.trackingId}",
+            "${report.isUrgent ? '[URGENT] ' : ''}New ${category.nameEn} report ${report.trackingId}",
         'html': '''
-<h2>New ${category.name} report</h2>
+<h2>New ${category.nameEn} report</h2>
 <p><b>Tracking ID:</b> ${report.trackingId}</p>
 <p><b>Sub-category:</b> ${report.subCategory}</p>
 <p><b>Ward:</b> ${report.ward} &nbsp; <b>Address:</b> ${report.address}</p>
@@ -87,7 +87,7 @@ ${photo != null ? '<p><img src="$photo" width="480"/></p>' : ''}
         userId: admin.uid!,
         title: report.isUrgent
             ? "URGENT: ${report.subCategory}"
-            : "New ${category.name} report",
+            : "New ${category.nameEn} report",
         body: "${report.trackingId} - Ward ${report.ward}, ${report.address}",
         reportId: report.id,
       );
