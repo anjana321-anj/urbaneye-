@@ -17,8 +17,9 @@ class ReportDraft {
   String address = '';
   int? ward;
 
-  // US-09
+  // US-09 anonymous / US-50 confidential whistleblower
   bool isAnonymous = false;
+  bool isConfidential = false;
 
   // category specific
   String? violationType; // US-17
@@ -26,6 +27,7 @@ class ReportDraft {
   List<String> wasteTypes = []; // US-24
   String poleId = ''; // US-30 / US-31
   String? severity; // US-37
+  String? waterDepth; // US-44
 
   DateTime capturedAt = DateTime.now(); // US-18 original capture time
 
