@@ -1,63 +1,59 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/constants/report_status.dart';
 import 'package:urban_eye/model/timeline_entry.dart';
 import 'package:urban_eye/model/user_model.dart';
 
-/// The main document of Urban Eye, stored in `reports`.
-/// Comments next to each field say which user story needs it.
 class ReportModel {
   String id;
-  String trackingId; // US-11  UE-<CATEGORY>-<YEAR>-<NUMBER>
-
-  // what
-  String category; // US-08 (also the department key)
-  String subCategory; // US-08
+  String trackingId;
+  String category;
+  String subCategory;
   String description;
-  List<String> mediaUrls; // US-05
-  String mediaType; // photo | video
-  String? afterPhotoUrl; // US-71 field worker "after" photo
-
-  // where (US-06, US-07)
+  List<String> mediaUrls;
+  String mediaType;
+  String? afterPhotoUrl;
+  double? afterPhotoDistance;
   double latitude;
   double longitude;
   String address;
   int ward;
-
-  // who
   String reporterId;
   String reporterName;
-  bool isAnonymous; // US-09
-  bool isConfidential; // whistleblower flag (respected by US-47 dashboard)
-  List<String> reporterIds; // US-55 every reporter of a merged issue
-  int reportCount; // US-55 number of people who reported it
-
-  // workflow
+  bool isAnonymous;
+  bool isConfidential;
+  List<String> reporterIds;
+  int reportCount;
   String status;
-  List<TimelineEntry> timeline; // US-12
-  String? rejectReason; // US-12 / US-15
-  bool isPublished; // US-14 only verified reports are public
-  String? assignedAdminId; // US-68
-  String? assignedAdminEmail; // US-67
+  List<TimelineEntry> timeline;
+  String? rejectReason;
+  bool isPublished;
+  String? assignedAdminId;
+  String? assignedAdminEmail;
   String? assignedAdminName;
-  String? assignedWorkerId; // US-71 / US-73
+  String? assignedWorkerId;
   String? assignedWorkerName;
-  String? mergedInto; // US-55
-  DateTime? forwardedAt; // US-21
+  String? mergedInto;
+  DateTime? forwardedAt;
+  String? violationType;
+  String? plateNumber;
+  List<String> wasteTypes;
+  String? poleId;
+  String? severity;
+  String? waterDepth;
+  List<String> sharedDepartments;
 
-  // category specific fields
-  String? violationType; // US-17 parking
-  String? plateNumber; // US-16 parking OCR
-  List<String> wasteTypes; // US-24 waste
-  String? poleId; // US-30 street light
-  String? severity; // US-37 road
+  // US-62 reopen
+  String? reopenReason;
+  String? reopenPhotoUrl;
+  int reopenCount;
+  int commentCount;
 
-  // priority (US-56) + engagement (US-58)
   bool isUrgent;
   int priorityScore;
   int upvotes;
   List<String> upvoterIds;
-
-  DateTime capturedAt; // original capture time (watermark, US-18)
+  DateTime capturedAt;
   DateTime createdAt;
   DateTime updatedAt;
 
@@ -70,6 +66,7 @@ class ReportModel {
     required this.mediaUrls,
     required this.mediaType,
     this.afterPhotoUrl,
+    this.afterPhotoDistance,
     required this.latitude,
     required this.longitude,
     required this.address,
@@ -96,6 +93,12 @@ class ReportModel {
     this.wasteTypes = const [],
     this.poleId,
     this.severity,
+    this.waterDepth,
+    this.sharedDepartments = const [],
+    this.reopenReason,
+    this.reopenPhotoUrl,
+    this.reopenCount = 0,
+    this.commentCount = 0,
     this.isUrgent = false,
     this.priorityScore = 0,
     this.upvotes = 0,
@@ -105,20 +108,26 @@ class ReportModel {
     required this.updatedAt,
   });
 
-  /// Department is decided by the category (US-68).
   String get department => category;
 
-  /// US-09 / US-14: name the public sees.
   String get publicReporterName =>
       (isAnonymous || isConfidential) ? "Anonymous Citizen" : reporterName;
 
-  /// US-13: edit / withdraw only while still "Submitted".
-  bool get canEditOrWithdraw => status == ReportStatus.submitted;
+  DateTime? get resolvedAt {
+    DateTime? at;
+    for (final t in timeline) {
+      if (t.status == 'resolved') at = t.at;
+    }
+    return at;
+  }
 
-  bool get isOpen => ReportStatus.open.contains(status);
-
-  String? get coverImage =>
-      mediaType == 'photo' && mediaUrls.isNotEmpty ? mediaUrls.first : null;
+  /// US-62: reporter can reopen within 7 days of resolution.
+  bool get canReopen {
+    final at = resolvedAt;
+    return status == 'resolved' &&
+        at != null &&
+        DateTime.now().difference(at).inDays < AppRules.reopenDays;
+  }
 
   Map<String, dynamic> toMap() {
     return {
@@ -131,6 +140,7 @@ class ReportModel {
       'mediaUrls': mediaUrls,
       'mediaType': mediaType,
       'afterPhotoUrl': afterPhotoUrl,
+      'afterPhotoDistance': afterPhotoDistance,
       'latitude': latitude,
       'longitude': longitude,
       'address': address,
@@ -157,6 +167,12 @@ class ReportModel {
       'wasteTypes': wasteTypes,
       'poleId': poleId,
       'severity': severity,
+      'waterDepth': waterDepth,
+      'sharedDepartments': sharedDepartments,
+      'reopenReason': reopenReason,
+      'reopenPhotoUrl': reopenPhotoUrl,
+      'reopenCount': reopenCount,
+      'commentCount': commentCount,
       'isUrgent': isUrgent,
       'priorityScore': priorityScore,
       'upvotes': upvotes,
@@ -171,6 +187,13 @@ class ReportModel {
     List<String> strings(dynamic v) =>
         (v as List<dynamic>? ?? []).map((e) => e.toString()).toList();
 
+    DateTime? readDate(dynamic v) {
+      if (v == null) return null;
+      if (v is Timestamp) return v.toDate();
+      if (v is String) return DateTime.tryParse(v);
+      return null;
+    }
+
     return ReportModel(
       id: map['id'] as String? ?? '',
       trackingId: map['trackingId'] as String? ?? '',
@@ -180,6 +203,7 @@ class ReportModel {
       mediaUrls: strings(map['mediaUrls']),
       mediaType: map['mediaType'] as String? ?? 'photo',
       afterPhotoUrl: map['afterPhotoUrl'] as String?,
+      afterPhotoDistance: (map['afterPhotoDistance'] as num?)?.toDouble(),
       latitude: (map['latitude'] as num?)?.toDouble() ?? 0,
       longitude: (map['longitude'] as num?)?.toDouble() ?? 0,
       address: map['address'] as String? ?? '',
@@ -208,6 +232,12 @@ class ReportModel {
       wasteTypes: strings(map['wasteTypes']),
       poleId: map['poleId'] as String?,
       severity: map['severity'] as String?,
+      waterDepth: map['waterDepth'] as String?,
+      sharedDepartments: strings(map['sharedDepartments']),
+      reopenReason: map['reopenReason'] as String?,
+      reopenPhotoUrl: map['reopenPhotoUrl'] as String?,
+      reopenCount: (map['reopenCount'] as num?)?.toInt() ?? 0,
+      commentCount: (map['commentCount'] as num?)?.toInt() ?? 0,
       isUrgent: map['isUrgent'] as bool? ?? false,
       priorityScore: (map['priorityScore'] as num?)?.toInt() ?? 0,
       upvotes: (map['upvotes'] as num?)?.toInt() ?? 0,
