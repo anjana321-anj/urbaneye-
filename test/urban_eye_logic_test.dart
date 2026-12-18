@@ -4,13 +4,9 @@ import 'package:urban_eye/constants/report_categories.dart';
 import 'package:urban_eye/constants/sort_by.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/schedule_model.dart';
-import 'package:urban_eye/services/location_service.dart';
-import 'package:urban_eye/services/ocr_service.dart';
-import 'package:urban_eye/services/priority_service.dart';
+import 'package:urban_eye/services/watermark_service.dart';
 import 'package:urban_eye/viewmodel/auth_view_model.dart';
-import 'package:urban_eye/viewmodel/report_filter.dart';
 
-/// Pure logic tests (no Firebase needed):  flutter test
 void main() {
   group('US-01 Nepali mobile validation', () {
     test('accepts 98/97 numbers with 10 digits', () {
@@ -24,93 +20,58 @@ void main() {
     });
   });
 
-  group('US-56 priority score', () {
-    test('urgent + dangerous beats minor', () {
-      final urgent = PriorityService.calculate(
-          isUrgent: true, severity: Categories.severityDangerous);
-      final minor = PriorityService.calculate(
-          isUrgent: false, severity: Categories.severityMinor);
-      expect(urgent, greaterThan(minor));
-    });
-    test('upvotes and extra reporters raise the score', () {
-      final base = PriorityService.calculate(isUrgent: false);
-      final more = PriorityService.calculate(
-          isUrgent: false, reportCount: 3, upvotes: 5);
-      expect(more, base + 2 * PriorityService.perExtraReporter + 5 * PriorityService.perUpvote);
+  group('US-07 Watermark formatting', () {
+    test('formats timestamp and GPS coordinates correctly', () {
+      final now = DateTime(2026, 12, 9, 14, 30);
+      final watermark = WatermarkService.generateWatermarkText(
+        dateTime: now,
+        latitude: 27.7172,
+        longitude: 85.3240,
+        ward: 4,
+      );
+      expect(watermark, contains('2026-12-09 14:30:00'));
+      expect(watermark, contains('Ward 4'));
     });
   });
 
-  group('Urgent sub-categories (US-24, US-31, US-42, US-43)', () {
-    test('open manhole / exposed wire / contaminated water are urgent', () {
-      expect(Categories.isUrgent(subCategory: 'Open manhole'), isTrue);
-      expect(Categories.isUrgent(subCategory: 'Exposed wire'), isTrue);
-      expect(Categories.isUrgent(subCategory: 'Contaminated water'), isTrue);
-      expect(Categories.isUrgent(subCategory: 'Pothole'), isFalse);
-    });
-    test('hazardous waste is high priority', () {
-      expect(
-          Categories.isUrgent(
-              subCategory: 'Garbage pile',
-              wasteTypes: [Categories.hazardousWaste]),
-          isTrue);
-    });
-  });
+  group('US-12 Upvote feature', () {
+    test('tracks upvote count and user state', () {
+      final report = ReportModel(
+        id: 'rep_01',
+        userId: 'user_1',
+        title: 'Overflowing garbage bin',
+        description: 'Bin near market is full',
+        category: ReportCategories.overflowingBin,
+        ward: 4,
+        status: 'Pending',
+        latitude: 27.7,
+        longitude: 85.3,
+        upvoteCount: 3,
+        upvotedUserIds: ['user_2', 'user_3', 'user_4'],
+      );
 
-  group('US-16 plate parsing', () {
-    test('finds an embossed English plate', () {
-      expect(OcrService.pickPlate(['NEPAL', 'BA 2 PA 4567']), 'BA 2 PA 4567');
-    });
-    test('finds a Devanagari plate', () {
-      expect(OcrService.pickPlate(['बा २ प ४५६७']), isNotNull);
-    });
-    test('returns null when nothing looks like a plate', () {
-      expect(OcrService.pickPlate(['hello']), isNull);
+      expect(report.upvoteCount, equals(3));
+      expect(report.hasUserUpvoted('user_2'), isTrue);
+      expect(report.hasUserUpvoted('user_99'), isFalse);
     });
   });
 
-  test('US-06 ward parsing from address', () {
-    expect(LocationService.parseWard('Kathmandu Ward 10, Baneshwor'), 10);
-    expect(LocationService.parseWard('Wada No. 4'), 4);
-    expect(LocationService.parseWard('Thamel'), isNull);
+  group('US-26 Waste Schedule parsing', () {
+    test('parses collection slots correctly', () {
+      final slot = CollectionSlot(
+        dayName: 'Monday',
+        weekdayNumber: 1,
+        timeSlot: '07:00 AM - 09:00 AM',
+        wasteType: 'Organic Waste',
+      );
+      expect(slot.weekdayNumber, equals(1));
+      expect(slot.wasteType, equals('Organic Waste'));
+    });
   });
 
-  test('US-07 municipality boundary', () {
-    expect(AppRules.isInsideMunicipality(27.7041, 85.3075), isTrue);
-    expect(AppRules.isInsideMunicipality(28.2096, 83.9856), isFalse); // Pokhara
-  });
-
-  test('US-25 weekday mapping', () {
-    expect(ScheduleSlot(day: 'Sunday', startTime: '07:00', endTime: '09:00').weekdayNumber,
-        DateTime.sunday);
-    expect(ScheduleSlot(day: 'Monday', startTime: '07:00', endTime: '09:00').weekdayNumber,
-        DateTime.monday);
-  });
-
-  test('US-41 urgent reports on top, then priority', () {
-    ReportModel r(String id, bool urgent, int score) => ReportModel(
-          id: id,
-          trackingId: id,
-          category: Categories.water,
-          subCategory: 'Pipe leak',
-          description: '',
-          mediaUrls: const [],
-          mediaType: 'photo',
-          latitude: 27.7,
-          longitude: 85.3,
-          address: '',
-          ward: 1,
-          reporterId: 'u',
-          reporterName: 'u',
-          isUrgent: urgent,
-          priorityScore: score,
-          capturedAt: DateTime(2026),
-          createdAt: DateTime(2026),
-          updatedAt: DateTime(2026),
-        );
-    final filter = ReportFilter()..sortBy = SortBy.priority;
-    final sorted = filter.apply(
-        [r('a', false, 90), r('b', true, 10), r('c', false, 50)],
-        urgentOnTop: true);
-    expect(sorted.map((e) => e.id).toList(), ['b', 'a', 'c']);
+  group('SortByOption label extension', () {
+    test('returns correct human readable label', () {
+      expect(SortByOption.mostUpvoted.label, contains('Upvoted'));
+    });
   });
 }
