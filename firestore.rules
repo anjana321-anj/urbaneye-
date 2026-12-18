@@ -1,0 +1,142 @@
+rules_version = '2';
+
+// Urban Eye - Firestore security rules (Sprint 1 - 4)
+// US-02.3: a user cannot use the data/APIs of another role.
+// US-02.4: Department Admins only change reports of their own department.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function userDoc() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function hasProfile() { return signedIn() && exists(userDoc()); }
+    function me() { return get(userDoc()).data; }
+    function active() { return me().isActive == true; }
+    function isSuper() { return hasProfile() && me().role == 'super_admin' && active(); }
+    function isAdmin() { return hasProfile() && me().role == 'dept_admin' && active(); }
+    function isWorker() { return hasProfile() && me().role == 'field_worker' && active(); }
+    function isStaff() { return isSuper() || isAdmin() || isWorker(); }
+    function myDept() { return me().department; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function staffInvite() {
+      return get(/databases/$(database)/documents/staff/$(request.auth.token.email)).data;
+    }
+
+    // ---------------- users (US-01, US-02, US-66) ----------------
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+
+      // citizens register themselves; staff copy role + department from their invite
+      allow create: if signedIn() && request.auth.uid == uid && (
+        request.resource.data.role == 'citizen' ||
+        (request.auth.token.email != null
+          && exists(/databases/$(database)/documents/staff/$(request.auth.token.email))
+          && staffInvite().isActive == true
+          && staffInvite().role == request.resource.data.role
+          && staffInvite().department == request.resource.data.department)
+      );
+
+      allow update: if signedIn() && (
+        // own profile: name, ward, FCM token - never role / department / status
+        (request.auth.uid == uid && !changed().hasAny(['role', 'department', 'isActive', 'wards', 'isDefaultAdmin']))
+        || isSuper()
+        || (isAdmin() && resource.data.role == 'field_worker' && resource.data.department == myDept())
+      );
+      allow delete: if isSuper();
+    }
+
+    // ---------------- staff invites (US-65, US-66) ----------------
+    match /staff/{email} {
+      // readable by signed-in users so new reports can be routed (US-68)
+      allow read: if signedIn();
+      allow create: if isSuper() ||
+        (isAdmin() && request.resource.data.role == 'field_worker' && request.resource.data.department == myDept());
+      allow update: if isSuper()
+        || (isAdmin() && resource.data.role == 'field_worker' && resource.data.department == myDept()
+            && request.resource.data.role == 'field_worker' && request.resource.data.department == myDept())
+        // the invited person stores their uid once when activating
+        || (signedIn() && request.auth.token.email == email && changed().hasOnly(['uid']));
+      allow delete: if isSuper() ||
+        (isAdmin() && resource.data.role == 'field_worker' && resource.data.department == myDept());
+    }
+
+    // ---------------- reports ----------------
+    match /reports/{id} {
+      // public documents never contain phone / email (US-14)
+      allow read: if signedIn();
+
+      allow create: if hasProfile()
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.status == 'submitted'
+        && request.resource.data.isPublished == false;
+
+      allow update: if
+        // US-13 reporter edits or withdraws while still "Submitted"
+        (signedIn() && resource.data.reporterId == request.auth.uid
+          && resource.data.status == 'submitted'
+          && request.resource.data.status in ['submitted', 'withdrawn']
+          && request.resource.data.isPublished == false
+          && changed().hasOnly(['subCategory', 'description', 'latitude', 'longitude', 'address', 'ward',
+                                'isAnonymous', 'reporterName', 'violationType', 'plateNumber', 'wasteTypes',
+                                'poleId', 'severity', 'isUrgent', 'priorityScore', 'mediaUrls', 'mediaType',
+                                'status', 'timeline', 'updatedAt', 'isPublished']))
+        // US-58 one upvote per user
+        || (signedIn()
+          && changed().hasOnly(['upvotes', 'upvoterIds', 'priorityScore'])
+          && request.resource.data.upvotes == resource.data.upvotes + 1
+          && !(request.auth.uid in resource.data.upvoterIds)
+          && request.resource.data.upvoterIds.hasAll(resource.data.upvoterIds))
+        // department dashboards
+        || (isAdmin() && resource.data.department == myDept()
+            && request.resource.data.department == myDept())
+        || isSuper()
+        // US-71 field worker on their own task
+        || (isWorker() && resource.data.assignedWorkerId == request.auth.uid
+            && changed().hasOnly(['status', 'timeline', 'updatedAt', 'afterPhotoUrl'])
+            && request.resource.data.status in ['in_progress', 'resolved']);
+
+      allow delete: if false;
+
+      // US-09 real identity of the reporter, for admin follow-up only
+      match /private/{doc} {
+        function report() { return get(/databases/$(database)/documents/reports/$(id)).data; }
+        allow create: if signedIn() && report().reporterId == request.auth.uid;
+        allow read: if signedIn() && (
+          request.auth.uid == resource.data.uid
+          || isSuper()
+          || (isAdmin() && report().department == myDept() && report().isConfidential != true));
+      }
+    }
+
+    // ---------------- tracking ID counters (US-11) ----------------
+    match /counters/{id} {
+      allow read, write: if hasProfile();
+    }
+
+    // ---------------- notification centre (US-63) ----------------
+    match /notifications/{id} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn();
+      allow update: if signedIn() && resource.data.userId == request.auth.uid
+        && changed().hasOnly(['isRead']);
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // ---------------- outgoing email (Trigger Email extension) ----------------
+    match /mail/{id} {
+      allow create: if hasProfile();
+      allow read, update, delete: if false;
+    }
+
+    // ---------------- collection schedules (US-25) ----------------
+    match /collection_schedules/{ward} {
+      allow read: if signedIn();
+      allow write: if isSuper() || (isAdmin() && myDept() == 'waste');
+    }
+
+    // ---------------- app settings (US-21 traffic police email) ----------------
+    match /settings/{doc} {
+      allow read: if isStaff();
+      allow write: if isSuper() || (isAdmin() && myDept() == 'illegal_parking');
+    }
+  }
+}
