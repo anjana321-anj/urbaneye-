@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:intl/intl.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/constants/report_categories.dart';
@@ -70,7 +71,7 @@ class ReportCard extends StatelessWidget {
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            "${category.name} · ${report.subCategory}",
+                            "${category.name} · ${tr(report.subCategory)}",
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -96,7 +97,7 @@ class ReportCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      "Ward ${report.ward} · ${report.address}",
+                      "${tr("Ward")} ${report.ward} · ${report.address}",
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -122,7 +123,7 @@ class ReportCard extends StatelessWidget {
                           ),
                         if (report.reportCount > 1)
                           Pill(
-                            "${report.reportCount} reporters",
+                            "${report.reportCount} ${tr("reporters")}",
                             color: AppColors.purple,
                             icon: Icons.people_alt_outlined,
                           ),
@@ -134,7 +135,7 @@ class ReportCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            "${showReporter ? report.publicReporterName : report.trackingId}"
+                            "${showReporter ? tr(report.publicReporterName) : report.trackingId}"
                             " · ${DateFormat('d MMM, h:mm a').format(report.createdAt)}",
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

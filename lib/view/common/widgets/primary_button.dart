@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 
 /// Full-width button used on every form. Shows a spinner while loading.
@@ -38,7 +39,7 @@ class PrimaryButton extends StatelessWidget {
                     const SizedBox(width: 8),
                   ],
                   Flexible(
-                    child: Text(label, overflow: TextOverflow.ellipsis),
+                    child: Text(tr(label), overflow: TextOverflow.ellipsis),
                   ),
                 ],
               ),

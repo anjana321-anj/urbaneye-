@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 
 /// US-15 / US-22: count card for New, In Progress and Resolved.
@@ -42,7 +43,7 @@ class CountCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  label,
+                  tr(label),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 12, color: AppColors.textGrey),

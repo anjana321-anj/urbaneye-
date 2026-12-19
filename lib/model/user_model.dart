@@ -14,6 +14,9 @@ class UserModel {
   bool isActive; // US-66 deactivated admins cannot log in
   bool isDefaultAdmin; // US-68 fallback admin of a department
   String? fcmToken; // US-63 push notifications
+  bool truckAlerts; // US-27 garbage truck arrival alerts
+  double? homeLatitude; // US-27 where to measure the truck distance from
+  double? homeLongitude;
   DateTime createdAt;
 
   //named argument constructor
@@ -29,6 +32,9 @@ class UserModel {
     this.isActive = true,
     this.isDefaultAdmin = false,
     this.fcmToken,
+    this.truckAlerts = false,
+    this.homeLatitude,
+    this.homeLongitude,
     required this.createdAt,
   });
 
@@ -50,6 +56,9 @@ class UserModel {
       'isActive': isActive,
       'isDefaultAdmin': isDefaultAdmin,
       'fcmToken': fcmToken,
+      'truckAlerts': truckAlerts,
+      'homeLatitude': homeLatitude,
+      'homeLongitude': homeLongitude,
       'createdAt': Timestamp.fromDate(createdAt),
     };
   }
@@ -69,11 +78,22 @@ class UserModel {
       isActive: map['isActive'] as bool? ?? true,
       isDefaultAdmin: map['isDefaultAdmin'] as bool? ?? false,
       fcmToken: map['fcmToken'] as String?,
+      truckAlerts: map['truckAlerts'] as bool? ?? false,
+      homeLatitude: (map['homeLatitude'] as num?)?.toDouble(),
+      homeLongitude: (map['homeLongitude'] as num?)?.toDouble(),
       createdAt: readDate(map['createdAt']) ?? DateTime.now(),
     );
   }
 
-  UserModel copyWith({String? name, int? homeWard, String? email, String? contact}) {
+  UserModel copyWith({
+    String? name,
+    int? homeWard,
+    String? email,
+    String? contact,
+    bool? truckAlerts,
+    double? homeLatitude,
+    double? homeLongitude,
+  }) {
     return UserModel(
       id: id,
       name: name ?? this.name,
@@ -86,6 +106,9 @@ class UserModel {
       isActive: isActive,
       isDefaultAdmin: isDefaultAdmin,
       fcmToken: fcmToken,
+      truckAlerts: truckAlerts ?? this.truckAlerts,
+      homeLatitude: homeLatitude ?? this.homeLatitude,
+      homeLongitude: homeLongitude ?? this.homeLongitude,
       createdAt: createdAt,
     );
   }

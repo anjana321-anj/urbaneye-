@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 
 /// Small coloured label used for status, urgency, severity, etc.
 class Pill extends StatelessWidget {
@@ -25,7 +26,7 @@ class Pill extends StatelessWidget {
           ],
           Flexible(
             child: Text(
-              text,
+              tr(text),
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: color,
