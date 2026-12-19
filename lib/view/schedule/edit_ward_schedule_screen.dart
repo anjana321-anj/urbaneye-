@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/model/schedule_model.dart';
@@ -35,10 +37,10 @@ class _EditWardScheduleScreenState extends State<EditWardScheduleScreen> {
     final ok = await vm.saveSchedule(widget.ward, slots, admin?.name ?? "Waste Admin");
     if (!mounted) return;
     if (ok) {
-      Fluttertoast.showToast(msg: "Schedule saved");
+      Fluttertoast.showToast(msg: tr("Schedule saved"));
       Navigator.pop(context);
     } else {
-      Fluttertoast.showToast(msg: vm.error ?? "Could not save");
+      Fluttertoast.showToast(msg: tr(vm.error ?? "Could not save"));
     }
   }
 
@@ -47,7 +49,7 @@ class _EditWardScheduleScreenState extends State<EditWardScheduleScreen> {
     final vm = context.watch<ScheduleViewModel>();
 
     return Scaffold(
-      appBar: AppBar(title: Text("Ward ${widget.ward} schedule")),
+      appBar: AppBar(title: Text("${tr("Ward")} ${widget.ward} ${tr("schedule")}")),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -66,7 +68,7 @@ class _EditWardScheduleScreenState extends State<EditWardScheduleScreen> {
               ),
             ),
             icon: const Icon(Icons.add),
-            label: const Text("Add collection day"),
+            label: const TText("Add collection day"),
           ),
           const SizedBox(height: 20),
           PrimaryButton(

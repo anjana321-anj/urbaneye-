@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/constants/report_categories.dart';
@@ -34,7 +35,7 @@ class _ManageScheduleScreenState extends State<ManageScheduleScreen> {
       allowed: const [Roles.deptAdmin, Roles.superAdmin],
       department: Categories.waste,
       child: Scaffold(
-        appBar: AppBar(title: const Text("Collection schedules")),
+        appBar: AppBar(title: const TText("Collection schedules")),
         body: vm.loading && vm.all.isEmpty
             ? const ListTileShimmer(count: 8)
             : ListView.builder(
