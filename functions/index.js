@@ -1,9 +1,6 @@
 /**
- * UrbanEye AI - Cloud Functions
- *  - sendPushOnNotification  US-63 push notification for every notification doc
- *  - truckArrivalAlert       US-27 garbage truck arrival alert (Sprint 5)
+ * Urban Eye - Cloud Function for US-63 (push notifications on status updates)
  *
- * US-63 details:
  * The app writes one document to `notifications` for every status change,
  * assignment, merge or new report. This function sends that document as a
  * push notification to the user's phone (FCM). Tapping it opens the report
@@ -12,9 +9,9 @@
  * Deploy:  cd functions && npm install && cd .. && firebase deploy --only functions
  * (Cloud Functions need the Firebase Blaze plan.)
  */
-const { onDocumentCreated, onDocumentUpdated } = require("firebase-functions/v2/firestore");
+const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { initializeApp } = require("firebase-admin/app");
-const { getFirestore, Timestamp } = require("firebase-admin/firestore");
+const { getFirestore } = require("firebase-admin/firestore");
 const { getMessaging } = require("firebase-admin/messaging");
 
 initializeApp();
@@ -46,74 +43,6 @@ exports.sendPushOnNotification = onDocumentCreated(
         await user.ref.update({ fcmToken: null });
       } else {
         console.error("Push failed", err);
-      }
-    }
-  }
-);
-
-// ---------------------------------------------------------------------------
-// US-27 Garbage truck arrival notification (Sprint 5)
-// When the driver's phone updates trucks/{id} with a new position, citizens
-// of the route wards who turned on "truck arrival alert" are notified once
-// per trip when the truck is about 1 km or 10 minutes away from their home.
-// The alert is written to `notifications`, so sendPushOnNotification pushes it.
-// ---------------------------------------------------------------------------
-const ALERT_METERS = 1000;
-const ALERT_MINUTES = 10;
-const DEFAULT_SPEED = 20 / 3.6; // 20 km/h in m/s when GPS gives no speed
-
-function distanceMeters(lat1, lng1, lat2, lng2) {
-  const R = 6371000;
-  const toRad = (d) => (d * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLng = toRad(lng2 - lng1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(a));
-}
-
-exports.truckArrivalAlert = onDocumentUpdated(
-  { document: "trucks/{truckId}", region: "asia-south1" },
-  async (event) => {
-    const truck = event.data && event.data.after.data();
-    if (!truck || !truck.onDuty || truck.latitude == null || !truck.tripId) return;
-    const wards = truck.routeWards || [];
-    if (wards.length === 0) return;
-
-    const db = getFirestore();
-    const speed = truck.speed && truck.speed > 1 ? truck.speed : DEFAULT_SPEED;
-
-    // Firestore "in" accepts up to 30 values
-    for (let i = 0; i < wards.length; i += 30) {
-      const users = await db
-        .collection("users")
-        .where("truckAlerts", "==", true)
-        .where("homeWard", "in", wards.slice(i, i + 30))
-        .get();
-
-      for (const doc of users.docs) {
-        const u = doc.data();
-        if (u.homeLatitude == null || u.homeLongitude == null) continue;
-        const meters = distanceMeters(truck.latitude, truck.longitude, u.homeLatitude, u.homeLongitude);
-        const minutes = Math.max(1, Math.round(meters / speed / 60));
-        if (meters > ALERT_METERS && minutes > ALERT_MINUTES) continue;
-
-        // one alert per citizen per trip: the id is fixed, create() fails if it exists
-        const id = `truck_${truck.tripId}_${doc.id}`;
-        try {
-          await db.collection("notifications").doc(id).create({
-            id,
-            userId: doc.id,
-            title: "Garbage truck is coming",
-            body: `Truck ${truck.truckNumber} is about ${Math.round(meters)} m away - arriving in about ${minutes} min. Please bring your waste out.`,
-            reportId: null,
-            isRead: false,
-            createdAt: Timestamp.now(),
-          });
-        } catch (err) {
-          if (err.code !== 6 /* ALREADY_EXISTS */) console.error("Truck alert failed", err);
-        }
       }
     }
   }

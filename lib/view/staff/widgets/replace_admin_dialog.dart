@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:urban_eye/constants/app_language.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:urban_eye/model/staff_model.dart';
 
@@ -16,7 +15,7 @@ Future<StaffModel?> pickReplacementAdmin(
           s.isActive)
       .toList();
   if (candidates.isEmpty) {
-    Fluttertoast.showToast(msg: tr("Add the replacement admin first"));
+    Fluttertoast.showToast(msg: "Add the replacement admin first");
     return null;
   }
   return showDialog<StaffModel>(

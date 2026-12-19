@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/model/schedule_model.dart';
 
@@ -30,11 +29,11 @@ class DayScheduleTile extends StatelessWidget {
           color: hasCollection ? AppColors.success : AppColors.textGrey,
         ),
         title: Text(
-          isToday ? "${tr(day)}  (${tr("today")})" : tr(day),
+          isToday ? "$day  (today)" : day,
           style: TextStyle(fontWeight: isToday ? FontWeight.w800 : FontWeight.w600),
         ),
         trailing: Text(
-          hasCollection ? slots.map((s) => s.timeSlot).join("\n") : tr("No collection"),
+          hasCollection ? slots.map((s) => s.timeSlot).join("\n") : "No collection",
           textAlign: TextAlign.right,
           style: TextStyle(
             color: hasCollection ? AppColors.textDark : AppColors.textGrey,

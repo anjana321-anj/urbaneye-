@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:urban_eye/constants/app_language.dart';
-import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/constants/report_categories.dart';
@@ -54,7 +52,7 @@ class StaffTile extends StatelessWidget {
               children: [
                 Pill(Categories.byKey(staff.department).name, color: AppColors.purple),
                 Pill(
-                  staff.wards.isEmpty ? "All wards" : "${tr("Wards")} ${staff.wards.join(', ')}",
+                  staff.wards.isEmpty ? "All wards" : "Wards ${staff.wards.join(', ')}",
                   color: AppColors.info,
                 ),
                 if (staff.isDefault) const Pill("Default", color: AppColors.success),
@@ -68,16 +66,16 @@ class StaffTile extends StatelessWidget {
         trailing: PopupMenuButton<StaffAction>(
           onSelected: onAction,
           itemBuilder: (context) => [
-            const PopupMenuItem(value: StaffAction.edit, child: TText("Edit / wards")),
+            const PopupMenuItem(value: StaffAction.edit, child: Text("Edit / wards")),
             PopupMenuItem(
               value: StaffAction.toggleActive,
-              child: Text(tr(staff.isActive ? "Deactivate" : "Activate")),
+              child: Text(staff.isActive ? "Deactivate" : "Activate"),
             ),
             if (canReplace && staff.isActive)
-              const PopupMenuItem(value: StaffAction.replace, child: TText("Replace with...")),
+              const PopupMenuItem(value: StaffAction.replace, child: Text("Replace with...")),
             const PopupMenuItem(
               value: StaffAction.remove,
-              child: TText("Remove", style: TextStyle(color: AppColors.danger)),
+              child: Text("Remove", style: TextStyle(color: AppColors.danger)),
             ),
           ],
         ),

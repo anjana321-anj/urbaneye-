@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/model/schedule_model.dart';
 
@@ -32,7 +31,7 @@ class WardScheduleTile extends StatelessWidget {
             ),
           ),
         ),
-        title: Text("${tr("Ward")} $ward"),
+        title: Text("Ward $ward"),
         subtitle: Text(
           slots.isEmpty
               ? "No schedule yet"

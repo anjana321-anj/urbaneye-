@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:urban_eye/constants/app_constants.dart';
-import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/view/common/widgets/section_title.dart';
 
 /// US-66: choose the wards an admin / worker covers (none = all wards).
@@ -9,16 +7,12 @@ class WardChipSelector extends StatelessWidget {
   final Set<int> selected;
   final ValueChanged<int> onToggle;
   final VoidCallback onClear;
-  final String title;
-  final String emptyHint;
 
   const WardChipSelector({
     super.key,
     required this.selected,
     required this.onToggle,
     required this.onClear,
-    this.title = "Wards",
-    this.emptyHint = "None selected = all wards",
   });
 
   @override
@@ -27,13 +21,13 @@ class WardChipSelector extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionTitle(
-          title,
+          "Wards",
           subtitle: selected.isEmpty
-              ? emptyHint
-              : "${selected.length} ${tr("ward(s) selected")}",
+              ? "None selected = all wards"
+              : "${selected.length} ward(s) selected",
           trailing: selected.isEmpty
               ? null
-              : TextButton(onPressed: onClear, child: const TText("All wards")),
+              : TextButton(onPressed: onClear, child: const Text("All wards")),
         ),
         Wrap(
           spacing: 6,

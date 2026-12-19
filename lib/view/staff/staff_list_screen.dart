@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:urban_eye/constants/app_language.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_constants.dart';
@@ -80,7 +79,7 @@ class _StaffListScreenState extends State<StaffListScreen> {
 
   Future<void> _remove(StaffViewModel vm, StaffModel staff) async {
     final ok = await vm.removeStaff(staff);
-    Fluttertoast.showToast(msg: tr(ok ? "Removed" : (vm.error ?? "Failed")));
+    Fluttertoast.showToast(msg: ok ? "Removed" : (vm.error ?? "Failed"));
   }
 
   Future<void> _onAction(StaffViewModel vm, StaffModel staff, StaffAction action) {
@@ -136,7 +135,7 @@ class _StaffListScreenState extends State<StaffListScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
         icon: const Icon(Icons.person_add_alt_1),
-        label: Text(tr(isAdmins ? "Add admin" : "Add field worker")),
+        label: Text(isAdmins ? "Add admin" : "Add field worker"),
       ),
       body: RefreshIndicator(onRefresh: _load, child: body),
     );

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/model/schedule_model.dart';
 
@@ -53,7 +52,7 @@ class SlotEditorCard extends StatelessWidget {
                   child: DropdownButtonFormField<String>(
                     // ignore: deprecated_member_use
                     value: slot.day,
-                    decoration: InputDecoration(labelText: tr("Day")),
+                    decoration: const InputDecoration(labelText: "Day"),
                     items: [
                       for (final d in ScheduleSlot.weekDays)
                         DropdownMenuItem(value: d, child: Text(d)),

@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:urban_eye/constants/app_language.dart';
-import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
@@ -83,7 +81,7 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
       );
       Navigator.pop(context);
     } else {
-      Fluttertoast.showToast(msg: tr(vm.error ?? "Could not save"));
+      Fluttertoast.showToast(msg: vm.error ?? "Could not save");
     }
   }
 
@@ -117,7 +115,7 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
             DropdownButtonFormField<String>(
               // ignore: deprecated_member_use
               value: department,
-              decoration: InputDecoration(labelText: tr("Department")),
+              decoration: const InputDecoration(labelText: "Department"),
               items: [
                 for (final c in Categories.all)
                   DropdownMenuItem(value: c.key, child: Text(c.adminTitle)),
@@ -137,8 +135,8 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
               contentPadding: EdgeInsets.zero,
               value: isDefault,
               onChanged: (value) => setState(() => isDefault = value),
-              title: const TText("Default admin of this department"),
-              subtitle: const TText("Gets reports from wards that no other admin covers"),
+              title: const Text("Default admin of this department"),
+              subtitle: const Text("Gets reports from wards that no other admin covers"),
             ),
           WardChipSelector(
             selected: wards,
