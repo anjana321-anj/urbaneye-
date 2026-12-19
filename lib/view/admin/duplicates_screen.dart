@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
@@ -48,10 +50,10 @@ class _DuplicatesScreenState extends State<DuplicatesScreen> {
     final ok = await vm.merge(widget.parent, selected, actor);
     if (!mounted) return;
     if (ok) {
-      Fluttertoast.showToast(msg: "${selected.length} report(s) merged");
+      Fluttertoast.showToast(msg: tr("${selected.length} report(s) merged"));
       Navigator.pop(context);
     } else {
-      Fluttertoast.showToast(msg: vm.error ?? "Could not merge");
+      Fluttertoast.showToast(msg: tr(vm.error ?? "Could not merge"));
     }
   }
 
@@ -90,7 +92,7 @@ class _DuplicatesScreenState extends State<DuplicatesScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Possible duplicates")),
+      appBar: AppBar(title: const TText("Possible duplicates")),
       bottomNavigationBar: duplicates.isEmpty
           ? null
           : SafeArea(

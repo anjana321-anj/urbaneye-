@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
@@ -88,7 +90,7 @@ class _DepartmentDashboardViewState extends State<DepartmentDashboardView> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: widget.showBack,
-        title: Text(vm.selectionMode ? "${vm.selected.length} selected" : config.title),
+        title: Text(vm.selectionMode ? "${vm.selected.length} ${tr("selected")}" : tr(config.title)),
         leading: vm.selectionMode
             ? IconButton(icon: const Icon(Icons.close), onPressed: vm.clearSelection)
             : null,
@@ -119,22 +121,22 @@ class _DepartmentDashboardViewState extends State<DepartmentDashboardView> {
               children: [
                 Expanded(
                   child: Text(
-                    "${reports.length} report(s) · sorted by ${vm.filter.sortBy.label}"
-                    "${vm.filter.isEmpty ? '' : ' · filtered'}",
+                    "${reports.length} ${tr("report(s)")} · ${tr("sorted by")} ${vm.filter.sortBy.label}"
+                    "${vm.filter.isEmpty ? '' : ' · ${tr("filtered")}'}",
                     style: const TextStyle(color: AppColors.textGrey),
                   ),
                 ),
                 if (!vm.filter.isEmpty)
                   TextButton(
                     onPressed: () => vm.applyFilter((f) => f.clear()),
-                    child: const Text("Clear"),
+                    child: const TText("Clear"),
                   ),
               ],
             ),
             if (!vm.selectionMode && reports.isNotEmpty)
               const Padding(
                 padding: EdgeInsets.only(bottom: 8),
-                child: Text(
+                child: TText(
                   "Tip: long-press reports to assign many at once",
                   style: TextStyle(fontSize: 12, color: AppColors.textGrey),
                 ),

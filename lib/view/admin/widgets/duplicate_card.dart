@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/services/location_service.dart';
@@ -34,7 +35,7 @@ class DuplicateCard extends StatelessWidget {
       child: ReportCard(
         report: duplicate,
         selected: selected,
-        extraInfo: [Pill("$meters m away", color: AppColors.info)],
+        extraInfo: [Pill("$meters ${tr("m away")}", color: AppColors.info)],
         trailing: Checkbox(value: selected, onChanged: (_) => onToggle()),
         onTap: onToggle,
       ),

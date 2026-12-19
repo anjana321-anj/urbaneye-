@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/report_status.dart';
 import 'package:urban_eye/constants/sort_by.dart';
@@ -81,7 +83,7 @@ class _DashboardFilterSheetState extends State<DashboardFilterSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          const TText(
             "Filter & sort",
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
@@ -96,9 +98,9 @@ class _DashboardFilterSheetState extends State<DashboardFilterSheet> {
             // ignore: deprecated_member_use
             value: status,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: "Status"),
+            decoration: InputDecoration(labelText: tr("Status")),
             items: [
-              const DropdownMenuItem(value: null, child: Text("All statuses")),
+              const DropdownMenuItem(value: null, child: TText("All statuses")),
               for (final s in [...ReportStatus.adminSelectable, ReportStatus.forwarded])
                 DropdownMenuItem(value: s, child: Text(ReportStatus.label(s))),
             ],
@@ -109,11 +111,11 @@ class _DashboardFilterSheetState extends State<DashboardFilterSheet> {
             // ignore: deprecated_member_use
             value: type,
             isExpanded: true,
-            decoration: InputDecoration(labelText: config.typeFilterLabel),
+            decoration: InputDecoration(labelText: tr(config.typeFilterLabel)),
             items: [
-              const DropdownMenuItem(value: null, child: Text("All")),
+              const DropdownMenuItem(value: null, child: TText("All")),
               for (final t in config.typeOptions)
-                DropdownMenuItem(value: t, child: Text(t)),
+                DropdownMenuItem(value: t, child: Text(tr(t))),
             ],
             onChanged: (value) => setState(() => type = value),
           ),
@@ -124,11 +126,11 @@ class _DashboardFilterSheetState extends State<DashboardFilterSheet> {
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text("Urgent only"),
+            title: const TText("Urgent only"),
             value: urgentOnly,
             onChanged: (value) => setState(() => urgentOnly = value),
           ),
-          const Text("Sort by", style: TextStyle(fontWeight: FontWeight.w600)),
+          const TText("Sort by", style: TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           Wrap(
             spacing: 8,
@@ -148,7 +150,7 @@ class _DashboardFilterSheetState extends State<DashboardFilterSheet> {
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
                   onPressed: _reset,
-                  child: const Text("Reset"),
+                  child: const TText("Reset"),
                 ),
               ),
               const SizedBox(width: 12),

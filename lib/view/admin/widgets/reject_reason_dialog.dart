@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 
 /// US-15.2: reject with a reason (quick reasons or free text).
@@ -35,7 +37,7 @@ class _RejectReasonDialogState extends State<RejectReasonDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text("Reject report"),
+      title: const TText("Reject report"),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -55,16 +57,16 @@ class _RejectReasonDialogState extends State<RejectReasonDialog> {
             TextField(
               controller: reasonController,
               maxLines: 3,
-              decoration: const InputDecoration(labelText: "Reason (shown to citizen)"),
+              decoration: InputDecoration(labelText: tr("Reason (shown to citizen)")),
             ),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text("Cancel")),
+        TextButton(onPressed: () => Navigator.pop(context), child: const TText("Cancel")),
         TextButton(
           onPressed: () => Navigator.pop(context, reasonController.text),
-          child: const Text("Reject", style: TextStyle(color: AppColors.danger)),
+          child: const TText("Reject", style: TextStyle(color: AppColors.danger)),
         ),
       ],
     );

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/model/user_model.dart';
@@ -6,7 +8,7 @@ import 'package:urban_eye/model/user_model.dart';
 /// Lets an admin pick one field worker (US-22.2 assign, US-73 bulk assign).
 Future<UserModel?> pickWorker(BuildContext context, List<UserModel> workers) async {
   if (workers.isEmpty) {
-    Fluttertoast.showToast(msg: "No active field workers in this department. Add one first.");
+    Fluttertoast.showToast(msg: tr("No active field workers in this department. Add one first."));
     return null;
   }
   return showModalBottomSheet<UserModel>(
@@ -21,7 +23,7 @@ Future<UserModel?> pickWorker(BuildContext context, List<UserModel> workers) asy
         children: [
           const Padding(
             padding: EdgeInsets.all(16),
-            child: Text(
+            child: TText(
               "Assign to field worker",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
@@ -38,7 +40,7 @@ Future<UserModel?> pickWorker(BuildContext context, List<UserModel> workers) asy
                     ),
                     title: Text(worker.name),
                     subtitle: Text(
-                      worker.wards.isEmpty ? "All wards" : "Wards ${worker.wards.join(', ')}",
+                      worker.wards.isEmpty ? tr("All wards") : "${tr("Wards")} ${worker.wards.join(', ')}",
                     ),
                     onTap: () => Navigator.pop(context, worker),
                   ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/constants/report_categories.dart';
 import 'package:urban_eye/constants/report_status.dart';
 import 'package:urban_eye/model/report_model.dart';
@@ -19,7 +20,8 @@ import 'package:urban_eye/viewmodel/admin_view_model.dart';
 /// All actions an admin can take on an open report:
 /// verify / reject (US-15), assign worker (US-22), change status,
 /// change severity (US-37), duplicates (US-55), forward to traffic
-/// police (US-21) and, for the Super Admin, reassign admin (US-68).
+/// police (US-21), resolve with an after photo within 100 m (US-57) and,
+/// for the Super Admin, reassign admin (US-68).
 class AdminActionsSection extends StatelessWidget {
   final ReportModel report;
   final UserModel actor;
@@ -27,7 +29,7 @@ class AdminActionsSection extends StatelessWidget {
   const AdminActionsSection({super.key, required this.report, required this.actor});
 
   void _toast(bool ok, String success, AdminViewModel vm) {
-    Fluttertoast.showToast(msg: ok ? success : (vm.error ?? "Something went wrong"));
+    Fluttertoast.showToast(msg: tr(ok ? success : (vm.error ?? "Something went wrong")));
   }
 
   Future<void> _verify(AdminViewModel vm) async {
@@ -55,7 +57,7 @@ class AdminActionsSection extends StatelessWidget {
     final status = await showChoiceSheet(
       context,
       options: ReportStatus.adminSelectable
-          .where((s) => s != ReportStatus.rejected)
+          .where((s) => s != ReportStatus.rejected && s != ReportStatus.resolved)
           .toList(),
       labelOf: ReportStatus.label,
       colorOf: ReportStatus.color,
@@ -64,6 +66,13 @@ class AdminActionsSection extends StatelessWidget {
     if (status == null || status == report.status) return;
     final ok = await vm.changeStatus(report, status, actor);
     _toast(ok, "Status updated", vm);
+  }
+
+  Future<void> _resolve(AdminViewModel vm) async {
+    final ok = await vm.resolveWithAfterPhoto(report, actor);
+    if (ok || (vm.error ?? "").isNotEmpty) {
+      _toast(ok, "Marked Resolved with after photo", vm);
+    }
   }
 
   Future<void> _changeSeverity(BuildContext context, AdminViewModel vm) async {
@@ -112,6 +121,13 @@ class AdminActionsSection extends StatelessWidget {
           title: "Change status",
           subtitle: ReportStatus.label(report.status),
           onTap: () => _changeStatus(context, vm),
+        ),
+        AdminActionTile(
+          icon: Icons.add_a_photo_outlined,
+          title: "Mark Resolved (after photo)",
+          subtitle: "Take the after photo within 100 m of the report",
+          color: AppColors.success,
+          onTap: () => _resolve(vm),
         ),
         if (report.category == Categories.road)
           AdminActionTile(

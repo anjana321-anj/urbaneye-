@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
@@ -17,15 +19,15 @@ class TaskActionBar extends StatelessWidget {
 
   Future<void> _start(FieldWorkerViewModel vm) async {
     final ok = await vm.startWork(report, worker);
-    Fluttertoast.showToast(msg: ok ? "Status: In Progress" : (vm.error ?? "Failed"));
+    Fluttertoast.showToast(msg: tr(ok ? "Status: In Progress" : (vm.error ?? "Failed")));
   }
 
   Future<void> _finish(FieldWorkerViewModel vm) async {
     final ok = await vm.completeTask(report, worker);
     if (ok) {
-      Fluttertoast.showToast(msg: "Marked resolved");
+      Fluttertoast.showToast(msg: tr("Marked resolved"));
     } else if ((vm.error ?? "").isNotEmpty) {
-      Fluttertoast.showToast(msg: vm.error!);
+      Fluttertoast.showToast(msg: tr(vm.error!));
     }
   }
 
@@ -45,7 +47,7 @@ class TaskActionBar extends StatelessWidget {
                 style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
                 onPressed: () => vm.navigateTo(report),
                 icon: const Icon(Icons.directions),
-                label: const Text("Navigate"),
+                label: const TText("Navigate"),
               ),
             ),
             if (canStart || canFinish) const SizedBox(width: 10),
