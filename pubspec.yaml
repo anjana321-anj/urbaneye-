@@ -1,30 +1,59 @@
-name: urbaneye
-description: UrbanEye civic issue reporting (Sprint 1 & 2).
-publish_to: none
+name: urban_eye
+description: "Urban Eye - civic issue reporting app for Kathmandu (Sprint 1 to Sprint 4)."
+publish_to: 'none'
+
 version: 1.0.0+1
+
 environment:
-  sdk: ">=3.3.0 <4.0.0"
+  sdk: ^3.6.0
+
 dependencies:
-  flutter: {sdk: flutter}
-  firebase_core: ^3.6.0
-  firebase_auth: ^5.3.1
-  cloud_firestore: ^5.4.4
-  firebase_storage: ^12.3.4
-  firebase_messaging: ^15.1.3
-  cloud_functions: ^5.1.3
-  flutter_riverpod: ^2.5.1
-  go_router: ^14.2.7
-  google_maps_flutter: ^2.9.0
-  geolocator: ^13.0.1
-  geocoding: ^3.0.0
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # ---------- Firebase (database, auth, storage, push) ----------
+  firebase_core:
+  firebase_auth:
+  cloud_firestore:
+  firebase_storage:
+  firebase_messaging:
+
+  # ---------- State management (MVVM) ----------
+  provider: ^6.1.5+1
+
+  # ---------- UI helpers ----------
+  fluttertoast:
+  flutter_spinkit:
+  shimmer: ^3.0.0
+  intl: ^0.20.2
+
+  # ---------- Reporting: media, location, map ----------
   image_picker: ^1.1.2
-  flutter_image_compress: ^2.3.0
-  path_provider: ^2.1.4
-  intl: ^0.19.0
+  video_player: ^2.9.2
+  geolocator: ^14.0.0
+  geocoding: ^4.0.0
+  flutter_map: ^8.1.1
+  latlong2: ^0.9.1
+  url_launcher: ^6.3.1
+
+  # ---------- Watermark (US-18) + OCR (US-16) ----------
+  image: ^4.2.0
+  google_mlkit_text_recognition: ^0.15.0
+
+  # ---------- Local reminders (US-26) + settings ----------
+  flutter_local_notifications: ^19.0.0
+  timezone: ^0.10.1
+  shared_preferences: ^2.3.2
+
 dev_dependencies:
-  flutter_test: {sdk: flutter}
-  flutter_lints: ^4.0.0
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
 flutter:
   uses-material-design: true
+
   assets:
     - assets/images/
