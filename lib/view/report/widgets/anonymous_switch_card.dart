@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/viewmodel/report_view_model.dart';
@@ -16,8 +17,8 @@ class AnonymousSwitchCard extends StatelessWidget {
       child: SwitchListTile(
         value: anonymous,
         onChanged: vm.setAnonymous,
-        title: const Text("Post anonymously"),
-        subtitle: const Text(
+        title: const TText("Post anonymously"),
+        subtitle: const TText(
           "The public sees 'Anonymous Citizen'. The department can still contact you for follow-up.",
           style: TextStyle(fontSize: 12.5),
         ),

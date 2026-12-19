@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
@@ -20,7 +22,7 @@ class EditWithdrawButtons extends StatelessWidget {
     final sure = await confirmWithdraw(context);
     if (!sure) return;
     final ok = await vm.withdraw(report, user);
-    Fluttertoast.showToast(msg: ok ? "Report withdrawn" : (vm.error ?? "Could not withdraw"));
+    Fluttertoast.showToast(msg: tr(ok ? "Report withdrawn" : (vm.error ?? "Could not withdraw")));
   }
 
   @override
@@ -40,7 +42,7 @@ class EditWithdrawButtons extends StatelessWidget {
               );
             },
             icon: const Icon(Icons.edit_outlined),
-            label: const Text("Edit"),
+            label: const TText("Edit"),
           ),
         ),
         const SizedBox(width: 12),
@@ -53,7 +55,7 @@ class EditWithdrawButtons extends StatelessWidget {
             ),
             onPressed: vm.loading ? null : () => _withdraw(context, vm),
             icon: const Icon(Icons.undo),
-            label: const Text("Withdraw"),
+            label: const TText("Withdraw"),
           ),
         ),
       ],

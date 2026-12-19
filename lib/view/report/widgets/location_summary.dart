@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/view/common/widgets/shimmer_box.dart';
 
@@ -34,7 +35,7 @@ class LocationSummary extends StatelessWidget {
     }
     if (address == null) {
       return Text(
-        error ?? "Location not added yet",
+        tr(error ?? "Location not added yet"),
         style: TextStyle(
           color: error != null ? AppColors.danger : AppColors.textGrey,
         ),

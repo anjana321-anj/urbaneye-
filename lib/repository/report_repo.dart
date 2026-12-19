@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:urban_eye/model/report_draft.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/user_model.dart';
@@ -9,11 +11,15 @@ import 'package:urban_eye/model/user_model.dart';
 /// US-16 OCR plate  US-17 violation type  US-18 watermark
 /// US-23 waste  US-24 waste type  US-31 street light  US-36 road
 /// US-37 severity  US-42 water  US-43 drain/manhole  US-48 encroachment
+/// Sprint 5: US-44 waterlogging depth  US-49 unsafe construction
+/// US-50 confidential whistleblower  US-62 reopen if not satisfied
 abstract class ReportRepo {
   Future<String> generateTrackingId(String category);
   Future<ReportModel> submitReport(ReportDraft draft, UserModel user);
   Future<void> editReport(ReportModel report, ReportDraft draft);
   Future<void> withdrawReport(ReportModel report, UserModel user);
+  Future<void> reopenReport(
+      ReportModel report, String reason, File photo, UserModel user);
 
   Future<List<ReportModel>> getMyReports(String userId);
   Future<ReportModel> getReportById(String id);

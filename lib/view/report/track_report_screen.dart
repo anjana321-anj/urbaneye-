@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
@@ -26,13 +28,13 @@ class _TrackReportScreenState extends State<TrackReportScreen> {
 
   Future<void> _search(ReportViewModel vm) async {
     if (idController.text.trim().isEmpty) {
-      Fluttertoast.showToast(msg: "Enter a tracking ID");
+      Fluttertoast.showToast(msg: tr("Enter a tracking ID"));
       return;
     }
     final report = await vm.searchByTrackingId(idController.text);
     if (!mounted) return;
     if (report == null) {
-      Fluttertoast.showToast(msg: vm.error ?? "Not found");
+      Fluttertoast.showToast(msg: tr(vm.error ?? "Not found"));
       return;
     }
     Navigator.push(
@@ -46,13 +48,13 @@ class _TrackReportScreenState extends State<TrackReportScreen> {
     final vm = context.watch<ReportViewModel>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Track a report")),
+      appBar: AppBar(title: const TText("Track a report")),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            const TText(
               "Enter the tracking ID you received after submitting, for example UE-ROD-2026-00042.",
               style: TextStyle(color: AppColors.textGrey),
             ),

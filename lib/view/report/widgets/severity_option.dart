@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 
 /// One selectable severity box (US-37).
@@ -38,7 +39,7 @@ class SeverityOption extends StatelessWidget {
               Icon(Icons.speed, color: color),
               const SizedBox(height: 4),
               Text(
-                label,
+                tr(label),
                 style: TextStyle(fontWeight: FontWeight.w700, color: color),
               ),
             ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/constants/report_categories.dart';
@@ -29,7 +30,7 @@ class WasteTypeSelector extends StatelessWidget {
           children: [
             for (final type in Categories.wasteTypes)
               FilterChip(
-                label: Text(type),
+                label: Text(tr(type)),
                 selected: draft.wasteTypes.contains(type),
                 avatar: type == Categories.hazardousWaste
                     ? const Icon(Icons.dangerous_outlined,

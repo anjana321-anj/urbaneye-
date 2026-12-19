@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/view/common/widgets/app_text_field.dart';
@@ -74,7 +75,7 @@ class _PlateNumberFieldState extends State<PlateNumberField> {
         if (vm.plateNotFound)
           const Padding(
             padding: EdgeInsets.only(top: 6),
-            child: Text(
+            child: TText(
               "No plate found in the photo. Please type the number.",
               style: TextStyle(color: AppColors.warning, fontSize: 12.5),
             ),

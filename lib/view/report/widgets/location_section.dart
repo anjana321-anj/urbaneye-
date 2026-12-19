@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/services/location_service.dart';
 import 'package:urban_eye/view/common/widgets/section_title.dart';
@@ -46,7 +48,7 @@ class LocationSection extends StatelessWidget {
                     TextButton.icon(
                       onPressed: vm.locationLoading ? null : vm.detectLocation,
                       icon: const Icon(Icons.my_location),
-                      label: const Text("Use my location"),
+                      label: const TText("Use my location"),
                     ),
                     TextButton.icon(
                       onPressed: () => Navigator.push(
@@ -54,13 +56,13 @@ class LocationSection extends StatelessWidget {
                         MaterialPageRoute(builder: (context) => const MapPickerScreen()),
                       ),
                       icon: const Icon(Icons.edit_location_alt_outlined),
-                      label: Text(draft.hasLocation ? "Adjust on map" : "Set on map"),
+                      label: Text(tr(draft.hasLocation ? "Adjust on map" : "Set on map")),
                     ),
                     if (gpsOff)
                       TextButton.icon(
                         onPressed: LocationService.openLocationSettings,
                         icon: const Icon(Icons.settings),
-                        label: const Text("Turn on GPS"),
+                        label: const TText("Turn on GPS"),
                       ),
                   ],
                 ),
