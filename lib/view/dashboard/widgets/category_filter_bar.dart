@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/report_categories.dart';
 import 'package:urban_eye/viewmodel/feed_view_model.dart';
@@ -23,7 +24,7 @@ class CategoryFilterBar extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: ChoiceChip(
-              label: const Text("All"),
+              label: const TText("All"),
               selected: vm.category == null,
               onSelected: (_) => select(null),
             ),

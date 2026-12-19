@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/viewmodel/feed_view_model.dart';
@@ -30,7 +31,7 @@ class FeedGreeting extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Namaste${firstName.isEmpty ? '' : ', $firstName'} 👋",
+                  "${tr("Namaste")}${firstName.isEmpty ? '' : ', $firstName'} 👋",
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 18,
@@ -39,7 +40,7 @@ class FeedGreeting extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  "${vm.feed.length} verified report(s)${vm.hasFilters ? ' · filtered' : ''}",
+                  "${vm.feed.length} ${tr("verified report(s)")}${vm.hasFilters ? ' · ${tr("filtered")}' : ''}",
                   style: const TextStyle(color: Colors.white70),
                 ),
               ],
