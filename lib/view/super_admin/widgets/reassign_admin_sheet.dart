@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
@@ -13,7 +15,7 @@ Future<void> showReassignAdminSheet(BuildContext context, ReportModel report) as
   if (!context.mounted) return;
 
   if (vm.admins.isEmpty) {
-    Fluttertoast.showToast(msg: "No active admin in this department");
+    Fluttertoast.showToast(msg: tr("No active admin in this department"));
     return;
   }
 
@@ -26,7 +28,7 @@ Future<void> showReassignAdminSheet(BuildContext context, ReportModel report) as
         children: [
           const Padding(
             padding: EdgeInsets.all(16),
-            child: Text(
+            child: TText(
               "Reassign to",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
