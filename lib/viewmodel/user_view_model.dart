@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/model/user_model.dart';
 import 'package:urban_eye/repository/user_repo.dart';
+import 'package:urban_eye/services/location_service.dart';
 
 /// US-01 Email login & registration, US-02 Role-based login
 class UserViewModel extends ChangeNotifier {
@@ -265,6 +266,36 @@ class UserViewModel extends ChangeNotifier {
           user.copyWith(name: name.trim(), contact: contact.trim(), homeWard: ward);
       await _userRepo.editProfile(user.id, updated);
       _currentUser = updated;
+      return true;
+    } on Exception catch (e) {
+      setErrorMessage(_message(e));
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  /// US-27: turn garbage truck arrival alerts on (saves the current
+  /// location as home, so the distance to the truck can be measured).
+  Future<bool> setTruckAlerts(bool enabled) async {
+    final user = _currentUser;
+    if (user == null) return false;
+    setLoading(true);
+    setErrorMessage(null);
+    try {
+      double? lat;
+      double? lng;
+      if (enabled) {
+        final here = await LocationService.getCurrentLocation();
+        lat = here.latitude;
+        lng = here.longitude;
+      }
+      await _userRepo.updateTruckAlerts(user.id, enabled, lat, lng);
+      _currentUser = user.copyWith(
+        truckAlerts: enabled,
+        homeLatitude: lat,
+        homeLongitude: lng,
+      );
       return true;
     } on Exception catch (e) {
       setErrorMessage(_message(e));
