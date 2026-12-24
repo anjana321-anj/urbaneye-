@@ -1,0 +1,13 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "users",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "truckAlerts", "order": "ASCENDING" },
+        { "fieldPath": "homeWard", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

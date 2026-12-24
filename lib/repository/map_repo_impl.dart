@@ -4,9 +4,10 @@ import 'package:urban_eye/constants/report_categories.dart';
 import 'package:urban_eye/constants/report_status.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/repository/map_repo.dart';
+import 'package:urban_eye/services/firestore_service.dart';
 
 class MapRepoImpl implements MapRepo {
-  final FirebaseFirestore firestore = FirebaseFirestore.instance;
+  final FirebaseFirestore firestore = appFirestore;
 
   static const List<String> _hidden = [
     ReportStatus.resolved, // US-40.2 resolved reports are removed

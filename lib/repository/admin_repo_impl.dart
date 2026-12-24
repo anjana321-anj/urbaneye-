@@ -9,11 +9,12 @@ import 'package:urban_eye/model/user_model.dart';
 import 'package:urban_eye/repository/admin_repo.dart';
 import 'package:urban_eye/repository/notification_repo.dart';
 import 'package:urban_eye/repository/report_status_helper.dart';
+import 'package:urban_eye/services/firestore_service.dart';
 import 'package:urban_eye/services/location_service.dart';
 import 'package:urban_eye/services/priority_service.dart';
 
 class AdminRepoImpl implements AdminRepo {
-  final FirebaseFirestore firestore = FirebaseFirestore.instance;
+  final FirebaseFirestore firestore = appFirestore;
   final NotificationRepo notificationRepo;
   final ReportStatusHelper statusHelper;
 
