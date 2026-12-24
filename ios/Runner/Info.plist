@@ -2,12 +2,25 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Urban Eye needs the camera to take photos of civic problems and read number plates.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Urban Eye needs your photos to attach proof to a report.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Urban Eye records sound with short report videos.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Urban Eye adds your location to reports so the right ward office can find the problem.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>remote-notification</string>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Urban Eye</string>
+	<string>UrbanEye AI</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

@@ -1,4 +1,4 @@
-package com.example.urban_eye
+package com.urbaneye.app
 
 import io.flutter.embedding.android.FlutterActivity
 
