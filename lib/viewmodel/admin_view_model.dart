@@ -4,6 +4,8 @@ import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/user_model.dart';
 import 'package:urban_eye/repository/admin_repo.dart';
 import 'package:urban_eye/services/after_photo_service.dart';
+import 'package:urban_eye/viewmodel/offender_view_model.dart';
+import 'package:urban_eye/viewmodel/rating_view_model.dart';
 import 'package:urban_eye/viewmodel/report_filter.dart';
 
 /// Department Admin dashboards and report actions.
@@ -12,6 +14,7 @@ import 'package:urban_eye/viewmodel/report_filter.dart';
 /// US-21 forward to traffic police, US-37 severity, US-55 merge,
 /// US-73 bulk assignment
 /// Sprint 5: US-49 shared reports, US-57 after photo to resolve
+/// Sprint 6: US-19 repeat offenders, US-61 average rating
 class AdminViewModel extends ChangeNotifier {
   final AdminRepo _adminRepo;
 
@@ -67,6 +70,14 @@ class AdminViewModel extends ChangeNotifier {
 
   int get resolvedCount =>
       _reports.where((r) => r.status == ReportStatus.resolved).length;
+
+  // US-61.3 average rating of the department (Sprint 6)
+  double? get averageRating => RatingViewModel.averageOf(_reports);
+
+  int get ratedCount => RatingViewModel.ratedCount(_reports);
+
+  // US-19.1 verified violations per number plate (parking, Sprint 6)
+  Map<String, int> get violationsByPlate => OffenderViewModel.countByPlate(_reports);
 
   Future<void> loadDepartment(String department, {bool urgentFirst = false}) async {
     if (_department != department) {

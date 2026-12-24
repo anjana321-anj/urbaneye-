@@ -6,6 +6,7 @@ import 'package:urban_eye/model/department_stats.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/user_model.dart';
 import 'package:urban_eye/repository/admin_repo.dart';
+import 'package:urban_eye/viewmodel/rating_view_model.dart';
 import 'package:urban_eye/viewmodel/report_filter.dart';
 
 /// US-70 Department-wise dashboard (Sprint 5)
@@ -144,6 +145,8 @@ class SuperAdminViewModel extends ChangeNotifier {
         resolved: resolved.length,
         overdue: overdue,
         averageResolution: average,
+        averageRating: RatingViewModel.averageOf(resolved), // US-61
+        ratingCount: RatingViewModel.ratedCount(resolved),
       );
     }).toList();
   }

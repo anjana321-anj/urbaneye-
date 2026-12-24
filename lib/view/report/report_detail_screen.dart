@@ -11,6 +11,8 @@ import 'package:urban_eye/view/common/widgets/section_title.dart';
 import 'package:urban_eye/view/common/widgets/status_timeline.dart';
 import 'package:urban_eye/view/dashboard/widgets/upvote_button.dart';
 import 'package:urban_eye/view/field_worker/task_detail_screen.dart';
+import 'package:urban_eye/view/rating/widgets/given_rating_card.dart';
+import 'package:urban_eye/view/rating/widgets/rate_resolution_card.dart';
 import 'package:urban_eye/view/report/widgets/edit_withdraw_buttons.dart';
 import 'package:urban_eye/view/report/widgets/media_gallery.dart';
 import 'package:urban_eye/view/report/widgets/merged_notice_card.dart';
@@ -21,7 +23,7 @@ import 'package:urban_eye/viewmodel/user_view_model.dart';
 
 /// Citizen / public view of a report:
 /// US-12 status timeline, US-13 edit or withdraw while "Submitted",
-/// US-58 upvote, US-59 comments, US-62 reopen.
+/// US-58 upvote, US-59 comments, US-62 reopen, US-61 rating (Sprint 6).
 /// Staff are sent to their own detail screen (US-02).
 class ReportDetailScreen extends StatefulWidget {
   final String reportId;
@@ -89,6 +91,9 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                 UpvoteButton(report: report, large: true),
               ],
               if (mine && report.canReopen) ReopenCard(report: report),
+              // US-61 rate the work within 7 days of resolution (Sprint 6)
+              if (mine && report.canRate) RateResolutionCard(report: report),
+              if (mine && report.rating != null) GivenRatingCard(report: report),
               if (!report.isConfidential) CommentsPreviewCard(report: report),
               const SectionTitle("Status timeline"),
               StatusTimeline(report: report),

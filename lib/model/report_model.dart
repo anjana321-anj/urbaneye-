@@ -49,6 +49,7 @@ class ReportModel {
   // category specific fields
   String? violationType; // US-17 parking
   String? plateNumber; // US-16 parking OCR
+  String? plateKey; // US-19 plate without spaces/dashes, to count violations
   List<String> wasteTypes; // US-24 waste
   String? poleId; // US-30 street light
   String? severity; // US-37 road
@@ -62,6 +63,11 @@ class ReportModel {
 
   // US-59 comments
   int commentCount;
+
+  // US-61 rate resolution quality (1 - 5 stars)
+  int? rating;
+  String? ratingComment;
+  DateTime? ratedAt;
 
   // priority (US-56) + engagement (US-58)
   bool isUrgent;
@@ -106,6 +112,7 @@ class ReportModel {
     this.forwardedAt,
     this.violationType,
     this.plateNumber,
+    this.plateKey,
     this.wasteTypes = const [],
     this.poleId,
     this.severity,
@@ -115,6 +122,9 @@ class ReportModel {
     this.reopenPhotoUrl,
     this.reopenCount = 0,
     this.commentCount = 0,
+    this.rating,
+    this.ratingComment,
+    this.ratedAt,
     this.isUrgent = false,
     this.priorityScore = 0,
     this.upvotes = 0,
@@ -147,6 +157,19 @@ class ReportModel {
         at != null &&
         DateTime.now().difference(at).inDays < AppRules.reopenDays;
   }
+
+  /// US-61: the reporter can rate the work once, within 7 days of resolution.
+  bool get canRate {
+    final at = resolvedAt;
+    return status == 'resolved' &&
+        rating == null &&
+        at != null &&
+        DateTime.now().difference(at).inDays < AppRules.ratingDays;
+  }
+
+  /// US-19: "BA 2 PA 1234", "ba-2-pa-1234" and "BA2PA1234" are the same plate.
+  static String plateKeyOf(String plate) =>
+      plate.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9\u0900-\u097F]'), '');
 
   /// US-49: department of the report or a department it is shared with.
   bool belongsTo(String? departmentKey) =>
@@ -196,6 +219,7 @@ class ReportModel {
       'forwardedAt': forwardedAt == null ? null : Timestamp.fromDate(forwardedAt!),
       'violationType': violationType,
       'plateNumber': plateNumber,
+      'plateKey': plateKey,
       'wasteTypes': wasteTypes,
       'poleId': poleId,
       'severity': severity,
@@ -205,6 +229,9 @@ class ReportModel {
       'reopenPhotoUrl': reopenPhotoUrl,
       'reopenCount': reopenCount,
       'commentCount': commentCount,
+      'rating': rating,
+      'ratingComment': ratingComment,
+      'ratedAt': ratedAt == null ? null : Timestamp.fromDate(ratedAt!),
       'isUrgent': isUrgent,
       'priorityScore': priorityScore,
       'upvotes': upvotes,
@@ -254,6 +281,8 @@ class ReportModel {
       forwardedAt: readDate(map['forwardedAt']),
       violationType: map['violationType'] as String?,
       plateNumber: map['plateNumber'] as String?,
+      plateKey: map['plateKey'] as String? ??
+          (map['plateNumber'] == null ? null : plateKeyOf(map['plateNumber'] as String)),
       wasteTypes: strings(map['wasteTypes']),
       poleId: map['poleId'] as String?,
       severity: map['severity'] as String?,
@@ -263,6 +292,9 @@ class ReportModel {
       reopenPhotoUrl: map['reopenPhotoUrl'] as String?,
       reopenCount: (map['reopenCount'] as num?)?.toInt() ?? 0,
       commentCount: (map['commentCount'] as num?)?.toInt() ?? 0,
+      rating: (map['rating'] as num?)?.toInt(),
+      ratingComment: map['ratingComment'] as String?,
+      ratedAt: readDate(map['ratedAt']),
       isUrgent: map['isUrgent'] as bool? ?? false,
       priorityScore: (map['priorityScore'] as num?)?.toInt() ?? 0,
       upvotes: (map['upvotes'] as num?)?.toInt() ?? 0,

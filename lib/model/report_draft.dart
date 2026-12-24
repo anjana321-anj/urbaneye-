@@ -31,6 +31,9 @@ class ReportDraft {
 
   DateTime capturedAt = DateTime.now(); // US-18 original capture time
 
+  // US-32 true when the pole ID was checked (QR scan or typed + found)
+  bool poleVerified = false;
+
   ReportDraft({required this.category});
 
   bool get hasMedia => photos.isNotEmpty || video != null;

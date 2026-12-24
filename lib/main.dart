@@ -11,12 +11,14 @@ import 'package:urban_eye/repository/field_worker_repo.dart';
 import 'package:urban_eye/repository/field_worker_repo_impl.dart';
 import 'package:urban_eye/repository/map_repo.dart';
 import 'package:urban_eye/repository/map_repo_impl.dart';
-import 'package:urban_eye/repository/notification_repo.dart';
-import 'package:urban_eye/repository/notification_repo_impl.dart';
+import 'package:urban_eye/repository/missed_pickup_repo.dart';
+import 'package:urban_eye/repository/missed_pickup_repo_impl.dart';
+import 'package:urban_eye/repository/offender_repo.dart';
+import 'package:urban_eye/repository/offender_repo_impl.dart';
+import 'package:urban_eye/repository/permit_repo.dart';
+import 'package:urban_eye/repository/permit_repo_impl.dart';
 import 'package:urban_eye/repository/report_repo.dart';
 import 'package:urban_eye/repository/report_repo_impl.dart';
-import 'package:urban_eye/repository/routing_repo.dart';
-import 'package:urban_eye/repository/routing_repo_impl.dart';
 import 'package:urban_eye/repository/staff_repo.dart';
 import 'package:urban_eye/repository/staff_repo_impl.dart';
 import 'package:urban_eye/repository/user_repo.dart';
@@ -29,7 +31,9 @@ import 'package:urban_eye/viewmodel/admin_view_model.dart';
 import 'package:urban_eye/viewmodel/field_worker_view_model.dart';
 import 'package:urban_eye/viewmodel/language_view_model.dart';
 import 'package:urban_eye/viewmodel/map_view_model.dart';
-import 'package:urban_eye/viewmodel/notification_view_model.dart';
+import 'package:urban_eye/viewmodel/missed_pickup_view_model.dart';
+import 'package:urban_eye/viewmodel/offender_view_model.dart';
+import 'package:urban_eye/viewmodel/permit_view_model.dart';
 import 'package:urban_eye/viewmodel/report_view_model.dart';
 import 'package:urban_eye/viewmodel/staff_view_model.dart';
 import 'package:urban_eye/viewmodel/super_admin_view_model.dart';
@@ -40,7 +44,7 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   await LocalNotificationService.init();
-  await AppLanguage.load(); // US-03 remembered language
+  await AppLanguage.load();
   runApp(const MyApp());
 }
 
@@ -51,49 +55,20 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        // ---------- language (US-03) ----------
         ChangeNotifierProvider<LanguageViewModel>(
           create: (_) => LanguageViewModel(),
         ),
-
-        // ---------- user / authentication ----------
         Provider<UserRepo>(create: (_) => UserRepoImpl()),
         ChangeNotifierProvider<UserViewModel>(
           create: (context) =>
               UserViewModel(userRepo: context.read<UserRepo>()),
         ),
-
-        // ---------- notifications ----------
-        Provider<NotificationRepo>(create: (_) => NotificationRepoImpl()),
-        ChangeNotifierProvider<NotificationViewModel>(
-          create: (context) => NotificationViewModel(
-            notificationRepo: context.read<NotificationRepo>(),
-          ),
-        ),
-
-        // ---------- reporting (routing is used by the report repo) ----------
-        Provider<RoutingRepo>(
-          create: (context) => RoutingRepoImpl(
-            notificationRepo: context.read<NotificationRepo>(),
-          ),
-        ),
-        Provider<ReportRepo>(
-          create: (context) => ReportRepoImpl(
-            routingRepo: context.read<RoutingRepo>(),
-            notificationRepo: context.read<NotificationRepo>(),
-          ),
-        ),
+        Provider<ReportRepo>(create: (_) => ReportRepoImpl()),
         ChangeNotifierProvider<ReportViewModel>(
           create: (context) =>
               ReportViewModel(reportRepo: context.read<ReportRepo>()),
         ),
-
-        // ---------- admin dashboards + super admin ----------
-        Provider<AdminRepo>(
-          create: (context) => AdminRepoImpl(
-            notificationRepo: context.read<NotificationRepo>(),
-          ),
-        ),
+        Provider<AdminRepo>(create: (_) => AdminRepoImpl()),
         ChangeNotifierProvider<AdminViewModel>(
           create: (context) =>
               AdminViewModel(adminRepo: context.read<AdminRepo>()),
@@ -102,26 +77,32 @@ class MyApp extends StatelessWidget {
           create: (context) =>
               SuperAdminViewModel(adminRepo: context.read<AdminRepo>()),
         ),
-
-        // ---------- staff management ----------
         Provider<StaffRepo>(create: (_) => StaffRepoImpl()),
         ChangeNotifierProvider<StaffViewModel>(
           create: (context) =>
               StaffViewModel(staffRepo: context.read<StaffRepo>()),
         ),
-
-        // ---------- city map layers (US-40, US-44) ----------
+        Provider<MissedPickupRepo>(create: (_) => MissedPickupRepoImpl()),
+        ChangeNotifierProvider<MissedPickupViewModel>(
+          create: (context) => MissedPickupViewModel(
+            missedPickupRepo: context.read<MissedPickupRepo>(),
+          ),
+        ),
+        Provider<OffenderRepo>(create: (_) => OffenderRepoImpl()),
+        ChangeNotifierProvider<OffenderViewModel>(
+          create: (context) =>
+              OffenderViewModel(offenderRepo: context.read<OffenderRepo>()),
+        ),
+        Provider<PermitRepo>(create: (_) => PermitRepoImpl()),
+        ChangeNotifierProvider<PermitViewModel>(
+          create: (context) =>
+              PermitViewModel(permitRepo: context.read<PermitRepo>()),
+        ),
         Provider<MapRepo>(create: (_) => MapRepoImpl()),
         ChangeNotifierProvider<MapViewModel>(
           create: (context) => MapViewModel(mapRepo: context.read<MapRepo>()),
         ),
-
-        // ---------- field worker ----------
-        Provider<FieldWorkerRepo>(
-          create: (context) => FieldWorkerRepoImpl(
-            notificationRepo: context.read<NotificationRepo>(),
-          ),
-        ),
+        Provider<FieldWorkerRepo>(create: (_) => FieldWorkerRepoImpl()),
         ChangeNotifierProvider<FieldWorkerViewModel>(
           create: (context) => FieldWorkerViewModel(
             fieldWorkerRepo: context.read<FieldWorkerRepo>(),

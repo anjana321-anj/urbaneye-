@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/constants/report_categories.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/model/pole_model.dart';
 import 'package:urban_eye/model/report_draft.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/user_model.dart';
@@ -18,6 +20,8 @@ import 'package:urban_eye/services/ocr_service.dart';
 /// US-18 watermark (applied in the repo), US-24 waste type, US-37 severity
 /// Sprint 5: US-44 water depth, US-49 unsafe construction,
 /// US-50 confidential mode, US-62 reopen
+/// Sprint 6: US-32 pole QR scan fills the pole ID and location
+/// (US-10 offline saving is in OfflineViewModel)
 class ReportViewModel extends ChangeNotifier {
   final ReportRepo _reportRepo;
   final ImagePicker _picker = ImagePicker();
@@ -83,6 +87,7 @@ class ReportViewModel extends ChangeNotifier {
       ..plateNumber = report.plateNumber ?? ''
       ..wasteTypes = List<String>.from(report.wasteTypes)
       ..poleId = report.poleId ?? ''
+      ..poleVerified = true
       ..severity = report.severity
       ..waterDepth = report.waterDepth
       ..isConfidential = report.isConfidential
@@ -309,7 +314,36 @@ class ReportViewModel extends ChangeNotifier {
 
   void setPlateNumber(String value) => _draft?.plateNumber = value;
 
-  void setPoleId(String value) => _draft?.poleId = value;
+  void setPoleId(String value) {
+    final d = _draft;
+    if (d == null) return;
+    if (d.poleId != value) d.poleVerified = false;
+    d.poleId = value;
+  }
+
+  /// US-32.1: a valid QR code / pole ID fills the pole ID and location.
+  void applyPole(PoleModel pole) {
+    final d = _draft;
+    if (d == null) return;
+    d.poleId = pole.poleId;
+    d.poleVerified = true;
+    _applyLocation(LocationResult(
+      latitude: pole.latitude,
+      longitude: pole.longitude,
+      address: pole.address.isEmpty ? "${tr("Pole")} ${pole.poleId}" : pole.address,
+      ward: pole.ward,
+    ));
+    notifyListeners();
+  }
+
+  /// A typed pole ID that was not checked yet (checked before submit).
+  bool get needsPoleCheck {
+    final d = _draft;
+    return d != null &&
+        d.category == Categories.streetLight &&
+        d.poleId.trim().isNotEmpty &&
+        !d.poleVerified;
+  }
 
   void toggleWasteType(String type) {
     final d = _draft;

@@ -6,11 +6,13 @@ import 'package:urban_eye/view/admin/widgets/dashboard_config.dart';
 import 'package:urban_eye/view/admin/widgets/department_dashboard_view.dart';
 import 'package:urban_eye/view/common/role_guard.dart';
 import 'package:urban_eye/view/common/widgets/pill.dart';
+import 'package:urban_eye/view/flood_area/flood_areas_screen.dart';
 
 /// Sprint 3 - US-41 Water & Drainage Admin dashboard
 /// Only Water & Drainage reports; open manhole and contaminated water
 /// reports are shown at the top as urgent; verify, reject, assign, update.
 /// Sprint 5 - US-44: waterlogging depth (waist or above = urgent).
+/// Sprint 6 - US-45: flood-prone areas (app bar).
 class WaterAdminDashboard extends StatelessWidget {
   final bool showBack;
 
@@ -44,7 +46,16 @@ class WaterAdminDashboard extends StatelessWidget {
                 icon: Icons.water,
               ),
           ],
-          appBarActions: noActions,
+          appBarActions: (context) => [
+            IconButton(
+              tooltip: "Flood-prone areas",
+              icon: const Icon(Icons.flood_outlined),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const FloodAreasScreen()),
+              ),
+            ),
+          ],
         ),
       ),
     );

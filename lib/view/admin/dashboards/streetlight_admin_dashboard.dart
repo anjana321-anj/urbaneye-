@@ -6,10 +6,12 @@ import 'package:urban_eye/view/admin/widgets/dashboard_config.dart';
 import 'package:urban_eye/view/admin/widgets/department_dashboard_view.dart';
 import 'package:urban_eye/view/common/role_guard.dart';
 import 'package:urban_eye/view/common/widgets/pill.dart';
+import 'package:urban_eye/view/pole/manage_poles_screen.dart';
 
 /// Sprint 3 - US-30 Streetlight Admin dashboard
 /// Only Street Light reports with pole ID and location; verify, reject,
 /// assign, update status; filters by ward, fault type, date and status.
+/// Sprint 6 - US-32: poles and their QR codes (app bar).
 class StreetlightAdminDashboard extends StatelessWidget {
   final bool showBack;
 
@@ -34,7 +36,16 @@ class StreetlightAdminDashboard extends StatelessWidget {
               icon: Icons.lightbulb_outline,
             ),
           ],
-          appBarActions: noActions,
+          appBarActions: (context) => [
+            IconButton(
+              tooltip: "Poles and QR codes",
+              icon: const Icon(Icons.qr_code_2),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const ManagePolesScreen()),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -12,7 +12,14 @@ class Collections {
   static const String schedules = "collection_schedules"; // US-25
   static const String settings = "settings";
   static const String comments = "comments"; // sub-collection of a report (US-59)
-  static const String trucks = "trucks"; // garbage trucks (US-27)
+  static const String trucks = "trucks"; // garbage trucks (US-27, US-28)
+
+  // ---------- Sprint 6 ----------
+  static const String missedPickups = "missed_pickups"; // US-29
+  static const String poles = "poles"; // street light poles + QR (US-32)
+  static const String roadClosures = "road_closures"; // US-39
+  static const String floodAreas = "flood_areas"; // US-45
+  static const String permits = "building_permits"; // US-51
 }
 
 class Roles {
@@ -88,6 +95,27 @@ class AppRules {
 
   // US-70 open reports older than this are "overdue"
   static const int overdueDays = 7;
+
+  // ---------- Sprint 6 ----------
+  // US-19 a plate with 3 or more verified violations is a repeat offender
+  static const int repeatOffenderCount = 3;
+
+  // US-28 live truck: hide trucks that sent nothing for 5 minutes,
+  // ETA uses 15 km/h when the truck is standing still
+  static const int truckStaleMinutes = 5;
+  static const double truckDefaultSpeed = 15 / 3.6; // m/s
+  static const String defaultWorkStart = "06:00";
+  static const String defaultWorkEnd = "18:00";
+
+  // US-29 missed pickup can be reported up to 2 days after the slot
+  static const int missedPickupDays = 2;
+
+  // US-45 3+ waterlogging reports within 300 m = flood-prone area
+  static const int floodProneReports = 3;
+  static const double floodClusterMeters = 300;
+
+  // US-61 rating is open for 7 days after resolution
+  static const int ratingDays = 7;
 
   static bool isInsideMunicipality(double lat, double lng) {
     return lat >= boundaryMinLat &&
