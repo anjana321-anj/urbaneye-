@@ -15,6 +15,12 @@ import 'package:urban_eye/repository/field_worker_repo.dart';
 import 'package:urban_eye/repository/field_worker_repo_impl.dart';
 import 'package:urban_eye/repository/map_repo.dart';
 import 'package:urban_eye/repository/map_repo_impl.dart';
+import 'package:urban_eye/repository/offender_repo.dart';
+import 'package:urban_eye/repository/offender_repo_impl.dart';
+import 'package:urban_eye/repository/road_alert_repo.dart';
+import 'package:urban_eye/repository/road_alert_repo_impl.dart';
+import 'package:urban_eye/viewmodel/offender_view_model.dart';
+import 'package:urban_eye/viewmodel/road_alert_view_model.dart';
 import 'package:urban_eye/repository/notification_repo.dart';
 import 'package:urban_eye/repository/notification_repo_impl.dart';
 import 'package:urban_eye/repository/report_repo.dart';
@@ -159,6 +165,20 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider<TruckViewModel>(
           create: (context) =>
               TruckViewModel(truckRepo: context.read<TruckRepo>()),
+        ),
+
+        // ---------- repeat offender vehicles ----------
+        Provider<OffenderRepo>(create: (_) => OffenderRepoImpl()),
+        ChangeNotifierProvider<OffenderViewModel>(
+          create: (context) =>
+              OffenderViewModel(offenderRepo: context.read<OffenderRepo>()),
+        ),
+
+        // ---------- road closure and repair alerts ----------
+        Provider<RoadAlertRepo>(create: (_) => RoadAlertRepoImpl()),
+        ChangeNotifierProvider<RoadAlertViewModel>(
+          create: (context) =>
+              RoadAlertViewModel(roadAlertRepo: context.read<RoadAlertRepo>()),
         ),
 
         // ---------- field worker ----------
