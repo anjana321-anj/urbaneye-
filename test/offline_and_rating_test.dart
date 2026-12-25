@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:urban_eye/model/pending_report.dart';
 import 'package:urban_eye/model/report_draft.dart';
 import 'package:urban_eye/model/report_model.dart';
 
@@ -9,6 +10,28 @@ void main() {
       expect(draft.category, 'road');
       expect(draft.isAnonymous, false);
       expect(draft.isConfidential, false);
+    });
+
+    test('PendingReport serialization works correctly', () {
+      final now = DateTime.now();
+      final pending = PendingReport(
+        id: 'p1',
+        category: 'waste',
+        subCategory: 'Organic',
+        description: 'Overflowing bin',
+        address: 'Baneshwor',
+        ward: 10,
+        isAnonymous: false,
+        createdAt: now,
+      );
+
+      final map = pending.toMap();
+      expect(map['category'], 'waste');
+      expect(map['ward'], 10);
+
+      final decoded = PendingReport.fromMap(map);
+      expect(decoded.id, 'p1');
+      expect(decoded.description, 'Overflowing bin');
     });
 
     test('ReportModel handles rating fields correctly', () {
