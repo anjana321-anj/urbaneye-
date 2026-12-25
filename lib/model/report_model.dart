@@ -48,6 +48,9 @@ class ReportModel {
   String? reopenPhotoUrl;
   int reopenCount;
   int commentCount;
+  int? rating;
+  String? resolutionFeedback;
+  DateTime? ratedAt;
 
   bool isUrgent;
   int priorityScore;
@@ -99,6 +102,9 @@ class ReportModel {
     this.reopenPhotoUrl,
     this.reopenCount = 0,
     this.commentCount = 0,
+    this.rating,
+    this.resolutionFeedback,
+    this.ratedAt,
     this.isUrgent = false,
     this.priorityScore = 0,
     this.upvotes = 0,
@@ -173,6 +179,9 @@ class ReportModel {
       'reopenPhotoUrl': reopenPhotoUrl,
       'reopenCount': reopenCount,
       'commentCount': commentCount,
+      'rating': rating,
+      'resolutionFeedback': resolutionFeedback,
+      'ratedAt': ratedAt == null ? null : Timestamp.fromDate(ratedAt!),
       'isUrgent': isUrgent,
       'priorityScore': priorityScore,
       'upvotes': upvotes,
@@ -238,6 +247,9 @@ class ReportModel {
       reopenPhotoUrl: map['reopenPhotoUrl'] as String?,
       reopenCount: (map['reopenCount'] as num?)?.toInt() ?? 0,
       commentCount: (map['commentCount'] as num?)?.toInt() ?? 0,
+      rating: (map['rating'] as num?)?.toInt(),
+      resolutionFeedback: map['resolutionFeedback'] as String?,
+      ratedAt: readDate(map['ratedAt']),
       isUrgent: map['isUrgent'] as bool? ?? false,
       priorityScore: (map['priorityScore'] as num?)?.toInt() ?? 0,
       upvotes: (map['upvotes'] as num?)?.toInt() ?? 0,
