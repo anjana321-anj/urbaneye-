@@ -12,6 +12,8 @@ abstract class ReportRepo {
   Future<void> withdrawReport(ReportModel report, UserModel user);
   Future<void> reopenReport(
       ReportModel report, String reason, File photo, UserModel user);
+  Future<void> rateResolutionQuality(
+      ReportModel report, int rating, String feedback, UserModel user);
 
   Future<List<ReportModel>> getMyReports(String userId);
   Future<ReportModel> getReportById(String id);

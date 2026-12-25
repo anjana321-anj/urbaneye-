@@ -326,6 +326,19 @@ class ReportRepoImpl implements ReportRepo {
   }
 
   @override
+  Future<void> rateResolutionQuality(
+      ReportModel report, int rating, String feedback, UserModel user) async {
+    final ref = firestore.collection(Collections.reports).doc(report.id);
+    final now = DateTime.now();
+    await ref.update({
+      'rating': rating,
+      'resolutionFeedback': feedback.trim(),
+      'ratedAt': Timestamp.fromDate(now),
+      'updatedAt': Timestamp.fromDate(now),
+    });
+  }
+
+  @override
   Future<List<ReportModel>> getMyReports(String userId) async {
     final data = await firestore
         .collection(Collections.reports)
