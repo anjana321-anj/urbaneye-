@@ -94,4 +94,29 @@ class ReportViewModel extends ChangeNotifier {
       return false;
     }
   }
+
+  Future<bool> rateResolution(
+      ReportModel report, int rating, String feedback, UserModel user) async {
+    if (rating < 1 || rating > 5) {
+      _error = "Please select a rating between 1 and 5 stars.";
+      notifyListeners();
+      return false;
+    }
+
+    _loading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      await _reportRepo.rateResolutionQuality(report, rating, feedback, user);
+      _loading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _error = e.toString().replaceAll("Exception: ", "");
+      _loading = false;
+      notifyListeners();
+      return false;
+    }
+  }
 }
