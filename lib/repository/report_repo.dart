@@ -7,6 +7,7 @@ import 'package:urban_eye/model/user_model.dart';
 abstract class ReportRepo {
   Future<String> generateTrackingId(String category);
   Future<ReportModel> submitReport(ReportDraft draft, UserModel user);
+  Future<void> saveReportOffline(ReportDraft draft);
   Future<void> editReport(ReportModel report, ReportDraft draft);
   Future<void> withdrawReport(ReportModel report, UserModel user);
   Future<void> reopenReport(

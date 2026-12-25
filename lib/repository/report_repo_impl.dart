@@ -12,6 +12,7 @@ import 'package:urban_eye/model/user_model.dart';
 import 'package:urban_eye/repository/notification_repo.dart';
 import 'package:urban_eye/repository/report_repo.dart';
 import 'package:urban_eye/repository/routing_repo.dart';
+import 'package:urban_eye/services/offline_storage_service.dart';
 import 'package:urban_eye/services/priority_service.dart';
 import 'package:urban_eye/services/watermark_service.dart';
 
@@ -39,6 +40,11 @@ class ReportRepoImpl implements ReportRepo {
     });
 
     return "UE-$code-$year-${number.toString().padLeft(5, '0')}";
+  }
+
+  @override
+  Future<void> saveReportOffline(ReportDraft draft) async {
+    await OfflineStorageService.saveDraftOffline(draft);
   }
 
   Future<List<String>> _uploadMedia(
