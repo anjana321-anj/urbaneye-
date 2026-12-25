@@ -9,4 +9,9 @@ class ConnectivityService {
       return false;
     }
   }
+
+  static Future<String> getConnectionStatusLabel() async {
+    final online = await isOnline();
+    return online ? "Online (Connected)" : "Offline (Queuing Reports)";
+  }
 }
