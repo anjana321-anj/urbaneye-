@@ -8,4 +8,5 @@ class Collections {
   static const String reports = 'reports';
   static const String counters = 'counters';
   static const String notifications = 'notifications';
+  static const String offlineReports = 'offline_reports_queue';
 }
