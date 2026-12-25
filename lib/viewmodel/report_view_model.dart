@@ -1,9 +1,11 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:urban_eye/model/report_draft.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/user_model.dart';
 import 'package:urban_eye/repository/report_repo.dart';
+import 'package:urban_eye/services/connectivity_service.dart';
 
 class ReportViewModel extends ChangeNotifier {
   final ReportRepo _reportRepo;
@@ -30,6 +32,36 @@ class ReportViewModel extends ChangeNotifier {
     if (x != null) {
       _reopenPhoto = File(x.path);
       notifyListeners();
+    }
+  }
+
+  Future<bool> submitReport(ReportDraft draft, UserModel user) async {
+    _loading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final online = await ConnectivityService.isOnline();
+      if (online) {
+        await _reportRepo.submitReport(draft, user);
+      } else {
+        await _reportRepo.saveReportOffline(draft);
+      }
+      _loading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      try {
+        await _reportRepo.saveReportOffline(draft);
+        _loading = false;
+        notifyListeners();
+        return true;
+      } catch (err) {
+        _error = err.toString().replaceAll("Exception: ", "");
+        _loading = false;
+        notifyListeners();
+        return false;
+      }
     }
   }
 
