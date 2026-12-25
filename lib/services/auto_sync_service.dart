@@ -1,3 +1,4 @@
+import 'package:urban_eye/model/pending_report.dart';
 import 'package:urban_eye/model/report_draft.dart';
 import 'package:urban_eye/model/user_model.dart';
 import 'package:urban_eye/repository/report_repo.dart';
@@ -5,30 +6,35 @@ import 'package:urban_eye/services/connectivity_service.dart';
 import 'package:urban_eye/services/offline_storage_service.dart';
 
 class AutoSyncService {
-  static Future<void> syncPendingReports(ReportRepo reportRepo, UserModel user) async {
+  static Future<int> syncPendingReports(ReportRepo reportRepo, UserModel user) async {
     final online = await ConnectivityService.isOnline();
-    if (!online) return;
+    if (!online) return 0;
 
-    final offlineList = await OfflineStorageService.getOfflineReports();
-    if (offlineList.isEmpty) return;
+    final pendingList = await OfflineStorageService.getPendingReports();
+    if (pendingList.isEmpty) return 0;
 
-    for (final map in offlineList) {
-      final draft = ReportDraft(category: map['category'] as String);
-      draft.subCategory = map['subCategory'] as String? ?? '';
-      draft.description = map['description'] as String? ?? '';
-      draft.latitude = map['latitude'] as double?;
-      draft.longitude = map['longitude'] as double?;
-      draft.address = map['address'] as String? ?? '';
-      draft.ward = map['ward'] as int?;
-      draft.isAnonymous = map['isAnonymous'] as bool? ?? false;
+    int syncedCount = 0;
+    for (final pending in pendingList) {
+      final draft = ReportDraft(category: pending.category);
+      draft.subCategory = pending.subCategory;
+      draft.description = pending.description;
+      draft.latitude = pending.latitude;
+      draft.longitude = pending.longitude;
+      draft.address = pending.address;
+      draft.ward = pending.ward;
+      draft.isAnonymous = pending.isAnonymous;
 
       try {
         await reportRepo.submitReport(draft, user);
+        syncedCount++;
       } catch (_) {
-        // Retry later
+        break;
       }
     }
 
-    await OfflineStorageService.clearOfflineReports();
+    if (syncedCount == pendingList.length) {
+      await OfflineStorageService.clearPendingReports();
+    }
+    return syncedCount;
   }
 }
