@@ -3,7 +3,7 @@ import 'package:urban_eye/constants/sort_by.dart';
 import 'package:urban_eye/model/report_model.dart';
 
 /// What makes one department dashboard different from another.
-/// Each department file in view/admin/dashboards/ builds one of these.
+/// Each file in view/admin/dashboards/ builds one of these.
 class DashboardConfig {
   final String department; // category key
   final String title;
@@ -29,7 +29,5 @@ class DashboardConfig {
     required this.appBarActions,
   });
 }
-
-List<Widget> noExtraInfo(ReportModel report) => const [];
 
 List<Widget> noActions(BuildContext context) => const [];

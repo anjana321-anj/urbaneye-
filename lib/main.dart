@@ -6,34 +6,23 @@ import 'package:urban_eye/constants/app_theme.dart';
 import 'package:urban_eye/firebase_options.dart';
 import 'package:urban_eye/repository/admin_repo.dart';
 import 'package:urban_eye/repository/admin_repo_impl.dart';
-import 'package:urban_eye/repository/auth_repo.dart';
-import 'package:urban_eye/repository/auth_repo_impl.dart';
 import 'package:urban_eye/repository/feed_repo.dart';
 import 'package:urban_eye/repository/feed_repo_impl.dart';
-import 'package:urban_eye/repository/field_worker_repo.dart';
-import 'package:urban_eye/repository/field_worker_repo_impl.dart';
 import 'package:urban_eye/repository/notification_repo.dart';
 import 'package:urban_eye/repository/notification_repo_impl.dart';
 import 'package:urban_eye/repository/report_repo.dart';
 import 'package:urban_eye/repository/report_repo_impl.dart';
 import 'package:urban_eye/repository/routing_repo.dart';
 import 'package:urban_eye/repository/routing_repo_impl.dart';
-import 'package:urban_eye/repository/schedule_repo.dart';
-import 'package:urban_eye/repository/schedule_repo_impl.dart';
-import 'package:urban_eye/repository/staff_repo.dart';
-import 'package:urban_eye/repository/staff_repo_impl.dart';
 import 'package:urban_eye/services/local_notification_service.dart';
 import 'package:urban_eye/services/navigation_service.dart';
 import 'package:urban_eye/services/push_notification_service.dart';
-import 'package:urban_eye/view/splash/splash_screen.dart';
+import 'package:urban_eye/view/splash_screen.dart';
 import 'package:urban_eye/viewmodel/admin_view_model.dart';
-import 'package:urban_eye/viewmodel/auth_view_model.dart';
 import 'package:urban_eye/viewmodel/feed_view_model.dart';
-import 'package:urban_eye/viewmodel/field_worker_view_model.dart';
+import 'package:urban_eye/viewmodel/language_view_model.dart';
 import 'package:urban_eye/viewmodel/notification_view_model.dart';
 import 'package:urban_eye/viewmodel/report_view_model.dart';
-import 'package:urban_eye/viewmodel/schedule_view_model.dart';
-import 'package:urban_eye/viewmodel/staff_view_model.dart';
 import 'package:urban_eye/viewmodel/super_admin_view_model.dart';
 
 void main() async {
@@ -53,7 +42,6 @@ class MyApp extends StatelessWidget {
       providers: [
         // ---------------- Repositories ----------------
         Provider<NotificationRepo>(create: (_) => NotificationRepoImpl()),
-        Provider<AuthRepo>(create: (_) => AuthRepoImpl()),
         Provider<RoutingRepo>(
           create: (context) => RoutingRepoImpl(
             notificationRepo: context.read<NotificationRepo>(),
@@ -69,18 +57,10 @@ class MyApp extends StatelessWidget {
             notificationRepo: context.read<NotificationRepo>(),
           ),
         ),
-        Provider<StaffRepo>(create: (_) => StaffRepoImpl()),
-        Provider<ScheduleRepo>(create: (_) => ScheduleRepoImpl()),
-        Provider<FieldWorkerRepo>(
-          create: (context) => FieldWorkerRepoImpl(
-            notificationRepo: context.read<NotificationRepo>(),
-          ),
-        ),
 
         // ---------------- ViewModels ----------------
-        ChangeNotifierProvider<AuthViewModel>(
-          create: (context) =>
-              AuthViewModel(authRepo: context.read<AuthRepo>()),
+        ChangeNotifierProvider<LanguageViewModel>(
+          create: (_) => LanguageViewModel(),
         ),
         ChangeNotifierProvider<ReportViewModel>(
           create: (context) =>
@@ -98,19 +78,6 @@ class MyApp extends StatelessWidget {
           create: (context) =>
               SuperAdminViewModel(adminRepo: context.read<AdminRepo>()),
         ),
-        ChangeNotifierProvider<StaffViewModel>(
-          create: (context) =>
-              StaffViewModel(staffRepo: context.read<StaffRepo>()),
-        ),
-        ChangeNotifierProvider<ScheduleViewModel>(
-          create: (context) =>
-              ScheduleViewModel(scheduleRepo: context.read<ScheduleRepo>()),
-        ),
-        ChangeNotifierProvider<FieldWorkerViewModel>(
-          create: (context) => FieldWorkerViewModel(
-            fieldWorkerRepo: context.read<FieldWorkerRepo>(),
-          ),
-        ),
         ChangeNotifierProvider<NotificationViewModel>(
           create: (context) => NotificationViewModel(
             notificationRepo: context.read<NotificationRepo>(),
@@ -127,6 +94,3 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-
-
-

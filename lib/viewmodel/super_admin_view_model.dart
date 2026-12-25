@@ -13,25 +13,22 @@ class SuperAdminViewModel extends ChangeNotifier {
   SuperAdminViewModel({required AdminRepo adminRepo}) : _adminRepo = adminRepo;
 
   bool _loading = false;
-
   bool get loading => _loading;
 
-  void setLoading(bool value) {
+  setLoading(bool value) {
     _loading = value;
     notifyListeners();
   }
 
   String? _error = "";
-
   String? get error => _error;
 
-  void setErrorMessage(String? value) {
+  setErrorMessage(String? value) {
     _error = value;
     notifyListeners();
   }
 
   List<ReportModel> _all = [];
-
   final ReportFilter filter = ReportFilter();
 
   List<ReportModel> get reports => filter.apply(_all);
@@ -41,6 +38,17 @@ class SuperAdminViewModel extends ChangeNotifier {
   int get resolved =>
       _all.where((r) => r.status == ReportStatus.resolved).length;
   int get urgent => _all.where((r) => r.isUrgent && r.isOpen).length;
+
+  List<dynamic> _departmentStats = [];
+  List<dynamic> get departmentStats => _departmentStats;
+
+  String _statsRange = 'all';
+  String get statsRange => _statsRange;
+
+  void setStatsRange(String range) {
+    _statsRange = range;
+    notifyListeners();
+  }
 
   Future<void> getAllReports() async {
     setLoading(true);
@@ -62,7 +70,6 @@ class SuperAdminViewModel extends ChangeNotifier {
   // ---------------- US-68 reassign ----------------
 
   List<UserModel> _admins = [];
-
   List<UserModel> get admins => _admins;
 
   Future<void> loadAdmins(String department) async {
