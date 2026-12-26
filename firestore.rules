@@ -88,7 +88,7 @@ service cloud.firestore {
                                 'isAnonymous', 'reporterName', 'violationType', 'plateNumber', 'wasteTypes',
                                 'poleId', 'severity', 'isUrgent', 'priorityScore', 'mediaUrls', 'mediaType',
                                 'status', 'timeline', 'updatedAt', 'isPublished',
-                                'waterDepth', 'sharedDepartments']))
+                                'waterDepth', 'sharedDepartments', 'plateKey']))
         // US-62 reporter reopens a resolved report (7-day limit checked in the app)
         || (signedIn() && request.auth.uid in resource.data.reporterIds
           && resource.data.status == 'resolved'
@@ -152,6 +152,26 @@ service cloud.firestore {
         || (isWorker() && myDept() == 'waste'
             && changed().hasOnly(['onDuty', 'driverId', 'driverName', 'tripId',
                                   'latitude', 'longitude', 'speed', 'updatedAt']));
+    }
+
+    // ---------------- missed pickup complaints (US-29) ----------------
+    match /missed_pickups/{id} {
+      // resource == null: the app checks first that the complaint is new
+      allow read: if signedIn() && (resource == null || resource.data.citizenId == request.auth.uid
+        || isSuper() || (isAdmin() && myDept() == 'waste'));
+      allow create: if hasProfile()
+        && request.resource.data.citizenId == request.auth.uid
+        && request.resource.data.status == 'open';
+      // Waste Admin reschedules
+      allow update: if (isSuper() || (isAdmin() && myDept() == 'waste'))
+        && changed().hasOnly(['status', 'rescheduledFor', 'adminNote', 'handledBy', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // ---------------- building permits (US-51) ----------------
+    match /building_permits/{permitNumber} {
+      allow read: if signedIn();
+      allow write: if isSuper() || (isAdmin() && myDept() == 'illegal_construction');
     }
 
     // ---------------- flood-prone areas (US-45) ----------------

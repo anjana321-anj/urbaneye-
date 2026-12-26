@@ -7,6 +7,7 @@ import 'package:urban_eye/model/schedule_model.dart';
 import 'package:urban_eye/view/common/widgets/empty_state.dart';
 import 'package:urban_eye/view/common/widgets/section_title.dart';
 import 'package:urban_eye/view/common/widgets/ward_dropdown.dart';
+import 'package:urban_eye/view/missed_pickup/widgets/missed_pickup_card.dart';
 import 'package:urban_eye/view/schedule/widgets/day_schedule_tile.dart';
 import 'package:urban_eye/view/schedule/widgets/reminder_switch_card.dart';
 import 'package:urban_eye/view/schedule/widgets/schedule_shimmer.dart';
@@ -19,7 +20,7 @@ import 'package:urban_eye/viewmodel/user_view_model.dart';
 /// US-25 Collection days and times for my ward (ward from location)
 /// US-26 7:00 AM reminder on collection days (on / off)
 /// US-27 garbage truck arrival alert (Sprint 5)
-/// US-28 live truck tracking (Sprint 6)
+/// US-28 live truck tracking, US-29 missed pickup complaint (Sprint 6)
 class CollectionScheduleScreen extends StatefulWidget {
   const CollectionScheduleScreen({super.key});
 
@@ -96,6 +97,7 @@ class _CollectionScheduleScreenState extends State<CollectionScheduleScreen> {
           ReminderSwitchCard(value: vm.reminderOn, onChanged: vm.setReminder),
           const TruckAlertCard(), // US-27 (Sprint 5)
           const LiveTrackingCard(), // US-28 (Sprint 6)
+          MissedPickupCard(schedule: vm.schedule, ward: vm.ward), // US-29
           const SectionTitle("Weekly schedule"),
           _scheduleList(vm),
         ],

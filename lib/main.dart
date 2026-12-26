@@ -17,10 +17,16 @@ import 'package:urban_eye/repository/flood_area_repo.dart';
 import 'package:urban_eye/repository/flood_area_repo_impl.dart';
 import 'package:urban_eye/repository/map_repo.dart';
 import 'package:urban_eye/repository/map_repo_impl.dart';
+import 'package:urban_eye/repository/missed_pickup_repo.dart';
+import 'package:urban_eye/repository/missed_pickup_repo_impl.dart';
 import 'package:urban_eye/repository/notification_repo.dart';
 import 'package:urban_eye/repository/notification_repo_impl.dart';
+import 'package:urban_eye/repository/offender_repo.dart';
+import 'package:urban_eye/repository/offender_repo_impl.dart';
 import 'package:urban_eye/repository/offline_repo.dart';
 import 'package:urban_eye/repository/offline_repo_impl.dart';
+import 'package:urban_eye/repository/permit_repo.dart';
+import 'package:urban_eye/repository/permit_repo_impl.dart';
 import 'package:urban_eye/repository/pole_repo.dart';
 import 'package:urban_eye/repository/pole_repo_impl.dart';
 import 'package:urban_eye/repository/report_repo.dart';
@@ -46,8 +52,11 @@ import 'package:urban_eye/viewmodel/field_worker_view_model.dart';
 import 'package:urban_eye/viewmodel/flood_area_view_model.dart';
 import 'package:urban_eye/viewmodel/language_view_model.dart';
 import 'package:urban_eye/viewmodel/map_view_model.dart';
+import 'package:urban_eye/viewmodel/missed_pickup_view_model.dart';
 import 'package:urban_eye/viewmodel/notification_view_model.dart';
+import 'package:urban_eye/viewmodel/offender_view_model.dart';
 import 'package:urban_eye/viewmodel/offline_view_model.dart';
+import 'package:urban_eye/viewmodel/permit_view_model.dart';
 import 'package:urban_eye/viewmodel/pole_view_model.dart';
 import 'package:urban_eye/viewmodel/report_view_model.dart';
 import 'package:urban_eye/viewmodel/schedule_view_model.dart';
@@ -164,6 +173,33 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider<CommentViewModel>(
           create: (context) =>
               CommentViewModel(commentRepo: context.read<CommentRepo>()),
+        ),
+
+        // ---------- missed pickup complaint (US-29) ----------
+        Provider<MissedPickupRepo>(
+          create: (context) => MissedPickupRepoImpl(
+            routingRepo: context.read<RoutingRepo>(),
+            notificationRepo: context.read<NotificationRepo>(),
+          ),
+        ),
+        ChangeNotifierProvider<MissedPickupViewModel>(
+          create: (context) => MissedPickupViewModel(
+            missedPickupRepo: context.read<MissedPickupRepo>(),
+          ),
+        ),
+
+        // ---------- repeat offenders (US-19) ----------
+        Provider<OffenderRepo>(create: (_) => OffenderRepoImpl()),
+        ChangeNotifierProvider<OffenderViewModel>(
+          create: (context) =>
+              OffenderViewModel(offenderRepo: context.read<OffenderRepo>()),
+        ),
+
+        // ---------- building permits (US-51) ----------
+        Provider<PermitRepo>(create: (_) => PermitRepoImpl()),
+        ChangeNotifierProvider<PermitViewModel>(
+          create: (context) =>
+              PermitViewModel(permitRepo: context.read<PermitRepo>()),
         ),
 
         // ---------- street light poles + QR (US-32) ----------
