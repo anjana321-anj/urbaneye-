@@ -16,6 +16,7 @@ class Collections {
 
   // ---------- Sprint 6 ----------
   static const String floodAreas = "flood_areas"; // US-45
+  static const String poles = "poles"; // street light poles + QR (US-32)
 }
 
 class Roles {

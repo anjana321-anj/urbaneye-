@@ -3,6 +3,7 @@ import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/constants/report_categories.dart';
 import 'package:urban_eye/constants/sort_by.dart';
+import 'package:urban_eye/model/pole_model.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/schedule_model.dart';
 import 'package:urban_eye/model/timeline_entry.dart';
@@ -241,5 +242,17 @@ void main() {
       waterlogging('2', 27.7005, 85.3004),
     ]);
     expect(areas, isEmpty);
+  });
+
+  group('US-32 pole ID', () {
+    test('reads the pole ID from the QR text', () {
+      expect(PoleModel.idFromQr('UE-POLE:kmc-10-0231'), 'KMC-10-0231');
+      expect(PoleModel.idFromQr('KMC-10-0231'), 'KMC-10-0231');
+    });
+    test('invalid IDs are rejected', () {
+      expect(PoleModel.isValidFormat('KMC-10-0231'), isTrue);
+      expect(PoleModel.isValidFormat('A'), isFalse);
+      expect(PoleModel.isValidFormat('KMC_10?'), isFalse);
+    });
   });
 }
