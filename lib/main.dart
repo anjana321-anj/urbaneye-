@@ -159,10 +159,13 @@ class MyApp extends StatelessWidget {
           ),
         ),
 
-        // ---------- city map layers (US-40, US-44) ----------
+        // ---------- city map layers (US-40, US-44, US-45) ----------
         Provider<MapRepo>(create: (_) => MapRepoImpl()),
         ChangeNotifierProvider<MapViewModel>(
-          create: (context) => MapViewModel(mapRepo: context.read<MapRepo>()),
+          create: (context) => MapViewModel(
+            mapRepo: context.read<MapRepo>(),
+            floodAreaRepo: context.read<FloodAreaRepo>(),
+          ),
         ),
 
         // ---------- garbage trucks (US-27) ----------

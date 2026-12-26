@@ -4,7 +4,7 @@ import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/viewmodel/map_view_model.dart';
 
-/// Turn the map layers on or off (US-40.3).
+/// Turn the map layers on or off (US-40.3, US-45.3).
 class MapLayerPanel extends StatelessWidget {
   const MapLayerPanel({super.key});
 
@@ -28,6 +28,13 @@ class MapLayerPanel extends StatelessWidget {
               label: Text("${tr("Waterlogging (24 h)")} (${vm.showWater ? vm.waterReports.length : 0})"),
               selected: vm.showWater,
               onSelected: vm.toggleWater,
+            ),
+            // US-45.3 flood-prone areas on / off (Sprint 6)
+            FilterChip(
+              avatar: const Icon(Icons.flood_outlined, size: 18, color: AppColors.info),
+              label: Text("${tr("Flood-prone areas")} (${vm.floodCount})"),
+              selected: vm.showFlood,
+              onSelected: vm.toggleFlood,
             ),
           ],
         ),
