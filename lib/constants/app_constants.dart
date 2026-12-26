@@ -13,6 +13,9 @@ class Collections {
   static const String settings = "settings";
   static const String comments = "comments"; // sub-collection of a report (US-59)
   static const String trucks = "trucks"; // garbage trucks (US-27)
+
+  // ---------- Sprint 6 ----------
+  static const String floodAreas = "flood_areas"; // US-45
 }
 
 class Roles {
@@ -88,6 +91,11 @@ class AppRules {
 
   // US-70 open reports older than this are "overdue"
   static const int overdueDays = 7;
+
+  // ---------- Sprint 6 ----------
+  // US-45 3+ waterlogging reports within 300 m = flood-prone area
+  static const int floodProneReports = 3;
+  static const double floodClusterMeters = 300;
 
   static bool isInsideMunicipality(double lat, double lng) {
     return lat >= boundaryMinLat &&
