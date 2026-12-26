@@ -16,6 +16,8 @@ import 'package:urban_eye/viewmodel/user_view_model.dart';
 /// Sprint 5 - US-27: the truck driver (a Waste field worker) starts duty;
 /// while this screen is open the phone shares the truck position at least
 /// every 30 seconds, so citizens on the route get the arrival alert.
+/// Sprint 6 - US-28: sharing works only in the truck's working hours and
+/// stops by itself when they end; citizens see the truck live.
 class DriverDutyScreen extends StatefulWidget {
   const DriverDutyScreen({super.key});
 

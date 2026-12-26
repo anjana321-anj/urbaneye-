@@ -5,8 +5,10 @@ import 'package:urban_eye/model/user_model.dart';
 /// US-27 Garbage truck arrival notification.
 /// Waste Admin manages trucks and their route wards; the driver (a waste
 /// field worker) shares the truck position while on duty.
+/// US-28 Live garbage truck tracking (Sprint 6).
 abstract class TruckRepo {
   Stream<List<TruckModel>> watchTrucks();
+  Stream<List<TruckModel>> watchLiveTrucks(); // US-28 trucks on duty
   Future<void> saveTruck(TruckModel truck);
   Future<void> deleteTruck(String truckId);
 

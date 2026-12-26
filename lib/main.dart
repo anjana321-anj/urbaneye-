@@ -19,6 +19,8 @@ import 'package:urban_eye/repository/map_repo.dart';
 import 'package:urban_eye/repository/map_repo_impl.dart';
 import 'package:urban_eye/repository/notification_repo.dart';
 import 'package:urban_eye/repository/notification_repo_impl.dart';
+import 'package:urban_eye/repository/offline_repo.dart';
+import 'package:urban_eye/repository/offline_repo_impl.dart';
 import 'package:urban_eye/repository/pole_repo.dart';
 import 'package:urban_eye/repository/pole_repo_impl.dart';
 import 'package:urban_eye/repository/report_repo.dart';
@@ -45,6 +47,7 @@ import 'package:urban_eye/viewmodel/flood_area_view_model.dart';
 import 'package:urban_eye/viewmodel/language_view_model.dart';
 import 'package:urban_eye/viewmodel/map_view_model.dart';
 import 'package:urban_eye/viewmodel/notification_view_model.dart';
+import 'package:urban_eye/viewmodel/offline_view_model.dart';
 import 'package:urban_eye/viewmodel/pole_view_model.dart';
 import 'package:urban_eye/viewmodel/report_view_model.dart';
 import 'package:urban_eye/viewmodel/schedule_view_model.dart';
@@ -105,6 +108,15 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider<ReportViewModel>(
           create: (context) =>
               ReportViewModel(reportRepo: context.read<ReportRepo>()),
+        ),
+
+        // ---------- offline saving + auto-sync (US-10) ----------
+        Provider<OfflineRepo>(create: (_) => OfflineRepoImpl()),
+        ChangeNotifierProvider<OfflineViewModel>(
+          create: (context) => OfflineViewModel(
+            offlineRepo: context.read<OfflineRepo>(),
+            reportRepo: context.read<ReportRepo>(),
+          ),
         ),
 
         // ---------- public feed ----------

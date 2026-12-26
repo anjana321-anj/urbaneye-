@@ -19,6 +19,13 @@ class TruckRepoImpl implements TruckRepo {
     });
   }
 
+  /// US-28: trucks on duty, for the citizen's live map.
+  @override
+  Stream<List<TruckModel>> watchLiveTrucks() {
+    return _trucks.where('onDuty', isEqualTo: true).snapshots().map((data) =>
+        data.docs.map((d) => TruckModel.fromMap(d.data())).toList());
+  }
+
   @override
   Future<void> saveTruck(TruckModel truck) async {
     final doc = truck.id.isEmpty ? _trucks.doc() : _trucks.doc(truck.id);

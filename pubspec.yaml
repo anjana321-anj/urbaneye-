@@ -48,6 +48,8 @@ dependencies:
   shared_preferences: ^2.3.2
 
   # ---------- Sprint 6 ----------
+  connectivity_plus: ^7.0.0 # US-10 offline report saving + auto-sync
+  path_provider: ^2.1.5 # US-10 keep offline photos safe on the phone
   mobile_scanner: ^7.0.0 # US-32 scan the QR code on a street light pole
   qr_flutter: ^4.1.0 # US-32 QR code to print on each pole
 

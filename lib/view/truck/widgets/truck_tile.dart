@@ -33,6 +33,7 @@ class TruckTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text("${tr("Route wards")}: ${truck.routeWards.join(', ')}"),
+            Text("${tr("Working hours")}: ${truck.workingHours}"),
             const SizedBox(height: 4),
             truck.onDuty
                 ? Pill(

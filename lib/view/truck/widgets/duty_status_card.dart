@@ -43,6 +43,8 @@ class DutyStatusCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text("${tr("Route wards")}: ${truck.routeWards.join(', ')}"),
             const SizedBox(height: 4),
+            Text("${tr("Working hours")}: ${truck.workingHours}"), // US-28.2
+            const SizedBox(height: 4),
             Text(
               lastSent == null
                   ? tr("Waiting for GPS...")
@@ -51,7 +53,7 @@ class DutyStatusCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             const TText(
-              "Keep this screen open while driving. Citizens on the route are alerted when the truck is about 1 km or 10 minutes away.",
+              "Keep this screen open while driving. Citizens see the truck live and are alerted when it is about 1 km or 10 minutes away. Sharing stops after working hours.",
               style: TextStyle(fontSize: 12.5, color: AppColors.textGrey),
             ),
             const SizedBox(height: 16),

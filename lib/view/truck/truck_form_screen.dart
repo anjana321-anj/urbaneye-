@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
+import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/model/truck_model.dart';
 import 'package:urban_eye/view/common/widgets/app_text_field.dart';
 import 'package:urban_eye/view/common/widgets/primary_button.dart';
 import 'package:urban_eye/view/staff/widgets/ward_chip_selector.dart';
+import 'package:urban_eye/view/truck/route_editor_screen.dart';
+import 'package:urban_eye/view/truck/widgets/route_summary_tile.dart';
+import 'package:urban_eye/view/truck/widgets/working_hours_fields.dart';
 import 'package:urban_eye/viewmodel/truck_view_model.dart';
 
 /// Add / edit a garbage truck and its route wards (US-27).
+/// Sprint 6 - US-28: working hours and the route drawn on the map.
 class TruckFormScreen extends StatefulWidget {
   final TruckModel? existing;
 
@@ -21,12 +26,26 @@ class TruckFormScreen extends StatefulWidget {
 class _TruckFormScreenState extends State<TruckFormScreen> {
   late TextEditingController numberController;
   late Set<int> wards;
+  late String workStart; // US-28.2
+  late String workEnd;
+  late List<RoutePoint> route; // US-28.3
 
   @override
   void initState() {
     super.initState();
     numberController = TextEditingController(text: widget.existing?.truckNumber ?? "");
     wards = {...?widget.existing?.routeWards};
+    workStart = widget.existing?.workStart ?? AppRules.defaultWorkStart;
+    workEnd = widget.existing?.workEnd ?? AppRules.defaultWorkEnd;
+    route = [...?widget.existing?.routePoints];
+  }
+
+  Future<void> _editRoute() async {
+    final result = await Navigator.push<List<RoutePoint>>(
+      context,
+      MaterialPageRoute(builder: (context) => RouteEditorScreen(initial: route)),
+    );
+    if (result != null) setState(() => route = result);
   }
 
   @override
@@ -49,6 +68,9 @@ class _TruckFormScreenState extends State<TruckFormScreen> {
       longitude: e?.longitude,
       speed: e?.speed ?? 0,
       updatedAt: e?.updatedAt,
+      routePoints: route,
+      workStart: workStart,
+      workEnd: workEnd,
     );
     final ok = await vm.saveTruck(truck);
     if (!mounted) return;
@@ -85,6 +107,13 @@ class _TruckFormScreenState extends State<TruckFormScreen> {
             }),
             onClear: () => setState(() => wards.clear()),
           ),
+          WorkingHoursFields(
+            start: workStart,
+            end: workEnd,
+            onStartChanged: (value) => setState(() => workStart = value),
+            onEndChanged: (value) => setState(() => workEnd = value),
+          ),
+          RouteSummaryTile(stopCount: route.length, onTap: _editRoute),
           const SizedBox(height: 24),
           PrimaryButton(label: "Save truck", loading: vm.loading, onPressed: () => _save(vm)),
         ],
