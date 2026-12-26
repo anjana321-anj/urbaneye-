@@ -13,6 +13,8 @@ import 'package:urban_eye/repository/feed_repo.dart';
 import 'package:urban_eye/repository/feed_repo_impl.dart';
 import 'package:urban_eye/repository/field_worker_repo.dart';
 import 'package:urban_eye/repository/field_worker_repo_impl.dart';
+import 'package:urban_eye/repository/flood_area_repo.dart';
+import 'package:urban_eye/repository/flood_area_repo_impl.dart';
 import 'package:urban_eye/repository/map_repo.dart';
 import 'package:urban_eye/repository/map_repo_impl.dart';
 import 'package:urban_eye/repository/notification_repo.dart';
@@ -37,6 +39,7 @@ import 'package:urban_eye/viewmodel/admin_view_model.dart';
 import 'package:urban_eye/viewmodel/comment_view_model.dart';
 import 'package:urban_eye/viewmodel/feed_view_model.dart';
 import 'package:urban_eye/viewmodel/field_worker_view_model.dart';
+import 'package:urban_eye/viewmodel/flood_area_view_model.dart';
 import 'package:urban_eye/viewmodel/language_view_model.dart';
 import 'package:urban_eye/viewmodel/map_view_model.dart';
 import 'package:urban_eye/viewmodel/notification_view_model.dart';
@@ -146,6 +149,14 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider<CommentViewModel>(
           create: (context) =>
               CommentViewModel(commentRepo: context.read<CommentRepo>()),
+        ),
+
+        // ---------- flood-prone areas (US-45) ----------
+        Provider<FloodAreaRepo>(create: (_) => FloodAreaRepoImpl()),
+        ChangeNotifierProvider<FloodAreaViewModel>(
+          create: (context) => FloodAreaViewModel(
+            floodAreaRepo: context.read<FloodAreaRepo>(),
+          ),
         ),
 
         // ---------- city map layers (US-40, US-44) ----------
