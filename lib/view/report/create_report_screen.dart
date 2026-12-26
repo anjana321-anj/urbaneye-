@@ -19,6 +19,7 @@ import 'package:urban_eye/view/report/widgets/streetlight_fields.dart';
 import 'package:urban_eye/view/report/widgets/sub_category_selector.dart';
 import 'package:urban_eye/view/report/widgets/waste_type_selector.dart';
 import 'package:urban_eye/view/report/widgets/water_depth_selector.dart';
+import 'package:urban_eye/viewmodel/pole_view_model.dart';
 import 'package:urban_eye/viewmodel/report_view_model.dart';
 import 'package:urban_eye/viewmodel/user_view_model.dart';
 
@@ -31,6 +32,7 @@ import 'package:urban_eye/viewmodel/user_view_model.dart';
 ///   Water        -> WaterDepthSelector (US-42, US-43, US-44)
 ///   Construction -> ConfidentialSwitchCard (US-48, US-49, US-50)
 /// Also used to edit a report while it is "Submitted" (US-13).
+/// Sprint 6: US-32 a typed pole ID is checked before the report is sent.
 class CreateReportScreen extends StatefulWidget {
   const CreateReportScreen({super.key});
 
@@ -63,6 +65,18 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
     vm.setDescription(descriptionController.text);
     final user = context.read<UserViewModel>().currentUser;
     if (user == null) return;
+
+    // US-32.3: a typed pole ID must be a real pole
+    if (vm.needsPoleCheck) {
+      final poleVm = context.read<PoleViewModel>();
+      final pole = await poleVm.lookup(vm.draft!.poleId);
+      if (!mounted) return;
+      if (pole == null) {
+        Fluttertoast.showToast(msg: tr(poleVm.error ?? "Invalid pole ID"));
+        return;
+      }
+      vm.applyPole(pole);
+    }
 
     final success = await vm.submit(user);
     if (!mounted) return;

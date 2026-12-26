@@ -141,7 +141,7 @@ class ReportRepoImpl implements ReportRepo {
           ? null
           : draft.plateNumber.trim().toUpperCase(),
       wasteTypes: draft.wasteTypes,
-      poleId: draft.poleId.trim().isEmpty ? null : draft.poleId.trim(),
+      poleId: draft.poleId.trim().isEmpty ? null : draft.poleId.trim().toUpperCase(),
       severity: draft.severity,
       waterDepth: draft.waterDepth,
       sharedDepartments: Categories.sharedDepartmentsFor(draft.subCategory),
@@ -243,7 +243,7 @@ class ReportRepoImpl implements ReportRepo {
             ? null
             : draft.plateNumber.trim().toUpperCase(),
         'wasteTypes': draft.wasteTypes,
-        'poleId': draft.poleId.trim().isEmpty ? null : draft.poleId.trim(),
+        'poleId': draft.poleId.trim().isEmpty ? null : draft.poleId.trim().toUpperCase(),
         'severity': draft.severity,
         'waterDepth': draft.waterDepth,
         'sharedDepartments': Categories.sharedDepartmentsFor(draft.subCategory),
