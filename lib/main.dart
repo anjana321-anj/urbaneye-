@@ -29,8 +29,12 @@ import 'package:urban_eye/repository/permit_repo.dart';
 import 'package:urban_eye/repository/permit_repo_impl.dart';
 import 'package:urban_eye/repository/pole_repo.dart';
 import 'package:urban_eye/repository/pole_repo_impl.dart';
+import 'package:urban_eye/repository/repeat_offender_repo.dart';
+import 'package:urban_eye/repository/repeat_offender_repo_impl.dart';
 import 'package:urban_eye/repository/report_repo.dart';
 import 'package:urban_eye/repository/report_repo_impl.dart';
+import 'package:urban_eye/repository/road_alert_repo.dart';
+import 'package:urban_eye/repository/road_alert_repo_impl.dart';
 import 'package:urban_eye/repository/routing_repo.dart';
 import 'package:urban_eye/repository/routing_repo_impl.dart';
 import 'package:urban_eye/repository/schedule_repo.dart';
@@ -58,7 +62,9 @@ import 'package:urban_eye/viewmodel/offender_view_model.dart';
 import 'package:urban_eye/viewmodel/offline_view_model.dart';
 import 'package:urban_eye/viewmodel/permit_view_model.dart';
 import 'package:urban_eye/viewmodel/pole_view_model.dart';
+import 'package:urban_eye/viewmodel/repeat_offender_view_model.dart';
 import 'package:urban_eye/viewmodel/report_view_model.dart';
+import 'package:urban_eye/viewmodel/road_alert_view_model.dart';
 import 'package:urban_eye/viewmodel/schedule_view_model.dart';
 import 'package:urban_eye/viewmodel/staff_view_model.dart';
 import 'package:urban_eye/viewmodel/super_admin_view_model.dart';
@@ -230,6 +236,20 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider<TruckViewModel>(
           create: (context) =>
               TruckViewModel(truckRepo: context.read<TruckRepo>()),
+        ),
+
+        // ---------- repeat offender vehicles ----------
+        Provider<RepeatOffenderRepo>(create: (_) => RepeatOffenderRepoImpl()),
+        ChangeNotifierProvider<RepeatOffenderViewModel>(
+          create: (context) =>
+              RepeatOffenderViewModel(offenderRepo: context.read<RepeatOffenderRepo>()),
+        ),
+
+        // ---------- road closure and repair alerts ----------
+        Provider<RoadAlertRepo>(create: (_) => RoadAlertRepoImpl()),
+        ChangeNotifierProvider<RoadAlertViewModel>(
+          create: (context) =>
+              RoadAlertViewModel(roadAlertRepo: context.read<RoadAlertRepo>()),
         ),
 
         // ---------- field worker ----------

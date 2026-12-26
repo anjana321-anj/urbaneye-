@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/model/report_model.dart';
+import 'package:urban_eye/view/alerts/road_alerts_screen.dart';
 import 'package:urban_eye/view/city_map/widgets/map_layer_panel.dart';
 import 'package:urban_eye/view/city_map/widgets/map_legend.dart';
 import 'package:urban_eye/view/city_map/widgets/map_report_sheet.dart';
@@ -75,6 +76,14 @@ class _CityMapScreenState extends State<CityMapScreen> {
       appBar: AppBar(
         title: const TText("City Map"),
         actions: [
+          IconButton(
+            tooltip: "Road alerts",
+            icon: const Icon(Icons.campaign_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const RoadAlertsScreen()),
+            ),
+          ),
           IconButton(
             onPressed: vm.loadLayers,
             icon: const Icon(Icons.refresh),

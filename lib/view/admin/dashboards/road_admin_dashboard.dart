@@ -4,6 +4,7 @@ import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/constants/report_categories.dart';
 import 'package:urban_eye/constants/sort_by.dart';
 import 'package:urban_eye/view/admin/widgets/dashboard_config.dart';
+import 'package:urban_eye/view/admin/manage_road_alerts_screen.dart';
 import 'package:urban_eye/view/admin/widgets/department_dashboard_view.dart';
 import 'package:urban_eye/view/common/role_guard.dart';
 import 'package:urban_eye/view/common/widgets/pill.dart';
@@ -60,7 +61,16 @@ class RoadAdminDashboard extends StatelessWidget {
               icon: Icons.thumb_up_outlined,
             ),
           ],
-          appBarActions: noActions,
+          appBarActions: (context) => [
+            IconButton(
+              tooltip: "Road alerts",
+              icon: const Icon(Icons.campaign_outlined),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const ManageRoadAlertsScreen()),
+              ),
+            ),
+          ],
         ),
       ),
     );
