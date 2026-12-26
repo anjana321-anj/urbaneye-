@@ -8,6 +8,8 @@ import 'package:urban_eye/model/schedule_model.dart';
 import 'package:urban_eye/model/timeline_entry.dart';
 import 'package:urban_eye/services/location_service.dart';
 import 'package:urban_eye/services/ocr_service.dart';
+import 'package:urban_eye/services/flood_cluster_service.dart';
+import 'package:urban_eye/services/geo_service.dart';
 import 'package:urban_eye/services/priority_service.dart';
 import 'package:urban_eye/viewmodel/report_filter.dart';
 import 'package:urban_eye/viewmodel/user_view_model.dart';
@@ -188,5 +190,56 @@ void main() {
         );
     expect(resolvedAt(DateTime.now().subtract(const Duration(days: 2))).canReopen, isTrue);
     expect(resolvedAt(DateTime.now().subtract(const Duration(days: 9))).canReopen, isFalse);
+  });
+
+  // ======================= Sprint 6 =======================
+
+  ReportModel waterlogging(String id, double lat, double lng) {
+    final now = DateTime.now();
+    return ReportModel(
+      id: id,
+      trackingId: id,
+      category: Categories.water,
+      subCategory: Categories.waterlogging,
+      description: '',
+      mediaUrls: const [],
+      mediaType: 'photo',
+      latitude: lat,
+      longitude: lng,
+      address: '',
+      ward: 1,
+      reporterId: 'u',
+      reporterName: 'u',
+      status: 'submitted',
+      timeline: const [],
+      capturedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    );
+  }
+
+  test('US-45 distance between two points', () {
+    final d = GeoService.distanceMeters(27.7000, 85.3000, 27.7090, 85.3000);
+    expect(d, closeTo(1000, 15));
+  });
+
+  test('US-45 3 waterlogging reports within 300 m = flood-prone area', () {
+    final reports = [
+      waterlogging('1', 27.7000, 85.3000),
+      waterlogging('2', 27.7005, 85.3004),
+      waterlogging('3', 27.7010, 85.3002),
+      waterlogging('4', 27.7500, 85.3500),
+    ];
+    final areas = FloodClusterService.findAreas(reports);
+    expect(areas.length, 1);
+    expect(areas.first.reportCount, 3);
+  });
+
+  test('US-45 two waterlogging reports are not enough', () {
+    final areas = FloodClusterService.findAreas([
+      waterlogging('1', 27.7000, 85.3000),
+      waterlogging('2', 27.7005, 85.3004),
+    ]);
+    expect(areas, isEmpty);
   });
 }
