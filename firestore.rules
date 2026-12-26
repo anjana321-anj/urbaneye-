@@ -154,6 +154,12 @@ service cloud.firestore {
                                   'latitude', 'longitude', 'speed', 'updatedAt']));
     }
 
+    // ---------------- flood-prone areas (US-45) ----------------
+    match /flood_areas/{id} {
+      allow read: if signedIn();
+      allow write: if isSuper() || (isAdmin() && myDept() == 'water_drainage');
+    }
+
     // ---------------- tracking ID counters (US-11) ----------------
     match /counters/{id} {
       allow read, write: if hasProfile();
