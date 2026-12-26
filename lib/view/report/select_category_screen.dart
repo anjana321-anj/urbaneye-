@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/report_categories.dart';
 import 'package:urban_eye/view/report/create_report_screen.dart';
@@ -12,7 +13,7 @@ class SelectCategoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("What do you want to report?")),
+      appBar: AppBar(title: const TText("What do you want to report?")),
       body: GridView.builder(
         padding: const EdgeInsets.all(16),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 
 /// Centered "question? Action" link, e.g. "Don't have an account? Sign up".
 class AuthLinkButton extends StatelessWidget {
@@ -17,11 +18,11 @@ class AuthLinkButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: icon == null
-          ? TextButton(onPressed: onPressed, child: Text(text))
+          ? TextButton(onPressed: onPressed, child: Text(tr(text)))
           : TextButton.icon(
               onPressed: onPressed,
               icon: Icon(icon),
-              label: Text(text),
+              label: Text(tr(text)),
             ),
     );
   }

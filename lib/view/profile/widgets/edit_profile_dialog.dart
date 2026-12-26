@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/view/common/widgets/app_text_field.dart';
@@ -45,7 +47,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
   Future<void> _save() async {
     final vm = context.read<UserViewModel>();
     if (ward == null) {
-      Fluttertoast.showToast(msg: "Select your ward");
+      Fluttertoast.showToast(msg: tr("Select your ward"));
       return;
     }
     final ok = await vm.editProfile(nameController.text, contactController.text, ward!);
@@ -54,14 +56,14 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
       context.read<ScheduleViewModel>().loadForWard(ward!);
       Navigator.pop(context);
     } else {
-      Fluttertoast.showToast(msg: vm.error ?? "Could not save");
+      Fluttertoast.showToast(msg: tr(vm.error ?? "Could not save"));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text("Edit profile"),
+      title: const TText("Edit profile"),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -84,9 +86,9 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text("Cancel"),
+          child: const TText("Cancel"),
         ),
-        TextButton(onPressed: _save, child: const Text("Save")),
+        TextButton(onPressed: _save, child: const TText("Save")),
       ],
     );
   }

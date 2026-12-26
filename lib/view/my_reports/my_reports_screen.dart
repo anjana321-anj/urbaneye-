@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/view/common/widgets/empty_state.dart';
 import 'package:urban_eye/view/common/widgets/report_list_shimmer.dart';
@@ -64,7 +65,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("My Reports"),
+        title: const TText("My Reports"),
         actions: const [NotificationBell()],
       ),
       body: RefreshIndicator(onRefresh: _load, child: body),

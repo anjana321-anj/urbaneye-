@@ -3,6 +3,7 @@ import 'package:urban_eye/constants/report_status.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/user_model.dart';
 import 'package:urban_eye/repository/admin_repo.dart';
+import 'package:urban_eye/services/after_photo_service.dart';
 import 'package:urban_eye/viewmodel/report_filter.dart';
 
 /// Department Admin dashboards and report actions.
@@ -10,6 +11,7 @@ import 'package:urban_eye/viewmodel/report_filter.dart';
 /// US-41 Water & Drainage, US-47 Construction
 /// US-21 forward to traffic police, US-37 severity, US-55 merge,
 /// US-73 bulk assignment
+/// Sprint 5: US-49 shared reports, US-57 after photo to resolve
 class AdminViewModel extends ChangeNotifier {
   final AdminRepo _adminRepo;
 
@@ -144,10 +146,32 @@ class AdminViewModel extends ChangeNotifier {
       setErrorMessage("Use Reject to give a reason");
       return false;
     }
+    if (status == ReportStatus.resolved) {
+      setErrorMessage("Take the after photo to mark it Resolved");
+      return false;
+    }
     final ok =
         await _run(() => _adminRepo.updateStatus(report, status, actor));
     if (ok) await _reload(report.id);
     return ok;
+  }
+
+  /// US-57: camera photo within 100 m of the report, then Resolved.
+  Future<bool> resolveWithAfterPhoto(ReportModel report, UserModel actor) async {
+    setLoading(true);
+    setErrorMessage(null);
+    try {
+      final photo = await AfterPhotoService.captureNear(report);
+      if (photo == null) return false; // camera cancelled
+      await _adminRepo.resolveWithAfterPhoto(report, photo, actor);
+      await _reload(report.id);
+      return true;
+    } on Exception catch (e) {
+      setErrorMessage(_clean(e));
+      return false;
+    } finally {
+      setLoading(false);
+    }
   }
 
   Future<bool> changeSeverity(

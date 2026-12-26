@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
@@ -22,7 +24,7 @@ class MediaPickerSection extends StatelessWidget {
     } else {
       await vm.addPhoto(source);
     }
-    if ((vm.error ?? "").isNotEmpty) Fluttertoast.showToast(msg: vm.error!);
+    if ((vm.error ?? "").isNotEmpty) Fluttertoast.showToast(msg: tr(vm.error!));
   }
 
   @override
@@ -40,7 +42,7 @@ class MediaPickerSection extends StatelessWidget {
           "Photo or video proof",
           subtitle: vm.isEditing
               ? "Add new media only if you want to replace the old one"
-              : "Required · up to ${AppRules.maxPhotos} photos or one ${AppRules.maxVideoSeconds}s video",
+              : "${tr("Required")} · ${tr("up to")} ${AppRules.maxPhotos} ${tr("photos or one")} ${AppRules.maxVideoSeconds}s ${tr("video")}",
         ),
         SizedBox(
           height: 96,
@@ -68,7 +70,7 @@ class MediaPickerSection extends StatelessWidget {
         if (vm.isParking)
           const Padding(
             padding: EdgeInsets.only(top: 6),
-            child: Text(
+            child: TText(
               "Parking photos are stamped with date, time and GPS. Gallery photos older than 24 hours are not accepted.",
               style: TextStyle(fontSize: 12, color: AppColors.textGrey),
             ),

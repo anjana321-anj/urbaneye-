@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/constants/report_status.dart';
+import 'package:urban_eye/model/after_photo.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/timeline_entry.dart';
 import 'package:urban_eye/model/user_model.dart';
@@ -29,14 +30,19 @@ class AdminRepoImpl implements AdminRepo {
 
   // ---------------- dashboards ----------------
 
-  /// US-15/22/30/35/41/47: each dashboard lists only its own department.
+  /// US-15/22/30/35/41/47: each dashboard lists only its own department,
+  /// plus reports shared with it (US-49: debris on road -> Road Admin).
   @override
   Future<List<ReportModel>> getDepartmentReports(String department) async {
-    final data = await firestore
+    final own = await firestore
         .collection(Collections.reports)
         .where('department', isEqualTo: department)
         .get();
-    return _toReports(data)
+    final shared = await firestore
+        .collection(Collections.reports)
+        .where('sharedDepartments', arrayContains: department)
+        .get();
+    return [..._toReports(own), ..._toReports(shared)]
         .where((r) => r.status != ReportStatus.withdrawn)
         .toList();
   }
@@ -62,6 +68,17 @@ class AdminRepoImpl implements AdminRepo {
       status: status,
       actor: actor,
       remark: remark,
+    );
+  }
+
+  /// US-57: Resolved needs an after photo taken within 100 m.
+  @override
+  Future<void> resolveWithAfterPhoto(
+      ReportModel report, AfterPhoto photo, UserModel actor) async {
+    return await statusHelper.resolveWithAfterPhoto(
+      report: report,
+      photo: photo,
+      actor: actor,
     );
   }
 
@@ -133,7 +150,7 @@ class AdminRepoImpl implements AdminRepo {
         status: ReportStatus.assigned,
         at: now,
         byId: actor.id,
-        byName: "${actor.name} (${Roles.label(actor.role)})",
+        byName: "${actor.name} (${Roles.englishLabel(actor.role)})",
         remark: "Assigned to ${worker.name}",
       );
       batch.update(firestore.collection(Collections.reports).doc(report.id), {
@@ -181,6 +198,7 @@ class AdminRepoImpl implements AdminRepo {
 
     return all.where((other) {
       if (other.id == report.id) return false;
+      if (other.category != report.category) return false;
       if (closed.contains(other.status)) return false;
       final days = other.createdAt.difference(report.createdAt).inHours.abs() / 24;
       if (days > AppRules.duplicateDays) return false;
@@ -220,7 +238,7 @@ class AdminRepoImpl implements AdminRepo {
         status: ReportStatus.merged,
         at: now,
         byId: actor.id,
-        byName: "${actor.name} (${Roles.label(actor.role)})",
+        byName: "${actor.name} (${Roles.englishLabel(actor.role)})",
         remark: "Merged into ${parent.trackingId}",
       );
       batch.update(firestore.collection(Collections.reports).doc(dup.id), {

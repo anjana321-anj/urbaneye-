@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/constants/report_categories.dart';
@@ -42,7 +44,7 @@ class _AllReportsScreenState extends State<AllReportsScreen> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: const Text("All reports"),
+        title: const TText("All reports"),
         actions: [
           FilterIconButton(
             active: !vm.filter.isEmpty,
@@ -59,7 +61,7 @@ class _AllReportsScreenState extends State<AllReportsScreen> {
             SummaryCountRow(vm: vm),
             const SizedBox(height: 12),
             Text(
-              "${reports.length} report(s) · sorted by ${vm.filter.sortBy.label}",
+              "${reports.length} ${tr("report(s)")} · ${tr("sorted by")} ${vm.filter.sortBy.label}",
               style: const TextStyle(color: AppColors.textGrey),
             ),
             const SizedBox(height: 8),

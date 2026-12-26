@@ -1,3 +1,5 @@
+import 'package:urban_eye/constants/app_language.dart';
+
 /// Firestore collection names and app-wide rules taken from the
 /// acceptance criteria in the UrbanEye spreadsheet.
 class Collections {
@@ -9,6 +11,12 @@ class Collections {
   static const String mail = "mail"; // Firebase "Trigger Email" extension (US-21, US-65, US-67)
   static const String schedules = "collection_schedules"; // US-25
   static const String settings = "settings";
+  static const String comments = "comments"; // sub-collection of a report (US-59)
+  static const String trucks = "trucks"; // garbage trucks (US-27)
+
+  // ---------- Sprint 6 ----------
+  static const String floodAreas = "flood_areas"; // US-45
+  static const String poles = "poles"; // street light poles + QR (US-32)
 }
 
 class Roles {
@@ -17,7 +25,10 @@ class Roles {
   static const String deptAdmin = "dept_admin";
   static const String superAdmin = "super_admin";
 
-  static String label(String role) {
+  static String label(String role) => tr(englishLabel(role));
+
+  /// English role name for data saved in Firestore (timeline).
+  static String englishLabel(String role) {
     switch (role) {
       case fieldWorker:
         return "Field Worker";
@@ -63,6 +74,29 @@ class AppRules {
   // US-26 collection reminder time
   static const int reminderHour = 7;
   static const int reminderMinute = 0;
+
+  // ---------- Sprint 5 ----------
+  // US-27 garbage truck arrival alert
+  static const double truckAlertMeters = 1000;
+  static const int truckAlertMinutes = 10;
+  static const int truckLocationEverySeconds = 30;
+
+  // US-44 waterlogging stays on the map for 24 hours
+  static const int waterloggingMapHours = 24;
+
+  // US-57 after photo must be taken within 100 m of the report
+  static const double afterPhotoMaxMeters = 100;
+
+  // US-62 reopen within 7 days of resolution
+  static const int reopenDays = 7;
+
+  // US-70 open reports older than this are "overdue"
+  static const int overdueDays = 7;
+
+  // ---------- Sprint 6 ----------
+  // US-45 3+ waterlogging reports within 300 m = flood-prone area
+  static const int floodProneReports = 3;
+  static const double floodClusterMeters = 300;
 
   static bool isInsideMunicipality(double lat, double lng) {
     return lat >= boundaryMinLat &&

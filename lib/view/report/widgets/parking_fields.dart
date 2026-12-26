@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/report_categories.dart';
 import 'package:urban_eye/view/common/widgets/section_title.dart';
@@ -26,7 +27,7 @@ class ParkingFields extends StatelessWidget {
           children: [
             for (final type in Categories.violationTypes)
               ChoiceChip(
-                label: Text(type),
+                label: Text(tr(type)),
                 selected: draft.violationType == type,
                 onSelected: (_) => vm.setViolationType(type),
               ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/view/common/widgets/primary_button.dart';
 
@@ -35,7 +36,7 @@ class MapPinCard extends StatelessWidget {
             if (!inside)
               const Padding(
                 padding: EdgeInsets.only(top: 6),
-                child: Text(
+                child: TText(
                   "Outside Kathmandu Metropolitan City boundary",
                   style: TextStyle(color: AppColors.warning),
                 ),

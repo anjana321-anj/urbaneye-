@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:provider/provider.dart';
+import 'package:urban_eye/view/city_map/city_map_screen.dart';
 import 'package:urban_eye/view/common/widgets/empty_state.dart';
 import 'package:urban_eye/view/common/widgets/report_card.dart';
 import 'package:urban_eye/view/common/widgets/report_list_shimmer.dart';
@@ -38,8 +40,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("City Feed"),
+        title: const TText("City Feed"),
         actions: [
+          IconButton(
+            tooltip: "City map",
+            icon: const Icon(Icons.map_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const CityMapScreen()),
+            ),
+          ),
           IconButton(
             tooltip: "Track by ID",
             icon: const Icon(Icons.search),

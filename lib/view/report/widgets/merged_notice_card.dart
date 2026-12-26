@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/view/report/report_detail_screen.dart';
 
@@ -15,8 +16,8 @@ class MergedNoticeCard extends StatelessWidget {
       color: const Color(0xFFF5F3FF),
       child: ListTile(
         leading: const Icon(Icons.merge_type, color: AppColors.purple),
-        title: const Text("Merged with a matching report"),
-        subtitle: const Text("You get the same status updates."),
+        title: const TText("Merged with a matching report"),
+        subtitle: const TText("You get the same status updates."),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.pushReplacement(
           context,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/view/admin/dashboards/dashboard_router.dart';
@@ -42,10 +43,10 @@ class _DeptAdminHomeScreenState extends State<DeptAdminHomeScreen> {
         bottomNavigationBar: NavigationBar(
           selectedIndex: selectedIndex,
           onDestinationSelected: (index) => setState(() => selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: "Dashboard"),
-            NavigationDestination(icon: Icon(Icons.engineering_outlined), label: "Field workers"),
-            NavigationDestination(icon: Icon(Icons.person_outline), label: "Profile"),
+          destinations: [
+            NavigationDestination(icon: const Icon(Icons.dashboard_outlined), label: tr("Dashboard")),
+            NavigationDestination(icon: const Icon(Icons.engineering_outlined), label: tr("Field workers")),
+            NavigationDestination(icon: const Icon(Icons.person_outline), label: tr("Profile")),
           ],
         ),
       ),

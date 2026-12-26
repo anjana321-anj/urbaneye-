@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/constants/report_status.dart';
 import 'package:urban_eye/model/timeline_entry.dart';
 import 'package:urban_eye/model/user_model.dart';
@@ -15,7 +16,8 @@ class ReportModel {
   String description;
   List<String> mediaUrls; // US-05
   String mediaType; // photo | video
-  String? afterPhotoUrl; // US-71 field worker "after" photo
+  String? afterPhotoUrl; // US-57 / US-71 "after" photo
+  double? afterPhotoDistance; // US-57 metres from the report location
 
   // where (US-06, US-07)
   double latitude;
@@ -27,7 +29,7 @@ class ReportModel {
   String reporterId;
   String reporterName;
   bool isAnonymous; // US-09
-  bool isConfidential; // whistleblower flag (respected by US-47 dashboard)
+  bool isConfidential; // US-50 whistleblower: hidden from everyone
   List<String> reporterIds; // US-55 every reporter of a merged issue
   int reportCount; // US-55 number of people who reported it
 
@@ -50,6 +52,16 @@ class ReportModel {
   List<String> wasteTypes; // US-24 waste
   String? poleId; // US-30 street light
   String? severity; // US-37 road
+  String? waterDepth; // US-44 waterlogging
+  List<String> sharedDepartments; // US-49 debris on road -> also Road Admin
+
+  // US-62 reopen
+  String? reopenReason;
+  String? reopenPhotoUrl;
+  int reopenCount;
+
+  // US-59 comments
+  int commentCount;
 
   // priority (US-56) + engagement (US-58)
   bool isUrgent;
@@ -70,6 +82,7 @@ class ReportModel {
     required this.mediaUrls,
     required this.mediaType,
     this.afterPhotoUrl,
+    this.afterPhotoDistance,
     required this.latitude,
     required this.longitude,
     required this.address,
@@ -96,6 +109,12 @@ class ReportModel {
     this.wasteTypes = const [],
     this.poleId,
     this.severity,
+    this.waterDepth,
+    this.sharedDepartments = const [],
+    this.reopenReason,
+    this.reopenPhotoUrl,
+    this.reopenCount = 0,
+    this.commentCount = 0,
     this.isUrgent = false,
     this.priorityScore = 0,
     this.upvotes = 0,
@@ -108,9 +127,31 @@ class ReportModel {
   /// Department is decided by the category (US-68).
   String get department => category;
 
-  /// US-09 / US-14: name the public sees.
+  /// US-09 / US-14 / US-50: name the public sees.
   String get publicReporterName =>
       (isAnonymous || isConfidential) ? "Anonymous Citizen" : reporterName;
+
+  /// Time of the latest "Resolved" step of the timeline.
+  DateTime? get resolvedAt {
+    DateTime? at;
+    for (final t in timeline) {
+      if (t.status == 'resolved') at = t.at;
+    }
+    return at;
+  }
+
+  /// US-62: the reporter can reopen within 7 days of resolution.
+  bool get canReopen {
+    final at = resolvedAt;
+    return status == 'resolved' &&
+        at != null &&
+        DateTime.now().difference(at).inDays < AppRules.reopenDays;
+  }
+
+  /// US-49: department of the report or a department it is shared with.
+  bool belongsTo(String? departmentKey) =>
+      departmentKey != null &&
+      (department == departmentKey || sharedDepartments.contains(departmentKey));
 
   /// US-13: edit / withdraw only while still "Submitted".
   bool get canEditOrWithdraw => status == ReportStatus.submitted;
@@ -131,6 +172,7 @@ class ReportModel {
       'mediaUrls': mediaUrls,
       'mediaType': mediaType,
       'afterPhotoUrl': afterPhotoUrl,
+      'afterPhotoDistance': afterPhotoDistance,
       'latitude': latitude,
       'longitude': longitude,
       'address': address,
@@ -157,6 +199,12 @@ class ReportModel {
       'wasteTypes': wasteTypes,
       'poleId': poleId,
       'severity': severity,
+      'waterDepth': waterDepth,
+      'sharedDepartments': sharedDepartments,
+      'reopenReason': reopenReason,
+      'reopenPhotoUrl': reopenPhotoUrl,
+      'reopenCount': reopenCount,
+      'commentCount': commentCount,
       'isUrgent': isUrgent,
       'priorityScore': priorityScore,
       'upvotes': upvotes,
@@ -180,6 +228,7 @@ class ReportModel {
       mediaUrls: strings(map['mediaUrls']),
       mediaType: map['mediaType'] as String? ?? 'photo',
       afterPhotoUrl: map['afterPhotoUrl'] as String?,
+      afterPhotoDistance: (map['afterPhotoDistance'] as num?)?.toDouble(),
       latitude: (map['latitude'] as num?)?.toDouble() ?? 0,
       longitude: (map['longitude'] as num?)?.toDouble() ?? 0,
       address: map['address'] as String? ?? '',
@@ -208,6 +257,12 @@ class ReportModel {
       wasteTypes: strings(map['wasteTypes']),
       poleId: map['poleId'] as String?,
       severity: map['severity'] as String?,
+      waterDepth: map['waterDepth'] as String?,
+      sharedDepartments: strings(map['sharedDepartments']),
+      reopenReason: map['reopenReason'] as String?,
+      reopenPhotoUrl: map['reopenPhotoUrl'] as String?,
+      reopenCount: (map['reopenCount'] as num?)?.toInt() ?? 0,
+      commentCount: (map['commentCount'] as num?)?.toInt() ?? 0,
       isUrgent: map['isUrgent'] as bool? ?? false,
       priorityScore: (map['priorityScore'] as num?)?.toInt() ?? 0,
       upvotes: (map['upvotes'] as num?)?.toInt() ?? 0,

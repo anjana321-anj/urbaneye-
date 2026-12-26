@@ -2,16 +2,25 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/constants/app_theme.dart';
 import 'package:urban_eye/firebase_options.dart';
 import 'package:urban_eye/repository/admin_repo.dart';
 import 'package:urban_eye/repository/admin_repo_impl.dart';
+import 'package:urban_eye/repository/comment_repo.dart';
+import 'package:urban_eye/repository/comment_repo_impl.dart';
 import 'package:urban_eye/repository/feed_repo.dart';
 import 'package:urban_eye/repository/feed_repo_impl.dart';
 import 'package:urban_eye/repository/field_worker_repo.dart';
 import 'package:urban_eye/repository/field_worker_repo_impl.dart';
+import 'package:urban_eye/repository/flood_area_repo.dart';
+import 'package:urban_eye/repository/flood_area_repo_impl.dart';
+import 'package:urban_eye/repository/map_repo.dart';
+import 'package:urban_eye/repository/map_repo_impl.dart';
 import 'package:urban_eye/repository/notification_repo.dart';
 import 'package:urban_eye/repository/notification_repo_impl.dart';
+import 'package:urban_eye/repository/pole_repo.dart';
+import 'package:urban_eye/repository/pole_repo_impl.dart';
 import 'package:urban_eye/repository/report_repo.dart';
 import 'package:urban_eye/repository/report_repo_impl.dart';
 import 'package:urban_eye/repository/routing_repo.dart';
@@ -20,6 +29,8 @@ import 'package:urban_eye/repository/schedule_repo.dart';
 import 'package:urban_eye/repository/schedule_repo_impl.dart';
 import 'package:urban_eye/repository/staff_repo.dart';
 import 'package:urban_eye/repository/staff_repo_impl.dart';
+import 'package:urban_eye/repository/truck_repo.dart';
+import 'package:urban_eye/repository/truck_repo_impl.dart';
 import 'package:urban_eye/repository/user_repo.dart';
 import 'package:urban_eye/repository/user_repo_impl.dart';
 import 'package:urban_eye/services/local_notification_service.dart';
@@ -27,13 +38,19 @@ import 'package:urban_eye/services/navigation_service.dart';
 import 'package:urban_eye/services/push_notification_service.dart';
 import 'package:urban_eye/view/splash_screen.dart';
 import 'package:urban_eye/viewmodel/admin_view_model.dart';
+import 'package:urban_eye/viewmodel/comment_view_model.dart';
 import 'package:urban_eye/viewmodel/feed_view_model.dart';
 import 'package:urban_eye/viewmodel/field_worker_view_model.dart';
+import 'package:urban_eye/viewmodel/flood_area_view_model.dart';
+import 'package:urban_eye/viewmodel/language_view_model.dart';
+import 'package:urban_eye/viewmodel/map_view_model.dart';
 import 'package:urban_eye/viewmodel/notification_view_model.dart';
+import 'package:urban_eye/viewmodel/pole_view_model.dart';
 import 'package:urban_eye/viewmodel/report_view_model.dart';
 import 'package:urban_eye/viewmodel/schedule_view_model.dart';
 import 'package:urban_eye/viewmodel/staff_view_model.dart';
 import 'package:urban_eye/viewmodel/super_admin_view_model.dart';
+import 'package:urban_eye/viewmodel/truck_view_model.dart';
 import 'package:urban_eye/viewmodel/user_view_model.dart';
 
 void main() async {
@@ -41,6 +58,7 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   await LocalNotificationService.init();
+  await AppLanguage.load(); // US-03 remembered language
   runApp(const MyApp());
 }
 
@@ -52,6 +70,11 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        // ---------- language (US-03) ----------
+        ChangeNotifierProvider<LanguageViewModel>(
+          create: (_) => LanguageViewModel(),
+        ),
+
         // ---------- user / authentication ----------
         Provider<UserRepo>(create: (_) => UserRepoImpl()),
         ChangeNotifierProvider<UserViewModel>(
@@ -74,8 +97,10 @@ class MyApp extends StatelessWidget {
           ),
         ),
         Provider<ReportRepo>(
-          create: (context) =>
-              ReportRepoImpl(routingRepo: context.read<RoutingRepo>()),
+          create: (context) => ReportRepoImpl(
+            routingRepo: context.read<RoutingRepo>(),
+            notificationRepo: context.read<NotificationRepo>(),
+          ),
         ),
         ChangeNotifierProvider<ReportViewModel>(
           create: (context) =>
@@ -118,6 +143,47 @@ class MyApp extends StatelessWidget {
               ScheduleViewModel(scheduleRepo: context.read<ScheduleRepo>()),
         ),
 
+        // ---------- comments (US-59) ----------
+        Provider<CommentRepo>(
+          create: (context) => CommentRepoImpl(
+            notificationRepo: context.read<NotificationRepo>(),
+          ),
+        ),
+        ChangeNotifierProvider<CommentViewModel>(
+          create: (context) =>
+              CommentViewModel(commentRepo: context.read<CommentRepo>()),
+        ),
+
+        // ---------- street light poles + QR (US-32) ----------
+        Provider<PoleRepo>(create: (_) => PoleRepoImpl()),
+        ChangeNotifierProvider<PoleViewModel>(
+          create: (context) => PoleViewModel(poleRepo: context.read<PoleRepo>()),
+        ),
+
+        // ---------- flood-prone areas (US-45) ----------
+        Provider<FloodAreaRepo>(create: (_) => FloodAreaRepoImpl()),
+        ChangeNotifierProvider<FloodAreaViewModel>(
+          create: (context) => FloodAreaViewModel(
+            floodAreaRepo: context.read<FloodAreaRepo>(),
+          ),
+        ),
+
+        // ---------- city map layers (US-40, US-44, US-45) ----------
+        Provider<MapRepo>(create: (_) => MapRepoImpl()),
+        ChangeNotifierProvider<MapViewModel>(
+          create: (context) => MapViewModel(
+            mapRepo: context.read<MapRepo>(),
+            floodAreaRepo: context.read<FloodAreaRepo>(),
+          ),
+        ),
+
+        // ---------- garbage trucks (US-27) ----------
+        Provider<TruckRepo>(create: (_) => TruckRepoImpl()),
+        ChangeNotifierProvider<TruckViewModel>(
+          create: (context) =>
+              TruckViewModel(truckRepo: context.read<TruckRepo>()),
+        ),
+
         // ---------- field worker ----------
         Provider<FieldWorkerRepo>(
           create: (context) => FieldWorkerRepoImpl(
@@ -133,7 +199,7 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         navigatorKey: navigatorKey,
         debugShowCheckedModeBanner: false,
-        title: 'Urban Eye',
+        title: 'UrbanEye AI',
         theme: buildAppTheme(),
         home: const SplashScreen(),
       ),

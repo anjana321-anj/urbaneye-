@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 
 /// Dashed-style "+ Photo" / "+ Video" tile.
@@ -34,7 +35,7 @@ class MediaAddTile extends StatelessWidget {
               Icon(icon, color: AppColors.primary),
               const SizedBox(height: 4),
               Text(
-                label,
+                tr(label),
                 style: const TextStyle(
                   color: AppColors.primary,
                   fontWeight: FontWeight.w600,

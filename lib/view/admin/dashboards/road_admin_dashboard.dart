@@ -13,6 +13,7 @@ import 'package:urban_eye/view/report/widgets/severity_selector.dart';
 /// sort by severity and upvotes.
 /// Sprint 3 - US-37: Dangerous reports highlighted in red; severity can be
 /// changed after inspection (report screen).
+/// Sprint 5 - US-49: "Debris on road" construction reports are shared here.
 class RoadAdminDashboard extends StatelessWidget {
   final bool showBack;
 
@@ -46,6 +47,12 @@ class RoadAdminDashboard extends StatelessWidget {
                 report.severity!,
                 color: SeveritySelector.colorOf(report.severity!),
                 icon: Icons.speed,
+              ),
+            if (report.department != Categories.road)
+              const Pill(
+                "From Construction",
+                color: AppColors.purple,
+                icon: Icons.share_outlined,
               ),
             Pill(
               "${report.upvotes}",

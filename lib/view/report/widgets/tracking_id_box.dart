@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:urban_eye/constants/app_colors.dart';
@@ -13,13 +15,13 @@ class TrackingIdBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Text("Your tracking ID", style: TextStyle(color: AppColors.textGrey)),
+        const TText("Your tracking ID", style: TextStyle(color: AppColors.textGrey)),
         const SizedBox(height: 6),
         InkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: () {
             Clipboard.setData(ClipboardData(text: trackingId));
-            Fluttertoast.showToast(msg: "Tracking ID copied");
+            Fluttertoast.showToast(msg: tr("Tracking ID copied"));
           },
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),

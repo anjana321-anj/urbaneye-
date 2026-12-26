@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:urban_eye/constants/app_colors.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/constants/report_categories.dart';
 
 /// Grid tile for one report category (icon, name, examples).
@@ -35,7 +36,7 @@ class CategoryTile extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                category.subCategories.take(2).join(", "),
+                category.subCategories.take(2).map(tr).join(", "),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 12, color: AppColors.textGrey),

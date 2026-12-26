@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/view/authentication/widgets/auth_header.dart';
@@ -27,10 +28,10 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
     final res = await vm.forgetPassword(emailController.text);
     if (!mounted) return;
     if (res) {
-      Fluttertoast.showToast(msg: "Reset link sent to ${emailController.text.trim()}");
+      Fluttertoast.showToast(msg: tr("Reset link sent to ${emailController.text.trim()}"));
       Navigator.pop(context);
     } else {
-      Fluttertoast.showToast(msg: vm.error ?? "Could not send email");
+      Fluttertoast.showToast(msg: tr(vm.error ?? "Could not send email"));
     }
   }
 

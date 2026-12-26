@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 
 /// US-07.3: warning when the pin is outside the municipality.
@@ -19,7 +20,7 @@ class BoundaryWarning extends StatelessWidget {
           Icon(Icons.warning_amber_rounded, color: AppColors.warning),
           SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: TText(
               "This location is outside Kathmandu Metropolitan City. The report may not be handled.",
               style: TextStyle(fontSize: 12.5),
             ),

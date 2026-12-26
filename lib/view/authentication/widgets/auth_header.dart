@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/view/common/widgets/app_logo.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 
 /// Logo, title and subtitle at the top of every authentication screen.
 class AuthHeader extends StatelessWidget {
@@ -21,15 +22,19 @@ class AuthHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (showLogo) ...[
-          const AppLogo(size: 64),
-          const SizedBox(height: 24),
+          const Center(child: AppLogo(height: 140)),
+          const SizedBox(height: 20),
         ],
-        Text(
+        TText(
           title,
-          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+          style: const TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w800,
+            color: AppColors.primaryDark,
+          ),
         ),
         const SizedBox(height: 8),
-        Text(
+        TText(
           subtitle,
           style: const TextStyle(color: AppColors.textGrey, height: 1.4),
         ),

@@ -7,11 +7,13 @@ import 'package:urban_eye/view/admin/widgets/department_dashboard_view.dart';
 import 'package:urban_eye/view/common/role_guard.dart';
 import 'package:urban_eye/view/common/widgets/pill.dart';
 import 'package:urban_eye/view/schedule/manage_schedule_screen.dart';
+import 'package:urban_eye/view/truck/manage_trucks_screen.dart';
 
 /// Sprint 2 - US-22 Waste Admin dashboard
 /// Only Waste reports; verify, reject, assign to a field worker, update
 /// status; filters by ward, waste type (US-24), date and status; count
-/// cards. The calendar icon opens the ward collection schedules (US-25).
+/// cards. The calendar icon opens the ward collection schedules (US-25),
+/// the truck icon the garbage trucks and their routes (US-27, Sprint 5).
 class WasteAdminDashboard extends StatelessWidget {
   final bool showBack;
 
@@ -42,6 +44,14 @@ class WasteAdminDashboard extends StatelessWidget {
               ),
           ],
           appBarActions: (context) => [
+            IconButton(
+              tooltip: "Garbage trucks",
+              icon: const Icon(Icons.local_shipping_outlined),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const ManageTrucksScreen()),
+              ),
+            ),
             IconButton(
               tooltip: "Collection schedules",
               icon: const Icon(Icons.calendar_month_outlined),
