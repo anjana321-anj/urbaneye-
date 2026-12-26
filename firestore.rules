@@ -160,6 +160,12 @@ service cloud.firestore {
       allow write: if isSuper() || (isAdmin() && myDept() == 'water_drainage');
     }
 
+    // ---------------- street light poles + QR (US-32) ----------------
+    match /poles/{poleId} {
+      allow read: if signedIn();
+      allow write: if isSuper() || (isAdmin() && myDept() == 'street_light');
+    }
+
     // ---------------- tracking ID counters (US-11) ----------------
     match /counters/{id} {
       allow read, write: if hasProfile();
