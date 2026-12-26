@@ -47,6 +47,9 @@ dependencies:
   timezone: ^0.10.1
   shared_preferences: ^2.3.2
 
+  # ---------- Sprint 6 ----------
+  mobile_scanner: ^7.0.0 # US-32 scan the QR code on a street light pole
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

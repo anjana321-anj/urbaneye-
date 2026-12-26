@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Urban Eye needs the camera to take photos of civic problems and read number plates.</string>
+	<string>Urban Eye needs the camera to take photos of civic problems, read number plates and scan street light pole QR codes.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Urban Eye needs your photos to attach proof to a report.</string>
 	<key>NSMicrophoneUsageDescription</key>
