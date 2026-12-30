@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/sla/sla_settings_screen.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/view/admin/dashboards/dashboard_router.dart';
@@ -39,6 +41,17 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: const TText("Department-wise dashboard"),
+        actions: [
+          // US-72.1 SLA deadlines per category (Sprint 7)
+          IconButton(
+            tooltip: tr("SLA deadlines"),
+            icon: const Icon(Icons.timer_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const SlaSettingsScreen()),
+            ).then((_) => vm.getAllReports()),
+          ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: vm.getAllReports,
@@ -56,7 +69,7 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
               ),
             const SizedBox(height: 8),
             const TText(
-              "Overdue = still open after 7 days. Tap a department to open its dashboard.",
+              "Overdue = past the SLA deadline (set with the timer icon). Tap a department to open its dashboard.",
               style: TextStyle(color: AppColors.textGrey, fontSize: 12.5),
             ),
             const SizedBox(height: 12),
