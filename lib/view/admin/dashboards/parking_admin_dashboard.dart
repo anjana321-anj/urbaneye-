@@ -7,6 +7,7 @@ import 'package:urban_eye/view/admin/widgets/dashboard_config.dart';
 import 'package:urban_eye/view/admin/widgets/department_dashboard_view.dart';
 import 'package:urban_eye/view/common/role_guard.dart';
 import 'package:urban_eye/view/common/widgets/pill.dart';
+import 'package:urban_eye/view/parking_zone/parking_zones_screen.dart';
 
 /// Sprint 2 - US-15 Parking Admin dashboard
 /// Only Illegal Parking reports with photo, plate number, location and
@@ -39,6 +40,14 @@ class ParkingAdminDashboard extends StatelessWidget {
               Pill(report.violationType!, color: AppColors.info),
           ],
           appBarActions: (context) => [
+            IconButton(
+              tooltip: "No-parking zones",
+              icon: const Icon(Icons.do_not_disturb_on_outlined),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const ParkingZonesScreen()),
+              ),
+            ),
             IconButton(
               tooltip: "Traffic police email",
               icon: const Icon(Icons.local_police_outlined),
