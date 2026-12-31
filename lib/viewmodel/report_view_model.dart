@@ -22,6 +22,7 @@ import 'package:urban_eye/services/ocr_service.dart';
 /// US-50 confidential mode, US-62 reopen
 /// Sprint 6: US-32 pole QR scan fills the pole ID and location
 /// (US-10 offline saving is in OfflineViewModel)
+/// Sprint 7: US-53 AI photo attached, US-38 AI road suggestion applied
 class ReportViewModel extends ChangeNotifier {
   final ReportRepo _reportRepo;
   final ImagePicker _picker = ImagePicker();
@@ -333,6 +334,28 @@ class ReportViewModel extends ChangeNotifier {
       address: pole.address.isEmpty ? "${tr("Pole")} ${pole.poleId}" : pole.address,
       ward: pole.ward,
     ));
+    notifyListeners();
+  }
+
+  /// US-53: the photo used for the AI category suggestion becomes the
+  /// first photo of the report.
+  void attachPhoto(File photo) {
+    final d = _draft;
+    if (d == null || d.photos.length >= AppRules.maxPhotos) return;
+    d.photos.add(photo);
+    d.capturedAt = DateTime.now();
+    notifyListeners();
+  }
+
+  /// US-38: the user accepts the AI pothole suggestion.
+  void applyRoadSuggestion(String? subCategory, String? severity) {
+    final d = _draft;
+    if (d == null) return;
+    if (subCategory != null &&
+        Categories.byKey(d.category).subCategories.contains(subCategory)) {
+      d.subCategory = subCategory;
+    }
+    if (severity != null) d.severity = severity;
     notifyListeners();
   }
 
