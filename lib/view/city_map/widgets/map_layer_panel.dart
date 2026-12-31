@@ -29,6 +29,12 @@ class MapLayerPanel extends StatelessWidget {
               selected: vm.showWater,
               onSelected: vm.toggleWater,
             ),
+            FilterChip(
+              avatar: const Icon(Icons.do_not_disturb_on_outlined, size: 18, color: AppColors.danger),
+              label: Text("${tr("No-parking zones")} (${vm.zoneCount})"),
+              selected: vm.showZones,
+              onSelected: vm.toggleZones,
+            ),
           ],
         ),
       ),
