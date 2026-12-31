@@ -19,6 +19,7 @@ class MapLegend extends StatelessWidget {
             _LegendRow(color: AppColors.warning, label: "Major"),
             _LegendRow(color: AppColors.danger, label: "Dangerous"),
             _LegendRow(color: AppColors.accent, label: "Waterlogging"),
+            _LegendRow(color: AppColors.danger, label: "No-parking zone"),
           ],
         ),
       ),
