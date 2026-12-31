@@ -10,6 +10,9 @@ import 'package:urban_eye/view/city_map/widgets/map_legend.dart';
 import 'package:urban_eye/view/city_map/widgets/map_report_sheet.dart';
 import 'package:urban_eye/view/city_map/widgets/report_map_marker.dart';
 import 'package:urban_eye/view/common/widgets/shimmer_box.dart';
+import 'package:urban_eye/constants/app_colors.dart';
+import 'package:urban_eye/view/parking_zone/widgets/zone_info_sheet.dart';
+import 'package:urban_eye/view/parking_zone/widgets/zone_polygons.dart';
 import 'package:urban_eye/viewmodel/map_view_model.dart';
 
 /// Main city map (Sprint 5)
@@ -41,6 +44,17 @@ class _CityMapScreenState extends State<CityMapScreen> {
     final vm = context.watch<MapViewModel>();
 
     final markers = <Marker>[
+      for (final z in vm.zones)
+        if (z.points.length >= 3)
+          Marker(
+            point: LatLng(z.centre.latitude, z.centre.longitude),
+            width: 30,
+            height: 30,
+            child: GestureDetector(
+              onTap: () => showZoneInfoSheet(context, z),
+              child: const Icon(Icons.do_not_disturb_on, color: AppColors.danger, size: 26),
+            ),
+          ),
       for (final r in vm.roadReports)
         Marker(
           point: LatLng(r.latitude, r.longitude),
@@ -73,12 +87,17 @@ class _CityMapScreenState extends State<CityMapScreen> {
             options: MapOptions(
               initialCenter: const LatLng(AppRules.defaultLat, AppRules.defaultLng),
               initialZoom: 13.5,
+              onTap: (tapPosition, point) {
+                final zone = vm.zoneAt(point.latitude, point.longitude);
+                if (zone != null) showZoneInfoSheet(context, zone);
+              },
             ),
             children: [
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'com.urbaneye.app',
               ),
+              ZonePolygons(zones: vm.zones),
               MarkerLayer(markers: markers),
             ],
           ),
