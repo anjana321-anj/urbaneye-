@@ -13,6 +13,7 @@ class Collections {
   static const String settings = "settings";
   static const String comments = "comments"; // sub-collection of a report (US-59)
   static const String trucks = "trucks"; // garbage trucks (US-27)
+  static const String parkingZones = "parking_zones"; // US-20
 }
 
 class Roles {
