@@ -257,6 +257,7 @@ const Map<String, String> nepaliStrings = {
   "No trucks yet": "ट्रक छैन",
   "No verified reports yet": "अहिलेसम्म प्रमाणित रिपोर्ट छैन",
   "No-parking zone": "पार्किङ निषेधित क्षेत्र",
+  "No-parking zones": "पार्किङ निषेधित क्षेत्रहरू",
   "None selected = all wards": "केही नछानेमा = सबै वडा",
   "Not a municipal issue": "नगरपालिकाको विषय होइन",
   "Not assigned": "खटाइएको छैन",
