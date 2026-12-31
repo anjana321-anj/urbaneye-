@@ -154,6 +154,12 @@ service cloud.firestore {
                                   'latitude', 'longitude', 'speed', 'updatedAt']));
     }
 
+    // ---------------- no-parking zones (US-20) ----------------
+    match /parking_zones/{id} {
+      allow read: if signedIn();
+      allow write: if isSuper() || (isAdmin() && myDept() == 'illegal_parking');
+    }
+
     // ---------------- tracking ID counters (US-11) ----------------
     match /counters/{id} {
       allow read, write: if hasProfile();
