@@ -38,9 +38,9 @@ class AdminActionsSection extends StatelessWidget {
   }
 
   Future<void> _reject(BuildContext context, AdminViewModel vm) async {
-    final reason = await askRejectReason(context);
-    if (reason == null) return;
-    final ok = await vm.reject(report, reason, actor);
+    final decision = await askRejectReason(context);
+    if (decision == null) return;
+    final ok = await vm.reject(report, decision.reason, actor, fake: decision.fake);
     _toast(ok, "Report rejected", vm);
   }
 

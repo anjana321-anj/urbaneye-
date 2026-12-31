@@ -29,6 +29,21 @@ class GeoService {
     return minutes < 1 ? 1 : minutes.round();
   }
 
+  /// US-20.3: is the tapped point inside a no-parking zone?
+  /// Ray casting on [lat, lng] pairs (good for small city areas).
+  static bool pointInPolygon(double lat, double lng, List<List<double>> polygon) {
+    if (polygon.length < 3) return false;
+    bool inside = false;
+    for (int i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+      final yi = polygon[i][0], xi = polygon[i][1];
+      final yj = polygon[j][0], xj = polygon[j][1];
+      final crosses = (yi > lat) != (yj > lat) &&
+          lng < (xj - xi) * (lat - yi) / (yj - yi) + xi;
+      if (crosses) inside = !inside;
+    }
+    return inside;
+  }
+
   static String formatDistance(double meters) {
     if (meters < 1000) return "${meters.round()} m";
     return "${(meters / 1000).toStringAsFixed(1)} km";
