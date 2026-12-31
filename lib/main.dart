@@ -15,6 +15,8 @@ import 'package:urban_eye/repository/field_worker_repo.dart';
 import 'package:urban_eye/repository/field_worker_repo_impl.dart';
 import 'package:urban_eye/repository/map_repo.dart';
 import 'package:urban_eye/repository/map_repo_impl.dart';
+import 'package:urban_eye/repository/parking_zone_repo.dart';
+import 'package:urban_eye/repository/parking_zone_repo_impl.dart';
 import 'package:urban_eye/repository/offender_repo.dart';
 import 'package:urban_eye/repository/offender_repo_impl.dart';
 import 'package:urban_eye/repository/road_alert_repo.dart';
@@ -45,6 +47,7 @@ import 'package:urban_eye/viewmodel/feed_view_model.dart';
 import 'package:urban_eye/viewmodel/field_worker_view_model.dart';
 import 'package:urban_eye/viewmodel/language_view_model.dart';
 import 'package:urban_eye/viewmodel/map_view_model.dart';
+import 'package:urban_eye/viewmodel/parking_zone_view_model.dart';
 import 'package:urban_eye/viewmodel/notification_view_model.dart';
 import 'package:urban_eye/viewmodel/report_view_model.dart';
 import 'package:urban_eye/viewmodel/schedule_view_model.dart';
@@ -157,7 +160,18 @@ class MyApp extends StatelessWidget {
         // ---------- city map layers (US-40, US-44) ----------
         Provider<MapRepo>(create: (_) => MapRepoImpl()),
         ChangeNotifierProvider<MapViewModel>(
-          create: (context) => MapViewModel(mapRepo: context.read<MapRepo>()),
+          create: (context) => MapViewModel(
+            mapRepo: context.read<MapRepo>(),
+            parkingZoneRepo: context.read<ParkingZoneRepo>(),
+          ),
+        ),
+
+        // ---------- no-parking zones (US-20) ----------
+        Provider<ParkingZoneRepo>(create: (_) => ParkingZoneRepoImpl()),
+        ChangeNotifierProvider<ParkingZoneViewModel>(
+          create: (context) => ParkingZoneViewModel(
+            parkingZoneRepo: context.read<ParkingZoneRepo>(),
+          ),
         ),
 
         // ---------- garbage trucks (US-27) ----------
