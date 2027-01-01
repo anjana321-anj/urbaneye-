@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
@@ -16,6 +18,7 @@ import 'package:urban_eye/view/common/widgets/filter_icon_button.dart';
 import 'package:urban_eye/view/common/widgets/report_card.dart';
 import 'package:urban_eye/view/common/widgets/report_list_shimmer.dart';
 import 'package:urban_eye/view/notification/widgets/notification_bell.dart';
+import 'package:urban_eye/view/rating/widgets/rating_summary_card.dart';
 import 'package:urban_eye/viewmodel/admin_view_model.dart';
 import 'package:urban_eye/viewmodel/user_view_model.dart';
 
@@ -24,6 +27,7 @@ import 'package:urban_eye/viewmodel/user_view_model.dart';
 ///  - filters by ward, date, status and department type
 ///  - sorted by priority score by default (US-56)
 ///  - long-press to select many reports and assign them at once (US-73)
+///  - average citizen rating of resolved work (US-61, Sprint 6)
 class DepartmentDashboardView extends StatefulWidget {
   final DashboardConfig config;
   final bool showBack;
@@ -88,7 +92,7 @@ class _DepartmentDashboardViewState extends State<DepartmentDashboardView> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: widget.showBack,
-        title: Text(vm.selectionMode ? "${vm.selected.length} selected" : config.title),
+        title: Text(vm.selectionMode ? "${vm.selected.length} ${tr("selected")}" : tr(config.title)),
         leading: vm.selectionMode
             ? IconButton(icon: const Icon(Icons.close), onPressed: vm.clearSelection)
             : null,
@@ -114,27 +118,29 @@ class _DepartmentDashboardViewState extends State<DepartmentDashboardView> {
           padding: const EdgeInsets.all(16),
           children: [
             DashboardCountRow(vm: vm),
+            // US-61.3 average citizen rating (Sprint 6)
+            RatingSummaryCard(average: vm.averageRating, count: vm.ratedCount),
             const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
                   child: Text(
-                    "${reports.length} report(s) · sorted by ${vm.filter.sortBy.label}"
-                    "${vm.filter.isEmpty ? '' : ' · filtered'}",
+                    "${reports.length} ${tr("report(s)")} · ${tr("sorted by")} ${vm.filter.sortBy.label}"
+                    "${vm.filter.isEmpty ? '' : ' · ${tr("filtered")}'}",
                     style: const TextStyle(color: AppColors.textGrey),
                   ),
                 ),
                 if (!vm.filter.isEmpty)
                   TextButton(
                     onPressed: () => vm.applyFilter((f) => f.clear()),
-                    child: const Text("Clear"),
+                    child: const TText("Clear"),
                   ),
               ],
             ),
             if (!vm.selectionMode && reports.isNotEmpty)
               const Padding(
                 padding: EdgeInsets.only(bottom: 8),
-                child: Text(
+                child: TText(
                   "Tip: long-press reports to assign many at once",
                   style: TextStyle(fontSize: 12, color: AppColors.textGrey),
                 ),

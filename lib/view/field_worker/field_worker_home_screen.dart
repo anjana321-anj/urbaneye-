@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_constants.dart';
+import 'package:urban_eye/constants/report_categories.dart';
 import 'package:urban_eye/view/common/role_guard.dart';
 import 'package:urban_eye/view/field_worker/widgets/task_list.dart';
 import 'package:urban_eye/view/notification/widgets/notification_bell.dart';
 import 'package:urban_eye/view/profile/profile_screen.dart';
+import 'package:urban_eye/view/truck/driver_duty_screen.dart';
 import 'package:urban_eye/viewmodel/field_worker_view_model.dart';
 import 'package:urban_eye/viewmodel/user_view_model.dart';
 
@@ -36,18 +40,32 @@ class _FieldWorkerHomeScreenState extends State<FieldWorkerHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<FieldWorkerViewModel>();
+    final isWaste =
+        context.watch<UserViewModel>().currentUser?.department == Categories.waste;
 
     final tasksPage = DefaultTabController(
       length: 2,
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          title: const Text("My tasks"),
-          actions: const [NotificationBell()],
+          title: const TText("My tasks"),
+          actions: [
+            // US-27: Waste field workers drive the garbage trucks
+            if (isWaste)
+              IconButton(
+                tooltip: "Truck duty",
+                icon: const Icon(Icons.local_shipping_outlined),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const DriverDutyScreen()),
+                ),
+              ),
+            const NotificationBell(),
+          ],
           bottom: TabBar(
             tabs: [
-              Tab(text: "Open (${vm.openTasks.length})"),
-              Tab(text: "Done (${vm.doneTasks.length})"),
+              Tab(text: "${tr("Open")} (${vm.openTasks.length})"),
+              Tab(text: "${tr("Done")} (${vm.doneTasks.length})"),
             ],
           ),
         ),
@@ -70,9 +88,9 @@ class _FieldWorkerHomeScreenState extends State<FieldWorkerHomeScreen> {
         bottomNavigationBar: NavigationBar(
           selectedIndex: selectedIndex,
           onDestinationSelected: (index) => setState(() => selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.task_outlined), label: "Tasks"),
-            NavigationDestination(icon: Icon(Icons.person_outline), label: "Profile"),
+          destinations: [
+            NavigationDestination(icon: const Icon(Icons.task_outlined), label: tr("Tasks")),
+            NavigationDestination(icon: const Icon(Icons.person_outline), label: tr("Profile")),
           ],
         ),
       ),

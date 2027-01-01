@@ -1,41 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:urban_eye/constants/app_language.dart';
-import 'package:urban_eye/constants/app_strings_ne.dart';
 
+/// US-03 Bilingual app (Nepali + English).
+/// The toggle is on the login screen and in the profile settings;
+/// the choice is saved and remembered next time the app opens.
 class LanguageViewModel extends ChangeNotifier {
-  AppLanguage _language = AppLanguage.english;
+  String get code => AppLanguage.code;
 
-  AppLanguage get language => _language;
-  bool get isNepali => _language == AppLanguage.nepali;
+  bool get isNepali => AppLanguage.isNepali;
 
-  LanguageViewModel() {
-    _loadLanguage();
-  }
-
-  Future<void> _loadLanguage() async {
-    final prefs = await SharedPreferences.getInstance();
-    final val = prefs.getString(AppLanguageConstants.key);
-    if (val == 'nepali') {
-      _language = AppLanguage.nepali;
-      notifyListeners();
-    }
-  }
-
-  Future<void> setLanguage(AppLanguage lang) async {
-    _language = lang;
+  Future<void> setLanguage(String code) async {
+    if (code == AppLanguage.code) return;
+    await AppLanguage.save(code);
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      AppLanguageConstants.key,
-      lang == AppLanguage.nepali ? 'nepali' : 'english',
-    );
-  }
-
-  String tr(String text) {
-    if (_language == AppLanguage.nepali) {
-      return nepaliStrings[text] ?? text;
-    }
-    return text;
   }
 }

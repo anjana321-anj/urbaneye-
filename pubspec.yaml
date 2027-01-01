@@ -1,5 +1,5 @@
 name: urban_eye
-description: "Urban Eye - civic issue reporting app for Kathmandu (Sprint 1 to Sprint 4)."
+description: "Urban Eye - civic issue reporting app for Kathmandu (Sprint 1 to Sprint 7)."
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -40,12 +40,21 @@ dependencies:
 
   # ---------- Watermark (US-18) + OCR (US-16) ----------
   image: ^4.2.0
-  google_mlkit_text_recognition: ^0.15.0
+  google_mlkit_text_recognition: ^0.17.1
 
   # ---------- Local reminders (US-26) + settings ----------
   flutter_local_notifications: ^19.0.0
   timezone: ^0.10.1
   shared_preferences: ^2.3.2
+
+  # ---------- Sprint 6 ----------
+  connectivity_plus: ^7.0.0 # US-10 offline report saving + auto-sync
+  path_provider: ^2.1.5 # US-10 keep offline photos safe on the phone
+  mobile_scanner: ^7.0.0 # US-32 scan the QR code on a street light pole
+  qr_flutter: ^4.1.0 # US-32 QR code to print on each pole
+
+  # ---------- Sprint 7 ----------
+  google_mlkit_image_labeling: ^0.16.1 # US-38 pothole + US-53 category from photo
 
 dev_dependencies:
   flutter_test:
@@ -57,3 +66,4 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/models/ # US-38 / US-53 trained TFLite models (see ml/README.md)

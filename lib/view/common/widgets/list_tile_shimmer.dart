@@ -4,14 +4,18 @@ import 'package:urban_eye/view/common/widgets/shimmer_box.dart';
 /// Shimmer for simple list rows (notifications, staff, schedules).
 class ListTileShimmer extends StatelessWidget {
   final int count;
+  final bool scrollable; // false when placed inside another list
 
-  const ListTileShimmer({super.key, this.count = 6});
+  const ListTileShimmer({super.key, this.count = 6, this.scrollable = true});
 
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      physics: const AlwaysScrollableScrollPhysics(),
+      padding: scrollable ? const EdgeInsets.all(16) : EdgeInsets.zero,
+      shrinkWrap: !scrollable,
+      physics: scrollable
+          ? const AlwaysScrollableScrollPhysics()
+          : const NeverScrollableScrollPhysics(),
       itemCount: count,
       separatorBuilder: (context, index) => const SizedBox(height: 10),
       itemBuilder: (context, index) => const Row(

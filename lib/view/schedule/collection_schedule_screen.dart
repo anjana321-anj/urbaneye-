@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
@@ -6,15 +7,20 @@ import 'package:urban_eye/model/schedule_model.dart';
 import 'package:urban_eye/view/common/widgets/empty_state.dart';
 import 'package:urban_eye/view/common/widgets/section_title.dart';
 import 'package:urban_eye/view/common/widgets/ward_dropdown.dart';
+import 'package:urban_eye/view/missed_pickup/widgets/missed_pickup_card.dart';
 import 'package:urban_eye/view/schedule/widgets/day_schedule_tile.dart';
 import 'package:urban_eye/view/schedule/widgets/reminder_switch_card.dart';
 import 'package:urban_eye/view/schedule/widgets/schedule_shimmer.dart';
+import 'package:urban_eye/view/truck/widgets/live_tracking_card.dart';
+import 'package:urban_eye/view/truck/widgets/truck_alert_card.dart';
 import 'package:urban_eye/viewmodel/schedule_view_model.dart';
 import 'package:urban_eye/viewmodel/user_view_model.dart';
 
 /// Feature F04 - Waste Management (citizen side)
 /// US-25 Collection days and times for my ward (ward from location)
 /// US-26 7:00 AM reminder on collection days (on / off)
+/// US-27 garbage truck arrival alert (Sprint 5)
+/// US-28 live truck tracking, US-29 missed pickup complaint (Sprint 6)
 class CollectionScheduleScreen extends StatefulWidget {
   const CollectionScheduleScreen({super.key});
 
@@ -68,7 +74,7 @@ class _CollectionScheduleScreenState extends State<CollectionScheduleScreen> {
     final vm = context.watch<ScheduleViewModel>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Garbage collection")),
+      appBar: AppBar(title: const TText("Garbage collection")),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -82,13 +88,16 @@ class _CollectionScheduleScreenState extends State<CollectionScheduleScreen> {
           if (vm.wardFromLocation)
             const Padding(
               padding: EdgeInsets.only(top: 6),
-              child: Text(
+              child: TText(
                 "Ward detected from your location",
                 style: TextStyle(fontSize: 12, color: AppColors.textGrey),
               ),
             ),
           const SizedBox(height: 12),
           ReminderSwitchCard(value: vm.reminderOn, onChanged: vm.setReminder),
+          const TruckAlertCard(), // US-27 (Sprint 5)
+          const LiveTrackingCard(), // US-28 (Sprint 6)
+          MissedPickupCard(schedule: vm.schedule, ward: vm.ward), // US-29
           const SectionTitle("Weekly schedule"),
           _scheduleList(vm),
         ],
