@@ -132,14 +132,15 @@ class AdminViewModel extends ChangeNotifier {
     return ok;
   }
 
-  Future<bool> reject(ReportModel report, String reason, UserModel actor) async {
+  /// US-04.2 (Sprint 7): [fake] counts towards flagging the account.
+  Future<bool> reject(ReportModel report, String reason, UserModel actor,
+      {bool fake = false}) async {
     if (reason.trim().isEmpty) {
       setErrorMessage("Enter the reason for rejection");
       return false;
     }
-    final ok = await _run(() => _adminRepo.updateStatus(
-        report, ReportStatus.rejected, actor,
-        remark: reason.trim()));
+    final ok = await _run(() =>
+        _adminRepo.rejectReport(report, reason.trim(), actor, fake: fake));
     if (ok) await _reload(report.id);
     return ok;
   }

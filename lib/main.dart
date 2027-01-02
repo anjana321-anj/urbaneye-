@@ -154,6 +154,7 @@ class MyApp extends StatelessWidget {
         Provider<AdminRepo>(
           create: (context) => AdminRepoImpl(
             notificationRepo: context.read<NotificationRepo>(),
+            spamRepo: context.read<SpamRepo>(),
           ),
         ),
         ChangeNotifierProvider<AdminViewModel>(

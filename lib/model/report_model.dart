@@ -64,6 +64,9 @@ class ReportModel {
   // US-59 comments
   int commentCount;
 
+  // Sprint 7
+  bool rejectedAsFake; // US-04 counts towards flagging the account
+
   // US-61 rate resolution quality (1 - 5 stars)
   int? rating;
   String? ratingComment;
@@ -125,6 +128,7 @@ class ReportModel {
     this.rating,
     this.ratingComment,
     this.ratedAt,
+    this.rejectedAsFake = false,
     this.isUrgent = false,
     this.priorityScore = 0,
     this.upvotes = 0,
@@ -229,6 +233,7 @@ class ReportModel {
       'reopenPhotoUrl': reopenPhotoUrl,
       'reopenCount': reopenCount,
       'commentCount': commentCount,
+      'rejectedAsFake': rejectedAsFake,
       'rating': rating,
       'ratingComment': ratingComment,
       'ratedAt': ratedAt == null ? null : Timestamp.fromDate(ratedAt!),
@@ -292,6 +297,7 @@ class ReportModel {
       reopenPhotoUrl: map['reopenPhotoUrl'] as String?,
       reopenCount: (map['reopenCount'] as num?)?.toInt() ?? 0,
       commentCount: (map['commentCount'] as num?)?.toInt() ?? 0,
+      rejectedAsFake: map['rejectedAsFake'] as bool? ?? false,
       rating: (map['rating'] as num?)?.toInt(),
       ratingComment: map['ratingComment'] as String?,
       ratedAt: readDate(map['ratedAt']),

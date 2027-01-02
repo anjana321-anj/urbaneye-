@@ -3,6 +3,7 @@
 /// To add a translation, add one line here; missing keys show English.
 const Map<String, String> nepaliStrings = {
   " (anonymous to public)": " (सार्वजनिक रूपमा गोप्य)",
+  "3 fake reports flag the account for the Super Admin": "३ नक्कली रिपोर्टले खातालाई सुपर एडमिनको समीक्षामा पठाउँछ",
   "7:00 AM on your ward's collection days": "तपाईंको वडाको संकलन दिन बिहान ७ बजे",
   "Access denied": "पहुँच अस्वीकृत",
   "Account created. A verification link was sent to your email.": "खाता बन्यो। प्रमाणीकरण लिंक तपाईंको इमेलमा पठाइयो।",
@@ -208,6 +209,7 @@ const Map<String, String> nepaliStrings = {
   "Expired": "म्याद सकिएको",
   "Exposed wire": "खुला तार",
   "Failed": "असफल",
+  "Fake / spam report": "नक्कली / स्प्याम रिपोर्ट",
   "Fake or irrelevant photo": "नक्कली वा असम्बन्धित फोटो",
   "Fault type": "खराबीको प्रकार",
   "Field Worker": "फिल्ड कर्मचारी",
