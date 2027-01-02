@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/constants/report_categories.dart';
 import 'package:urban_eye/constants/report_status.dart';
 import 'package:urban_eye/model/department_stats.dart';
@@ -117,15 +116,13 @@ class SuperAdminViewModel extends ChangeNotifier {
       return !r.createdAt.isBefore(range.start) && r.createdAt.isBefore(end);
     }).toList();
 
-    final now = DateTime.now();
     return Categories.all.map((category) {
       final reports = inRange.where((r) => r.department == category.key).toList();
       final resolved =
           reports.where((r) => r.status == ReportStatus.resolved).toList();
       final pending = reports.where((r) => r.isOpen).toList();
-      final overdue = pending
-          .where((r) => now.difference(r.createdAt).inDays >= AppRules.overdueDays)
-          .length;
+      // US-72 (Sprint 7): overdue = past the SLA deadline of the report
+      final overdue = pending.where((r) => r.isOverdue).length;
 
       Duration? average;
       final times = resolved

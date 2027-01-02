@@ -121,6 +121,13 @@ class ReportCard extends StatelessWidget {
                             color: AppColors.danger,
                             icon: Icons.warning_amber_rounded,
                           ),
+                        // US-72.2 past the SLA deadline (Sprint 7)
+                        if (report.isOverdue)
+                          const Pill(
+                            "Overdue",
+                            color: AppColors.danger,
+                            icon: Icons.timer_off_outlined,
+                          ),
                         if (report.reportCount > 1)
                           Pill(
                             "${report.reportCount} ${tr("reporters")}",

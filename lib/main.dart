@@ -70,6 +70,7 @@ import 'package:urban_eye/viewmodel/repeat_offender_view_model.dart';
 import 'package:urban_eye/viewmodel/report_view_model.dart';
 import 'package:urban_eye/viewmodel/road_alert_view_model.dart';
 import 'package:urban_eye/viewmodel/schedule_view_model.dart';
+import 'package:urban_eye/viewmodel/sla_view_model.dart';
 import 'package:urban_eye/viewmodel/spam_view_model.dart';
 import 'package:urban_eye/viewmodel/staff_view_model.dart';
 import 'package:urban_eye/viewmodel/super_admin_view_model.dart';
@@ -124,6 +125,9 @@ class MyApp extends StatelessWidget {
 
         // ---------- SLA deadlines and escalation (US-72) ----------
         Provider<SlaRepo>(create: (_) => SlaRepoImpl()),
+        ChangeNotifierProvider<SlaViewModel>(
+          create: (context) => SlaViewModel(slaRepo: context.read<SlaRepo>()),
+        ),
 
         // ---------- reporting (routing is used by the report repo) ----------
         Provider<RoutingRepo>(
