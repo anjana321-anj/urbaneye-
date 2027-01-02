@@ -11,7 +11,16 @@ import re
 PACKAGE = "com.urbaneye.app"
 raw = os.environ.get("GOOGLE_SERVICES_JSON", "").strip()
 if raw:
-    config = json.loads(raw)
+    # never print the value itself: the log of a public repository is public
+    try:
+        config = json.loads(raw.lstrip("\ufeff"))
+        names = [c["client_info"]["android_client_info"]["package_name"]
+                 for c in config["client"]]
+    except (ValueError, KeyError, TypeError):
+        raise SystemExit("::error::GOOGLE_SERVICES_JSON is not a complete google-services.json. "
+                         "Paste the whole text of the file, from the first { to the last }.")
+    if PACKAGE not in names:
+        raise SystemExit(f"::error::GOOGLE_SERVICES_JSON has no Android app {PACKAGE}.")
 else:
     config = {
         "project_info": {"project_number": "1", "project_id": "ci-build",

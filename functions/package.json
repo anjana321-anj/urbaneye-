@@ -3,7 +3,7 @@
   "description": "Push notifications for Urban Eye (US-63)",
   "main": "index.js",
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "dependencies": {
     "firebase-admin": "^12.6.0",
