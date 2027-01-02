@@ -2,6 +2,7 @@
  * UrbanEye AI - Cloud Functions
  *  - sendPushOnNotification  US-63 push notification for every notification doc
  *  - truckArrivalAlert       US-27 garbage truck arrival alert (Sprint 5)
+ *  - slaEscalation           US-72 overdue reports -> Super Admin email + alert (Sprint 7)
  *
  * US-63 details:
  * The app writes one document to `notifications` for every status change,
@@ -13,6 +14,7 @@
  * (Cloud Functions need the Firebase Blaze plan.)
  */
 const { onDocumentCreated, onDocumentUpdated } = require("firebase-functions/v2/firestore");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, Timestamp } = require("firebase-admin/firestore");
 const { getMessaging } = require("firebase-admin/messaging");
@@ -116,5 +118,69 @@ exports.truckArrivalAlert = onDocumentUpdated(
         }
       }
     }
+  }
+);
+
+// ---------------------------------------------------------------------------
+// US-72 SLA deadlines and auto-escalation (Sprint 7)
+// Every 30 minutes: open reports past their deadline (`dueAt`) that were not
+// escalated yet are emailed to every Super Admin (Trigger Email extension,
+// collection `mail`) and added to their notification centre. The app also
+// shows them as "Overdue" and as an alert on the Super Admin dashboard.
+// ---------------------------------------------------------------------------
+const OPEN = ["submitted", "verified", "assigned", "in_progress", "forwarded"];
+
+exports.slaEscalation = onSchedule(
+  { schedule: "every 30 minutes", region: "asia-south1", timeZone: "Asia/Kathmandu" },
+  async () => {
+    const db = getFirestore();
+    const late = await db
+      .collection("reports")
+      .where("escalated", "==", false)
+      .where("dueAt", "<", Timestamp.now())
+      .limit(100) // keeps one batch under 500 writes
+      .get();
+    const reports = late.docs.filter((d) => OPEN.includes(d.get("status")));
+    if (reports.length === 0) return;
+
+    const admins = await db.collection("users").where("role", "==", "super_admin").get();
+    const emails = admins.docs.map((a) => a.get("email")).filter((e) => !!e);
+
+    const rows = reports
+      .map((d) => {
+        const r = d.data();
+        const due = r.dueAt.toDate().toISOString().replace("T", " ").substring(0, 16);
+        return `<li><b>${r.trackingId}</b> - ${r.subCategory} (ward ${r.ward}), due ${due} UTC, status ${r.status}</li>`;
+      })
+      .join("");
+
+    const batch = db.batch();
+    if (emails.length > 0) {
+      batch.set(db.collection("mail").doc(), {
+        to: emails,
+        message: {
+          subject: `UrbanEye: ${reports.length} report(s) past the deadline`,
+          html: `<p>These reports were not resolved in time and are escalated to you:</p><ul>${rows}</ul>`,
+        },
+      });
+    }
+    for (const admin of admins.docs) {
+      for (const d of reports) {
+        const id = `sla_${d.id}_${admin.id}`;
+        batch.set(db.collection("notifications").doc(id), {
+          id,
+          userId: admin.id,
+          title: "Overdue report escalated",
+          body: `${d.get("trackingId")} is past its deadline (${d.get("subCategory")}, ward ${d.get("ward")}).`,
+          reportId: d.id,
+          isRead: false,
+          createdAt: Timestamp.now(),
+        });
+      }
+    }
+    for (const d of reports) {
+      batch.update(d.ref, { escalated: true, escalatedAt: Timestamp.now() });
+    }
+    await batch.commit();
   }
 );
