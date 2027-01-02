@@ -46,6 +46,17 @@ class _CityMapScreenState extends State<CityMapScreen> {
     final vm = context.watch<MapViewModel>();
 
     final markers = <Marker>[
+      for (final z in vm.zones)
+        if (z.points.length >= 3)
+          Marker(
+            point: LatLng(z.centre.latitude, z.centre.longitude),
+            width: 30,
+            height: 30,
+            child: GestureDetector(
+              onTap: () => showZoneInfoSheet(context, z),
+              child: const Icon(Icons.do_not_disturb_on, color: AppColors.danger, size: 26),
+            ),
+          ),
       for (final r in vm.roadReports)
         Marker(
           point: LatLng(r.latitude, r.longitude),
@@ -96,6 +107,10 @@ class _CityMapScreenState extends State<CityMapScreen> {
             options: MapOptions(
               initialCenter: const LatLng(AppRules.defaultLat, AppRules.defaultLng),
               initialZoom: 13.5,
+              onTap: (tapPosition, point) {
+                final zone = vm.zoneAt(point.latitude, point.longitude);
+                if (zone != null) showZoneInfoSheet(context, zone);
+              },
             ),
             children: [
               const OsmTileLayer(),
@@ -113,6 +128,7 @@ class _CityMapScreenState extends State<CityMapScreen> {
                     ),
                 ],
               ),
+              ZonePolygons(zones: vm.zones),
               MarkerLayer(markers: markers),
             ],
           ),
