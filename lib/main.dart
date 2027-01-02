@@ -1,5 +1,4 @@
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_language.dart';
@@ -49,9 +48,7 @@ import 'package:urban_eye/repository/truck_repo.dart';
 import 'package:urban_eye/repository/truck_repo_impl.dart';
 import 'package:urban_eye/repository/user_repo.dart';
 import 'package:urban_eye/repository/user_repo_impl.dart';
-import 'package:urban_eye/services/local_notification_service.dart';
 import 'package:urban_eye/services/navigation_service.dart';
-import 'package:urban_eye/services/push_notification_service.dart';
 import 'package:urban_eye/view/splash_screen.dart';
 import 'package:urban_eye/viewmodel/admin_view_model.dart';
 import 'package:urban_eye/viewmodel/comment_view_model.dart';

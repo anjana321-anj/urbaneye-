@@ -335,6 +335,28 @@ class ReportViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// US-53: the photo used for the AI category suggestion becomes the
+  /// first photo of the report.
+  void attachPhoto(File photo) {
+    final d = _draft;
+    if (d == null || d.photos.length >= AppRules.maxPhotos) return;
+    d.photos.add(photo);
+    d.capturedAt = DateTime.now();
+    notifyListeners();
+  }
+
+  /// US-38: the user accepts the AI pothole suggestion.
+  void applyRoadSuggestion(String? subCategory, String? severity) {
+    final d = _draft;
+    if (d == null) return;
+    if (subCategory != null &&
+        Categories.byKey(d.category).subCategories.contains(subCategory)) {
+      d.subCategory = subCategory;
+    }
+    if (severity != null) d.severity = severity;
+    notifyListeners();
+  }
+
   /// A typed pole ID that was not checked yet (checked before submit).
   bool get needsPoleCheck {
     final d = _draft;

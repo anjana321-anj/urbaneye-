@@ -11,6 +11,7 @@ import 'package:urban_eye/viewmodel/report_view_model.dart';
 
 /// US-08: the six categories; choosing one is required.
 /// Sprint 6 - US-51: "Check a building permit" before reporting construction.
+/// Sprint 7 - US-53: "Not sure? Take a photo" - AI suggests the category.
 class SelectCategoryScreen extends StatelessWidget {
   const SelectCategoryScreen({super.key});
 

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:urban_eye/model/flood_area_model.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/repository/flood_area_repo.dart';
 import 'package:urban_eye/repository/map_repo.dart';
@@ -21,7 +20,6 @@ class MapViewModel extends ChangeNotifier {
         _floodRepo = floodAreaRepo;
 
   bool _loading = false;
-
   bool get loading => _loading;
 
   setLoading(bool value) {
@@ -30,7 +28,6 @@ class MapViewModel extends ChangeNotifier {
   }
 
   String? _error = "";
-
   String? get error => _error;
 
   setErrorMessage(String? value) {
