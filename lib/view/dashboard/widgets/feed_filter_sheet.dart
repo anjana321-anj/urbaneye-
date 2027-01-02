@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/report_categories.dart';
 import 'package:urban_eye/constants/report_status.dart';
@@ -59,7 +61,7 @@ class _FeedFilterSheetState extends State<FeedFilterSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          const TText(
             "Filter feed",
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
@@ -68,9 +70,9 @@ class _FeedFilterSheetState extends State<FeedFilterSheet> {
             // ignore: deprecated_member_use
             value: category,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: "Category"),
+            decoration: InputDecoration(labelText: tr("Category")),
             items: [
-              const DropdownMenuItem(value: null, child: Text("All categories")),
+              const DropdownMenuItem(value: null, child: TText("All categories")),
               for (final c in Categories.all)
                 DropdownMenuItem(value: c.key, child: Text(c.name)),
             ],
@@ -87,9 +89,9 @@ class _FeedFilterSheetState extends State<FeedFilterSheet> {
             // ignore: deprecated_member_use
             value: status,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: "Status"),
+            decoration: InputDecoration(labelText: tr("Status")),
             items: [
-              const DropdownMenuItem(value: null, child: Text("All statuses")),
+              const DropdownMenuItem(value: null, child: TText("All statuses")),
               for (final s in _statuses)
                 DropdownMenuItem(value: s, child: Text(ReportStatus.label(s))),
             ],
@@ -107,7 +109,7 @@ class _FeedFilterSheetState extends State<FeedFilterSheet> {
                     vm.clearFilters();
                     Navigator.pop(context);
                   },
-                  child: const Text("Clear"),
+                  child: const TText("Clear"),
                 ),
               ),
               const SizedBox(width: 12),

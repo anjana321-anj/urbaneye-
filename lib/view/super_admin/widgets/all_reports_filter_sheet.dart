@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/report_categories.dart';
 import 'package:urban_eye/constants/report_status.dart';
@@ -80,7 +82,7 @@ class _AllReportsFilterSheetState extends State<AllReportsFilterSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          const TText(
             "Filter all reports",
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
@@ -89,9 +91,9 @@ class _AllReportsFilterSheetState extends State<AllReportsFilterSheet> {
             // ignore: deprecated_member_use
             value: department,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: "Department"),
+            decoration: InputDecoration(labelText: tr("Department")),
             items: [
-              const DropdownMenuItem(value: null, child: Text("All departments")),
+              const DropdownMenuItem(value: null, child: TText("All departments")),
               for (final c in Categories.all)
                 DropdownMenuItem(value: c.key, child: Text(c.name)),
             ],
@@ -108,9 +110,9 @@ class _AllReportsFilterSheetState extends State<AllReportsFilterSheet> {
             // ignore: deprecated_member_use
             value: status,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: "Status"),
+            decoration: InputDecoration(labelText: tr("Status")),
             items: [
-              const DropdownMenuItem(value: null, child: Text("All statuses")),
+              const DropdownMenuItem(value: null, child: TText("All statuses")),
               for (final s in _statuses)
                 DropdownMenuItem(value: s, child: Text(ReportStatus.label(s))),
             ],
@@ -120,7 +122,7 @@ class _AllReportsFilterSheetState extends State<AllReportsFilterSheet> {
           DateRangeButton(range: range, onChanged: (value) => setState(() => range = value)),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text("Urgent / high priority only"),
+            title: const TText("Urgent / high priority only"),
             value: urgentOnly,
             onChanged: (value) => setState(() => urgentOnly = value),
           ),
@@ -138,7 +140,7 @@ class _AllReportsFilterSheetState extends State<AllReportsFilterSheet> {
           const SizedBox(height: 20),
           PrimaryButton(label: "Apply", onPressed: _apply),
           Center(
-            child: TextButton(onPressed: _clear, child: const Text("Clear filters")),
+            child: TextButton(onPressed: _clear, child: const TText("Clear filters")),
           ),
         ],
       ),

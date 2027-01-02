@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/view/authentication/widgets/auth_header.dart';
@@ -36,7 +37,7 @@ class _StaffActivationScreenState extends State<StaffActivationScreen> {
     if (success) {
       await RoleRouter.goNext(context);
     } else {
-      Fluttertoast.showToast(msg: vm.error ?? "Activation failed");
+      Fluttertoast.showToast(msg: tr(vm.error ?? "Activation failed"));
     }
   }
 

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:urban_eye/constants/app_constants.dart';
@@ -7,17 +9,29 @@ import 'package:urban_eye/model/report_draft.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/timeline_entry.dart';
 import 'package:urban_eye/model/user_model.dart';
+import 'package:urban_eye/repository/notification_repo.dart';
 import 'package:urban_eye/repository/report_repo.dart';
 import 'package:urban_eye/repository/routing_repo.dart';
+import 'package:urban_eye/repository/sla_repo.dart';
+import 'package:urban_eye/repository/spam_repo.dart';
 import 'package:urban_eye/services/priority_service.dart';
+import 'package:urban_eye/services/profanity_filter.dart';
 import 'package:urban_eye/services/watermark_service.dart';
 
 class ReportRepoImpl implements ReportRepo {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
   final FirebaseStorage storage = FirebaseStorage.instance;
   final RoutingRepo routingRepo;
+  final NotificationRepo notificationRepo;
+  final SpamRepo spamRepo; // US-04 (Sprint 7)
+  final SlaRepo slaRepo; // US-72 (Sprint 7)
 
-  ReportRepoImpl({required this.routingRepo});
+  ReportRepoImpl({
+    required this.routingRepo,
+    required this.notificationRepo,
+    required this.spamRepo,
+    required this.slaRepo,
+  });
 
   // ---------------- US-11 tracking ID ----------------
 
@@ -81,6 +95,9 @@ class ReportRepoImpl implements ReportRepo {
 
   @override
   Future<ReportModel> submitReport(ReportDraft draft, UserModel user) async {
+    // US-04.1 / 04.3: 10 reports per hour, blocked accounts cannot report
+    await spamRepo.checkCanSubmit(user.id);
+
     final docRef = firestore.collection(Collections.reports).doc();
     final trackingId = await generateTrackingId(draft.category);
     final mediaUrls = await _uploadMedia(docRef.id, draft, trackingId);
@@ -92,15 +109,19 @@ class ReportRepoImpl implements ReportRepo {
     final isUrgent = Categories.isUrgent(
       subCategory: draft.subCategory,
       wasteTypes: draft.wasteTypes,
+      waterDepth: draft.waterDepth,
     );
     final now = DateTime.now();
+    final confidential =
+        draft.isConfidential && draft.category == Categories.construction;
+    final hideName = draft.isAnonymous || confidential;
 
     final report = ReportModel(
       id: docRef.id,
       trackingId: trackingId,
       category: draft.category,
       subCategory: draft.subCategory,
-      description: draft.description.trim(),
+      description: ProfanityFilter.clean(draft.description.trim()), // US-04.4
       mediaUrls: mediaUrls,
       mediaType: draft.video != null ? 'video' : 'photo',
       latitude: draft.latitude ?? AppRules.defaultLat,
@@ -110,8 +131,10 @@ class ReportRepoImpl implements ReportRepo {
       reporterId: user.id,
       // US-09: the public document never holds the real name of an
       // anonymous reporter; admins read it from the private sub-document.
-      reporterName: draft.isAnonymous ? "Anonymous Citizen" : user.name,
-      isAnonymous: draft.isAnonymous,
+      // US-50: a confidential report has no name anywhere.
+      reporterName: hideName ? "Anonymous Citizen" : user.name,
+      isAnonymous: hideName,
+      isConfidential: confidential,
       reporterIds: [user.id],
       reportCount: 1,
       status: ReportStatus.submitted,
@@ -120,7 +143,7 @@ class ReportRepoImpl implements ReportRepo {
           status: ReportStatus.submitted,
           at: now,
           byId: user.id,
-          byName: draft.isAnonymous ? "Anonymous Citizen" : user.name,
+          byName: hideName ? "Anonymous Citizen" : user.name,
         ),
       ],
       assignedAdminId: admin?.uid,
@@ -131,8 +154,13 @@ class ReportRepoImpl implements ReportRepo {
           ? null
           : draft.plateNumber.trim().toUpperCase(),
       wasteTypes: draft.wasteTypes,
-      poleId: draft.poleId.trim().isEmpty ? null : draft.poleId.trim(),
+      plateKey: draft.plateNumber.trim().isEmpty
+          ? null
+          : ReportModel.plateKeyOf(draft.plateNumber),
+      poleId: draft.poleId.trim().isEmpty ? null : draft.poleId.trim().toUpperCase(),
       severity: draft.severity,
+      waterDepth: draft.waterDepth,
+      sharedDepartments: Categories.sharedDepartmentsFor(draft.subCategory),
       isUrgent: isUrgent,
       priorityScore: PriorityService.calculate(
         isUrgent: isUrgent,
@@ -141,18 +169,23 @@ class ReportRepoImpl implements ReportRepo {
       capturedAt: draft.capturedAt,
       createdAt: now,
       updatedAt: now,
+      // US-72: deadline from the Super Admin's SLA times
+      dueAt: (await slaRepo.getSla()).dueFrom(now, draft.category, draft.subCategory),
     );
 
     await docRef.set(report.toMap());
 
     // US-09: identity kept for Department Admin / Super Admin follow-up.
     // Phone and email never go into the public report (US-14).
-    await docRef.collection('private').doc('reporter').set({
-      'uid': user.id,
-      'name': user.name,
-      'contact': user.contact,
-      'email': user.email,
-    });
+    // US-50: confidential reports keep NO identity, not even for admins.
+    if (!confidential) {
+      await docRef.collection('private').doc('reporter').set({
+        'uid': user.id,
+        'name': user.name,
+        'contact': user.contact,
+        'email': user.email,
+      });
+    }
 
     // US-67 email + dashboard + push to the department admin
     if (admin != null) {
@@ -161,6 +194,16 @@ class ReportRepoImpl implements ReportRepo {
       } catch (_) {
         // the report is saved; the admin still sees it in the dashboard
       }
+    }
+
+    // US-49: debris on the road is shared with the Road Admin as well
+    for (final shared in report.sharedDepartments) {
+      try {
+        final sharedAdmin = await routingRepo.findAdminFor(shared, ward);
+        if (sharedAdmin != null) {
+          await routingRepo.forwardToAdmin(report, sharedAdmin);
+        }
+      } catch (_) {}
     }
     return report;
   }
@@ -179,10 +222,11 @@ class ReportRepoImpl implements ReportRepo {
     final isUrgent = Categories.isUrgent(
       subCategory: draft.subCategory,
       wasteTypes: draft.wasteTypes,
+      waterDepth: draft.waterDepth,
     );
 
     String reporterName = "Anonymous Citizen";
-    if (!draft.isAnonymous) {
+    if (!draft.isAnonymous && !report.isConfidential) {
       final identity = await ref.collection('private').doc('reporter').get();
       reporterName = identity.data()?['name'] as String? ?? report.reporterName;
     }
@@ -204,12 +248,12 @@ class ReportRepoImpl implements ReportRepo {
       tx.update(ref, {
         // tracking ID stays the same (US-13)
         'subCategory': draft.subCategory,
-        'description': draft.description.trim(),
+        'description': ProfanityFilter.clean(draft.description.trim()), // US-04.4
         'latitude': draft.latitude ?? report.latitude,
         'longitude': draft.longitude ?? report.longitude,
         'address': draft.address,
         'ward': draft.ward ?? report.ward,
-        'isAnonymous': draft.isAnonymous,
+        'isAnonymous': draft.isAnonymous || report.isConfidential,
         'reporterName': reporterName,
         'timeline': timeline,
         'violationType': draft.violationType,
@@ -217,8 +261,13 @@ class ReportRepoImpl implements ReportRepo {
             ? null
             : draft.plateNumber.trim().toUpperCase(),
         'wasteTypes': draft.wasteTypes,
-        'poleId': draft.poleId.trim().isEmpty ? null : draft.poleId.trim(),
+        'plateKey': draft.plateNumber.trim().isEmpty
+            ? null
+            : ReportModel.plateKeyOf(draft.plateNumber),
+        'poleId': draft.poleId.trim().isEmpty ? null : draft.poleId.trim().toUpperCase(),
         'severity': draft.severity,
+        'waterDepth': draft.waterDepth,
+        'sharedDepartments': Categories.sharedDepartmentsFor(draft.subCategory),
         'isUrgent': isUrgent,
         'priorityScore': PriorityService.calculate(
           isUrgent: isUrgent,
@@ -257,6 +306,75 @@ class ReportRepoImpl implements ReportRepo {
         'updatedAt': Timestamp.now(),
       });
     });
+  }
+
+  // ---------------- US-62 reopen ----------------
+
+  /// Reopen within 7 days of resolution with a reason and a new photo.
+  /// The report goes back to "In Progress" and the admin is notified.
+  @override
+  Future<void> reopenReport(
+      ReportModel report, String reason, File photo, UserModel user) async {
+    final ref = firestore.collection(Collections.reports).doc(report.id);
+
+    final bytes = await WatermarkService.stamp(
+      photo: photo,
+      capturedAt: DateTime.now(),
+      latitude: report.latitude,
+      longitude: report.longitude,
+      trackingId: "${report.trackingId} REOPEN",
+    );
+    final photoRef = storage.ref(
+        "reports/${report.id}/reopen_${DateTime.now().millisecondsSinceEpoch}.jpg");
+    await photoRef.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
+    final photoUrl = await photoRef.getDownloadURL();
+
+    final now = DateTime.now();
+    final byName = report.isAnonymous ? "Anonymous Citizen" : user.name;
+    final reopened = TimelineEntry(
+      status: ReportStatus.reopened,
+      at: now,
+      byId: user.id,
+      byName: byName,
+      remark: reason.trim(),
+    );
+    final inProgress = TimelineEntry(
+      status: ReportStatus.inProgress,
+      at: now,
+      byId: user.id,
+      byName: byName,
+      remark: "Reopened: ${reason.trim()}",
+    );
+
+    await firestore.runTransaction((tx) async {
+      final snap = await tx.get(ref);
+      final data = snap.data();
+      if (data == null) throw Exception("Report not found");
+      if (!ReportModel.fromMap(data).canReopen) {
+        throw Exception("This report can only be reopened within 7 days of being resolved.");
+      }
+      tx.update(ref, {
+        'status': ReportStatus.inProgress,
+        'timeline': FieldValue.arrayUnion([reopened.toMap(), inProgress.toMap()]),
+        'reopenReason': reason.trim(),
+        'reopenPhotoUrl': photoUrl,
+        'reopenCount': FieldValue.increment(1),
+        'afterPhotoUrl': null, // a new after photo is needed (US-57)
+        'afterPhotoDistance': null,
+        'updatedAt': Timestamp.fromDate(now),
+      });
+    });
+
+    final notify = <String>[
+      if (report.assignedAdminId != null) report.assignedAdminId!,
+      if (report.assignedWorkerId != null) report.assignedWorkerId!,
+    ];
+    await notificationRepo.sendToMany(
+      userIds: notify,
+      title: "Report reopened",
+      body: "${report.trackingId}: ${reason.trim()}",
+      reportId: report.id,
+    );
   }
 
   // ---------------- read ----------------

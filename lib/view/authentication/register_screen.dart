@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/view/authentication/widgets/auth_header.dart';
@@ -45,10 +47,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
     if (!mounted) return;
     if (success) {
-      Fluttertoast.showToast(msg: "Account created. A verification link was sent to your email.");
+      Fluttertoast.showToast(msg: tr("Account created. A verification link was sent to your email."));
       await RoleRouter.goNext(context);
     } else {
-      Fluttertoast.showToast(msg: vm.error ?? "Registration failed");
+      Fluttertoast.showToast(msg: tr(vm.error ?? "Registration failed"));
     }
   }
 
@@ -103,7 +105,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             const SizedBox(height: 8),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text("Already have an account? Log in"),
+              child: const TText("Already have an account? Log in"),
             ),
           ],
         ),

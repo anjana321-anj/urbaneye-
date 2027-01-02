@@ -3,13 +3,16 @@ import 'package:urban_eye/constants/report_status.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/user_model.dart';
 import 'package:urban_eye/repository/admin_repo.dart';
+import 'package:urban_eye/services/after_photo_service.dart';
 import 'package:urban_eye/viewmodel/report_filter.dart';
+import 'package:urban_eye/viewmodel/offender_view_model.dart';
 
 /// Department Admin dashboards and report actions.
 /// US-15 Parking, US-22 Waste, US-30 Street Light, US-35 Road,
 /// US-41 Water & Drainage, US-47 Construction
 /// US-21 forward to traffic police, US-37 severity, US-55 merge,
 /// US-73 bulk assignment
+/// Sprint 5: US-49 shared reports, US-57 after photo to resolve
 class AdminViewModel extends ChangeNotifier {
   final AdminRepo _adminRepo;
 
@@ -60,6 +63,9 @@ class AdminViewModel extends ChangeNotifier {
 
   int get resolvedCount =>
       _reports.where((r) => r.status == ReportStatus.resolved).length;
+
+  // US-19.1 verified violations per number plate (parking, Sprint 6)
+  Map<String, int> get violationsByPlate => OffenderViewModel.countByPlate(_reports);
 
   Future<void> loadDepartment(String department, {bool urgentFirst = false}) async {
     if (_department != department) {
@@ -126,14 +132,15 @@ class AdminViewModel extends ChangeNotifier {
     return ok;
   }
 
-  Future<bool> reject(ReportModel report, String reason, UserModel actor) async {
+  /// US-04.2 (Sprint 7): [fake] counts towards flagging the account.
+  Future<bool> reject(ReportModel report, String reason, UserModel actor,
+      {bool fake = false}) async {
     if (reason.trim().isEmpty) {
       setErrorMessage("Enter the reason for rejection");
       return false;
     }
-    final ok = await _run(() => _adminRepo.updateStatus(
-        report, ReportStatus.rejected, actor,
-        remark: reason.trim()));
+    final ok = await _run(() =>
+        _adminRepo.rejectReport(report, reason.trim(), actor, fake: fake));
     if (ok) await _reload(report.id);
     return ok;
   }
@@ -144,10 +151,32 @@ class AdminViewModel extends ChangeNotifier {
       setErrorMessage("Use Reject to give a reason");
       return false;
     }
+    if (status == ReportStatus.resolved) {
+      setErrorMessage("Take the after photo to mark it Resolved");
+      return false;
+    }
     final ok =
         await _run(() => _adminRepo.updateStatus(report, status, actor));
     if (ok) await _reload(report.id);
     return ok;
+  }
+
+  /// US-57: camera photo within 100 m of the report, then Resolved.
+  Future<bool> resolveWithAfterPhoto(ReportModel report, UserModel actor) async {
+    setLoading(true);
+    setErrorMessage(null);
+    try {
+      final photo = await AfterPhotoService.captureNear(report);
+      if (photo == null) return false; // camera cancelled
+      await _adminRepo.resolveWithAfterPhoto(report, photo, actor);
+      await _reload(report.id);
+      return true;
+    } on Exception catch (e) {
+      setErrorMessage(_clean(e));
+      return false;
+    } finally {
+      setLoading(false);
+    }
   }
 
   Future<bool> changeSeverity(

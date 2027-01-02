@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/view/authentication/forget_password.dart';
@@ -9,12 +11,14 @@ import 'package:urban_eye/view/authentication/widgets/auth_link_button.dart';
 import 'package:urban_eye/view/authentication/widgets/email_field.dart';
 import 'package:urban_eye/view/authentication/widgets/or_divider.dart';
 import 'package:urban_eye/view/authentication/widgets/password_field.dart';
+import 'package:urban_eye/view/common/widgets/language_toggle.dart';
 import 'package:urban_eye/view/common/widgets/primary_button.dart';
 import 'package:urban_eye/view/role_router.dart';
 import 'package:urban_eye/viewmodel/user_view_model.dart';
 
 /// US-01 / US-02: one email login for every role
 /// (Citizen, Field Worker, Department Admin, Super Admin).
+/// US-03: Nepali / English toggle at the top.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -40,7 +44,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (success) {
       await RoleRouter.goNext(context);
     } else {
-      Fluttertoast.showToast(msg: vm.error ?? "Login failed");
+      Fluttertoast.showToast(msg: tr(vm.error ?? "Login failed"));
     }
   }
 
@@ -60,9 +64,11 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 24),
+              // US-03: language toggle on the login screen
+              const Align(alignment: Alignment.centerRight, child: LanguageToggle()),
+              const SizedBox(height: 8),
               const AuthHeader(
-                title: "Welcome to Urban Eye",
+                title: "Welcome to UrbanEye AI",
                 subtitle:
                     "Log in with your email to report problems in your ward and track them until they are fixed.",
               ),
@@ -73,7 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => _open(const ForgetPasswordScreen()),
-                  child: const Text("Forget Password?"),
+                  child: const TText("Forget Password?"),
                 ),
               ),
               const SizedBox(height: 8),

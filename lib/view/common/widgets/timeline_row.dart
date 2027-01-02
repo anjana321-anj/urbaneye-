@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:intl/intl.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/model/timeline_entry.dart';
@@ -72,8 +73,8 @@ class TimelineRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     done
-                        ? "${DateFormat('d MMM yyyy, h:mm a').format(entry!.at)} · ${entry!.byName}"
-                        : "Pending",
+                        ? "${DateFormat('d MMM yyyy, h:mm a').format(entry!.at)} · ${tr(entry!.byName)}"
+                        : tr("Pending"),
                     style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
                   ),
                   if (done && (entry!.remark ?? '').isNotEmpty)

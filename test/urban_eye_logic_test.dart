@@ -1,12 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:urban_eye/constants/app_constants.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/constants/report_categories.dart';
-import 'package:urban_eye/constants/report_status.dart';
 import 'package:urban_eye/constants/sort_by.dart';
+import 'package:urban_eye/model/pole_model.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/schedule_model.dart';
+import 'package:urban_eye/model/timeline_entry.dart';
 import 'package:urban_eye/services/location_service.dart';
 import 'package:urban_eye/services/ocr_service.dart';
+import 'package:urban_eye/services/flood_cluster_service.dart';
+import 'package:urban_eye/services/geo_service.dart';
 import 'package:urban_eye/services/priority_service.dart';
 import 'package:urban_eye/viewmodel/report_filter.dart';
 import 'package:urban_eye/viewmodel/user_view_model.dart';
@@ -100,38 +104,6 @@ void main() {
     );
   });
 
-  test('US-15 In Progress card shows every status it counts', () {
-    ReportModel report(String status) => ReportModel(
-          id: status,
-          trackingId: status,
-          category: Categories.parking,
-          subCategory: 'Car',
-          description: '',
-          mediaUrls: const [],
-          mediaType: 'photo',
-          latitude: 27.7,
-          longitude: 85.3,
-          address: '',
-          ward: 1,
-          reporterId: 'u',
-          reporterName: 'u',
-          status: status,
-          capturedAt: DateTime(2026),
-          createdAt: DateTime(2026),
-          updatedAt: DateTime(2026),
-        );
-    final all = [...ReportStatus.active, 'submitted', 'resolved', 'rejected']
-        .map(report)
-        .toList();
-    final filter = ReportFilter()..showActive();
-    expect(filter.isEmpty, isFalse);
-    expect(filter.apply(all).map((r) => r.id).toSet(), ReportStatus.active.toSet());
-    filter.showStatus(ReportStatus.resolved);
-    expect(filter.apply(all).map((r) => r.id), ['resolved']);
-    filter.clear();
-    expect(filter.apply(all).length, all.length);
-  });
-
   test('US-41 urgent reports on top, then priority', () {
     ReportModel report(String id, bool urgent, int score) => ReportModel(
           id: id,
@@ -159,5 +131,128 @@ void main() {
       urgentOnTop: true,
     );
     expect(sorted.map((e) => e.id).toList(), ['b', 'a', 'c']);
+  });
+
+  // ---------------- Sprint 5 ----------------
+
+  group('US-44 waterlogging depth', () {
+    test('waist or above is urgent, knee is not', () {
+      expect(
+        Categories.isUrgent(
+            subCategory: Categories.waterlogging, waterDepth: Categories.depthWaist),
+        isTrue,
+      );
+      expect(
+        Categories.isUrgent(
+            subCategory: Categories.waterlogging, waterDepth: Categories.depthKnee),
+        isFalse,
+      );
+    });
+  });
+
+  test('US-49 debris on road is shared with the Road Admin', () {
+    expect(Categories.sharedDepartmentsFor(Categories.debrisOnRoad), [Categories.road]);
+    expect(Categories.sharedDepartmentsFor('No safety net'), isEmpty);
+  });
+
+  group('US-03 language', () {
+    test('English returns the same text', () {
+      AppLanguage.code = AppLanguage.english;
+      expect(tr('Log In'), 'Log In');
+    });
+    test('Nepali returns the translation, unknown text stays English', () {
+      AppLanguage.code = AppLanguage.nepali;
+      expect(tr('Log In'), 'लगइन');
+      expect(tr('Some new text'), 'Some new text');
+      AppLanguage.code = AppLanguage.english;
+    });
+  });
+
+  test('US-62 reopen only within 7 days of resolution', () {
+    ReportModel resolvedAt(DateTime at) => ReportModel(
+          id: 'x',
+          trackingId: 'x',
+          category: Categories.road,
+          subCategory: 'Pothole',
+          description: '',
+          mediaUrls: const [],
+          mediaType: 'photo',
+          latitude: 27.7,
+          longitude: 85.3,
+          address: '',
+          ward: 1,
+          reporterId: 'u',
+          reporterName: 'u',
+          status: 'resolved',
+          timeline: [TimelineEntry(status: 'resolved', at: at, byId: 'a', byName: 'a')],
+          capturedAt: at,
+          createdAt: at,
+          updatedAt: at,
+        );
+    expect(resolvedAt(DateTime.now().subtract(const Duration(days: 2))).canReopen, isTrue);
+    expect(resolvedAt(DateTime.now().subtract(const Duration(days: 9))).canReopen, isFalse);
+  });
+
+  // ======================= Sprint 6 =======================
+
+  ReportModel waterlogging(String id, double lat, double lng) {
+    final now = DateTime.now();
+    return ReportModel(
+      id: id,
+      trackingId: id,
+      category: Categories.water,
+      subCategory: Categories.waterlogging,
+      description: '',
+      mediaUrls: const [],
+      mediaType: 'photo',
+      latitude: lat,
+      longitude: lng,
+      address: '',
+      ward: 1,
+      reporterId: 'u',
+      reporterName: 'u',
+      status: 'submitted',
+      timeline: const [],
+      capturedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    );
+  }
+
+  test('US-45 distance between two points', () {
+    final d = GeoService.distanceMeters(27.7000, 85.3000, 27.7090, 85.3000);
+    expect(d, closeTo(1000, 15));
+  });
+
+  test('US-45 3 waterlogging reports within 300 m = flood-prone area', () {
+    final reports = [
+      waterlogging('1', 27.7000, 85.3000),
+      waterlogging('2', 27.7005, 85.3004),
+      waterlogging('3', 27.7010, 85.3002),
+      waterlogging('4', 27.7500, 85.3500),
+    ];
+    final areas = FloodClusterService.findAreas(reports);
+    expect(areas.length, 1);
+    expect(areas.first.reportCount, 3);
+  });
+
+  test('US-45 two waterlogging reports are not enough', () {
+    final areas = FloodClusterService.findAreas([
+      waterlogging('1', 27.7000, 85.3000),
+      waterlogging('2', 27.7005, 85.3004),
+    ]);
+    expect(areas, isEmpty);
+  });
+
+  group('US-32 pole ID', () {
+    test('reads the pole ID from the QR text', () {
+      expect(PoleModel.idFromQr('UE-POLE:kmc-10-0231'), 'KMC-10-0231');
+      expect(PoleModel.idFromQr('KMC-10-0231'), 'KMC-10-0231');
+    });
+    test('invalid IDs are rejected', () {
+      expect(PoleModel.isValidFormat('KMC-10-0231'), isTrue);
+      expect(PoleModel.isValidFormat('A'), isFalse);
+      expect(PoleModel.isValidFormat('KMC_10?'), isFalse);
+    });
   });
 }

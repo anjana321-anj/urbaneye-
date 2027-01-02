@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
-/// Urban Eye colour palette.
-/// If your Figma file uses different colours, change them only here.
+/// UrbanEye AI colour palette, taken from the logo
+/// (navy text, blue eye ring, sky blue city).
+/// To match the Figma file exactly, change the values only here.
 class AppColors {
-  static const Color primary = Color(0xFF0F5FA8); // civic blue
-  static const Color primaryDark = Color(0xFF0B4479);
-  static const Color accent = Color(0xFFF5A524); // alert amber
-  static const Color background = Color(0xFFF4F6FA);
+  static const Color primary = Color(0xFF1B5E9E); // logo blue
+  static const Color primaryDark = Color(0xFF0D3764); // logo navy
+  static const Color accent = Color(0xFF2E9BD6); // logo sky blue
+  static const Color skyLight = Color(0xFFE8F3FB);
+  static const Color background = Color(0xFFF3F7FB);
   static const Color surface = Colors.white;
-  static const Color textDark = Color(0xFF111827);
+  static const Color textDark = Color(0xFF0D2440);
   static const Color textGrey = Color(0xFF6B7280);
   static const Color border = Color(0xFFE5E7EB);
 

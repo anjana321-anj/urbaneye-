@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/constants/app_constants.dart';
 
 /// Ward picker 1..32 (Kathmandu Metropolitan City).
@@ -23,14 +25,14 @@ class WardDropdown extends StatelessWidget {
       value: value,
       isExpanded: true,
       decoration: InputDecoration(
-        labelText: label,
+        labelText: tr(label),
         prefixIcon: const Icon(Icons.location_city_outlined),
       ),
       items: [
         if (allowAll)
-          const DropdownMenuItem<int?>(value: null, child: Text("All wards")),
+          const DropdownMenuItem<int?>(value: null, child: TText("All wards")),
         for (int w = 1; w <= AppRules.totalWards; w++)
-          DropdownMenuItem<int?>(value: w, child: Text("Ward $w")),
+          DropdownMenuItem<int?>(value: w, child: Text("${tr("Ward")} $w")),
       ],
       onChanged: onChanged,
     );

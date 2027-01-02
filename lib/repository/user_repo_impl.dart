@@ -121,4 +121,14 @@ class UserRepoImpl implements UserRepo {
     if (user == null) return null;
     return UserModel.fromMap(user);
   }
+
+  @override
+  Future<void> updateTruckAlerts(
+      String id, bool enabled, double? latitude, double? longitude) async {
+    return await firestore.collection(Collections.users).doc(id).update({
+      'truckAlerts': enabled,
+      if (latitude != null) 'homeLatitude': latitude,
+      if (longitude != null) 'homeLongitude': longitude,
+    });
+  }
 }

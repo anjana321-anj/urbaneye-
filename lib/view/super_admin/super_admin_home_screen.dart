@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/view/common/role_guard.dart';
 import 'package:urban_eye/view/profile/profile_screen.dart';
@@ -8,7 +9,7 @@ import 'package:urban_eye/view/super_admin/departments_screen.dart';
 
 /// Super Admin home (US-02.2):
 ///  - all reports from every department (US-69)
-///  - any department dashboard
+///  - department-wise dashboard + any department dashboard (US-70)
 ///  - department admins: add / edit / deactivate / replace (US-65, US-66)
 class SuperAdminHomeScreen extends StatefulWidget {
   const SuperAdminHomeScreen({super.key});
@@ -41,14 +42,14 @@ class _SuperAdminHomeScreenState extends State<SuperAdminHomeScreen> {
         bottomNavigationBar: NavigationBar(
           selectedIndex: selectedIndex,
           onDestinationSelected: (index) => setState(() => selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.all_inbox_outlined), label: "Reports"),
-            NavigationDestination(icon: Icon(Icons.apartment_outlined), label: "Departments"),
+          destinations: [
+            NavigationDestination(icon: const Icon(Icons.all_inbox_outlined), label: tr("Reports")),
+            NavigationDestination(icon: const Icon(Icons.insights_outlined), label: tr("Departments")),
             NavigationDestination(
-              icon: Icon(Icons.admin_panel_settings_outlined),
-              label: "Admins",
+              icon: const Icon(Icons.admin_panel_settings_outlined),
+              label: tr("Admins"),
             ),
-            NavigationDestination(icon: Icon(Icons.person_outline), label: "Profile"),
+            NavigationDestination(icon: const Icon(Icons.person_outline), label: tr("Profile")),
           ],
         ),
       ),

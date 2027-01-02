@@ -44,16 +44,16 @@ class StaffRepoImpl implements StaffRepo {
   }
 
   Future<void> _sendInvite(StaffModel model) async {
-    final department = Categories.byKey(model.department).name;
+    final department = Categories.byKey(model.department).nameEn;
     await firestore.collection(Collections.mail).add({
       'to': [model.email],
       'type': 'staff_invite',
       'createdAt': FieldValue.serverTimestamp(),
       'message': {
-        'subject': "You are invited to Urban Eye as ${Roles.label(model.role)}",
+        'subject': "You are invited to Urban Eye as ${Roles.englishLabel(model.role)}",
         'html': '''
 <h2>Welcome to Urban Eye, ${model.name}</h2>
-<p>You have been added as <b>${Roles.label(model.role)}</b> for <b>$department</b>.</p>
+<p>You have been added as <b>${Roles.englishLabel(model.role)}</b> for <b>$department</b>.</p>
 <p>Wards: ${model.wards.isEmpty ? 'All wards' : model.wards.join(', ')}</p>
 <p>To log in:</p>
 <ol>

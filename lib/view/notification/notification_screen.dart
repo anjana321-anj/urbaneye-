@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/view/common/widgets/empty_state.dart';
 import 'package:urban_eye/view/common/widgets/list_tile_shimmer.dart';
@@ -76,12 +77,12 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Notifications"),
+        title: const TText("Notifications"),
         actions: [
           if (vm.unreadCount > 0 && user != null)
             TextButton(
               onPressed: () => vm.markAllAsRead(user.id),
-              child: const Text("Mark all read"),
+              child: const TText("Mark all read"),
             ),
         ],
       ),

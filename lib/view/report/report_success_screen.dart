@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/constants/report_categories.dart';
@@ -37,13 +39,13 @@ class ReportSuccessScreen extends StatelessWidget {
                 child: const Icon(Icons.check_circle, color: AppColors.success, size: 72),
               ),
               const SizedBox(height: 20),
-              const Text(
+              const TText(
                 "Report submitted",
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 8),
               Text(
-                "It was sent to the ${category.adminTitle}$adminName. You will get a notification at every status change.",
+                "${tr("It was sent to the")} ${category.adminTitle}$adminName. ${tr("You will get a notification at every status change.")}",
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.textGrey, height: 1.4),
               ),
@@ -70,7 +72,7 @@ class ReportSuccessScreen extends StatelessWidget {
               const SizedBox(height: 10),
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text("Back to home"),
+                child: const TText("Back to home"),
               ),
             ],
           ),

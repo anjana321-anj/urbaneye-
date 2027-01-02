@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/view/common/widgets/empty_state.dart';
 import 'package:urban_eye/view/common/widgets/report_list_shimmer.dart';
 import 'package:urban_eye/view/my_reports/widgets/my_report_card.dart';
 import 'package:urban_eye/view/my_reports/widgets/my_reports_summary.dart';
 import 'package:urban_eye/view/notification/widgets/notification_bell.dart';
+import 'package:urban_eye/view/offline/widgets/pending_uploads_banner.dart';
 import 'package:urban_eye/viewmodel/report_view_model.dart';
 import 'package:urban_eye/viewmodel/user_view_model.dart';
 
 /// US-11.2: tracking ID shown in "My Reports".
 /// Also lists reports merged into another issue (US-55).
+/// Sprint 6 - US-10: reports saved offline are shown as "Pending upload".
 class MyReportsScreen extends StatefulWidget {
   const MyReportsScreen({super.key});
 
@@ -41,8 +44,10 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
       body = const ReportListShimmer();
     } else if (reports.isEmpty) {
       body = ListView(
+        padding: const EdgeInsets.all(16),
         children: const [
-          SizedBox(height: 80),
+          PendingUploadsBanner(), // US-10
+          SizedBox(height: 60),
           EmptyState(
             icon: Icons.assignment_outlined,
             title: "You have not reported anything yet",
@@ -56,7 +61,14 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
         itemCount: reports.length + 1,
         separatorBuilder: (context, index) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
-          if (index == 0) return MyReportsSummary(reports: reports);
+          if (index == 0) {
+            return Column(
+              children: [
+                const PendingUploadsBanner(), // US-10 saved while offline
+                MyReportsSummary(reports: reports),
+              ],
+            );
+          }
           return MyReportCard(report: reports[index - 1], onReturn: _load);
         },
       );
@@ -64,7 +76,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("My Reports"),
+        title: const TText("My Reports"),
         actions: const [NotificationBell()],
       ),
       body: RefreshIndicator(onRefresh: _load, child: body),

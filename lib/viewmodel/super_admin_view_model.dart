@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/report_categories.dart';
 import 'package:urban_eye/constants/report_status.dart';
+import 'package:urban_eye/model/department_stats.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/user_model.dart';
 import 'package:urban_eye/repository/admin_repo.dart';
 import 'package:urban_eye/viewmodel/report_filter.dart';
 
+/// US-70 Department-wise dashboard (Sprint 5)
 /// US-69 Super Admin copy of all reports (filters: department, ward,
 /// status, date, priority) and US-68 manual reassignment.
 class SuperAdminViewModel extends ChangeNotifier {
@@ -87,5 +90,58 @@ class SuperAdminViewModel extends ChangeNotifier {
     } finally {
       setLoading(false);
     }
+  }
+
+  // ---------------- US-70 department-wise dashboard ----------------
+
+  DateTimeRange? _statsRange;
+
+  DateTimeRange? get statsRange => _statsRange;
+
+  void setStatsRange(DateTimeRange? range) {
+    _statsRange = range;
+    notifyListeners();
+  }
+
+  /// Total, pending, resolved and overdue reports plus the average
+  /// resolution time for each department, inside the chosen date range.
+  List<DepartmentStats> get departmentStats {
+    final range = _statsRange;
+    final inRange = _all.where((r) {
+      if (r.status == ReportStatus.withdrawn || r.status == ReportStatus.merged) {
+        return false;
+      }
+      if (range == null) return true;
+      final end = range.end.add(const Duration(days: 1));
+      return !r.createdAt.isBefore(range.start) && r.createdAt.isBefore(end);
+    }).toList();
+
+    return Categories.all.map((category) {
+      final reports = inRange.where((r) => r.department == category.key).toList();
+      final resolved =
+          reports.where((r) => r.status == ReportStatus.resolved).toList();
+      final pending = reports.where((r) => r.isOpen).toList();
+      // US-72 (Sprint 7): overdue = past the SLA deadline of the report
+      final overdue = pending.where((r) => r.isOverdue).length;
+
+      Duration? average;
+      final times = resolved
+          .where((r) => r.resolvedAt != null)
+          .map((r) => r.resolvedAt!.difference(r.createdAt))
+          .toList();
+      if (times.isNotEmpty) {
+        final totalMinutes = times.fold<int>(0, (sum, d) => sum + d.inMinutes);
+        average = Duration(minutes: totalMinutes ~/ times.length);
+      }
+
+      return DepartmentStats(
+        department: category.key,
+        total: reports.length,
+        pending: pending.length,
+        resolved: resolved.length,
+        overdue: overdue,
+        averageResolution: average,
+      );
+    }).toList();
   }
 }

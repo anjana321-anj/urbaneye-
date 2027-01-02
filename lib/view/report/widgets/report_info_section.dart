@@ -4,6 +4,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:urban_eye/constants/app_colors.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/constants/report_categories.dart';
 import 'package:urban_eye/constants/report_status.dart';
 import 'package:urban_eye/model/report_model.dart';
@@ -42,7 +43,7 @@ class ReportInfoSection extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                "${category.name} · ${report.subCategory}",
+                "${category.name} · ${tr(report.subCategory)}",
                 style: TextStyle(color: category.color, fontWeight: FontWeight.w700),
               ),
             ),
@@ -52,7 +53,7 @@ class ReportInfoSection extends StatelessWidget {
         InkWell(
           onTap: () {
             Clipboard.setData(ClipboardData(text: report.trackingId));
-            Fluttertoast.showToast(msg: "Tracking ID copied");
+            Fluttertoast.showToast(msg: tr("Tracking ID copied"));
           },
           child: Row(
             children: [
@@ -73,10 +74,10 @@ class ReportInfoSection extends StatelessWidget {
             Pill(ReportStatus.label(report.status), color: ReportStatus.color(report.status)),
             if (report.isUrgent)
               const Pill("URGENT", color: AppColors.danger, icon: Icons.warning_amber_rounded),
-            Pill("Priority ${report.priorityScore}", color: AppColors.primary, icon: Icons.trending_up),
+            Pill("${tr("Priority")} ${report.priorityScore}", color: AppColors.primary, icon: Icons.trending_up),
             if (report.reportCount > 1)
               Pill(
-                "${report.reportCount} people reported",
+                "${report.reportCount} ${tr("people reported")}",
                 color: AppColors.purple,
                 icon: Icons.people_alt_outlined,
               ),
@@ -89,32 +90,61 @@ class ReportInfoSection extends StatelessWidget {
         const SizedBox(height: 14),
         InfoRow(
           icon: Icons.place_outlined,
-          text: "Ward ${report.ward} · ${report.address}",
+          text: "${tr("Ward")} ${report.ward} · ${report.address}",
           onTap: _openMap,
         ),
         InfoRow(icon: Icons.person_outline, text: reporterLabel),
         InfoRow(
           icon: Icons.schedule,
-          text: "Captured ${DateFormat('d MMM yyyy, h:mm a').format(report.capturedAt)}",
+          text: "${tr("Captured")} ${DateFormat('d MMM yyyy, h:mm a').format(report.capturedAt)}",
         ),
         if (report.violationType != null)
-          InfoRow(icon: Icons.report_outlined, text: "Violation: ${report.violationType}"),
+          InfoRow(icon: Icons.report_outlined, text: "${tr("Violation")}: ${tr(report.violationType!)}"),
         if (report.plateNumber != null)
-          InfoRow(icon: Icons.directions_car_outlined, text: "Plate: ${report.plateNumber}"),
+          InfoRow(icon: Icons.directions_car_outlined, text: "${tr("Plate")}: ${report.plateNumber}"),
         if (report.wasteTypes.isNotEmpty)
-          InfoRow(icon: Icons.recycling, text: "Waste type: ${report.wasteTypes.join(', ')}"),
+          InfoRow(icon: Icons.recycling, text: "${tr("Waste type")}: ${report.wasteTypes.map(tr).join(', ')}"),
         if (report.poleId != null)
-          InfoRow(icon: Icons.lightbulb_outline, text: "Pole ID: ${report.poleId}"),
+          InfoRow(icon: Icons.lightbulb_outline, text: "${tr("Pole ID")}: ${report.poleId}"),
         if (report.severity != null)
           InfoRow(
             icon: Icons.speed,
-            text: "Severity: ${report.severity}",
+            text: "${tr("Severity")}: ${tr(report.severity!)}",
             color: report.severity == Categories.severityDangerous ? AppColors.danger : null,
+          ),
+        if (report.waterDepth != null)
+          InfoRow(
+            icon: Icons.water,
+            text: "${tr("Water depth")}: ${tr(report.waterDepth!)}",
+            color: report.waterDepth == Categories.depthWaist ? AppColors.danger : null,
+          ),
+        if (report.sharedDepartments.isNotEmpty)
+          InfoRow(
+            icon: Icons.share_outlined,
+            text: "${tr("Also sent to")}: ${report.sharedDepartments.map((d) => Categories.byKey(d).adminTitle).join(', ')}",
+          ),
+        if (report.isConfidential)
+          InfoRow(
+            icon: Icons.shield_outlined,
+            text: tr("Confidential whistleblower report"),
+            color: AppColors.purple,
+          ),
+        if (report.reopenReason != null)
+          InfoRow(
+            icon: Icons.replay,
+            text: "${tr("Reopened")}: ${report.reopenReason}",
+            color: AppColors.warning,
+          ),
+        if (report.afterPhotoDistance != null)
+          InfoRow(
+            icon: Icons.verified_outlined,
+            text: "${tr("After photo taken")} ${report.afterPhotoDistance!.round()} ${tr("m from the report")}",
+            color: AppColors.success,
           ),
         if (report.assignedWorkerName != null)
           InfoRow(
             icon: Icons.engineering_outlined,
-            text: "Field worker: ${report.assignedWorkerName}",
+            text: "${tr("Field worker")}: ${report.assignedWorkerName}",
           ),
       ],
     );

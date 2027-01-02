@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
@@ -26,15 +27,15 @@ class UpvoteButton extends StatelessWidget {
     Future<void> upvote() async {
       if (user == null) return;
       if (mine) {
-        Fluttertoast.showToast(msg: "This is your report");
+        Fluttertoast.showToast(msg: tr("This is your report"));
         return;
       }
       if (done) {
-        Fluttertoast.showToast(msg: "You already said you face this");
+        Fluttertoast.showToast(msg: tr("You already said you face this"));
         return;
       }
       final ok = await vm.upvote(report.id, user.id);
-      if (!ok) Fluttertoast.showToast(msg: vm.error ?? "Could not upvote");
+      if (!ok) Fluttertoast.showToast(msg: tr(vm.error ?? "Could not upvote"));
     }
 
     if (large) {
@@ -46,7 +47,7 @@ class UpvoteButton extends StatelessWidget {
           minimumSize: const Size.fromHeight(46),
         ),
         icon: Icon(done ? Icons.thumb_up : Icons.thumb_up_outlined),
-        label: Text("I face this too · ${report.upvotes}"),
+        label: Text("${tr("I face this too")} · ${report.upvotes}"),
       );
     }
 

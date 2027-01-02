@@ -1,16 +1,14 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/user_model.dart';
 import 'package:urban_eye/repository/field_worker_repo.dart';
+import 'package:urban_eye/services/after_photo_service.dart';
 
 /// US-71 Field worker app with tasks and navigation
+/// US-57 after photo within 100 m to resolve
 class FieldWorkerViewModel extends ChangeNotifier {
   final FieldWorkerRepo _fieldWorkerRepo;
-  final ImagePicker _picker = ImagePicker();
 
   FieldWorkerViewModel({required FieldWorkerRepo fieldWorkerRepo})
       : _fieldWorkerRepo = fieldWorkerRepo;
@@ -77,19 +75,15 @@ class FieldWorkerViewModel extends ChangeNotifier {
     }
   }
 
-  /// Takes the "after" photo with the camera and marks the task resolved.
+  /// US-57: the "after" photo is taken with the camera within 100 m of
+  /// the report location; then the task is marked Resolved.
   Future<bool> completeTask(ReportModel report, UserModel worker) async {
-    final x = await _picker.pickImage(
-      source: ImageSource.camera,
-      imageQuality: 75,
-      maxWidth: 1920,
-    );
-    if (x == null) return false;
-
     setLoading(true);
     setErrorMessage(null);
     try {
-      await _fieldWorkerRepo.completeWithAfterPhoto(report, File(x.path), worker);
+      final photo = await AfterPhotoService.captureNear(report);
+      if (photo == null) return false; // camera cancelled
+      await _fieldWorkerRepo.completeWithAfterPhoto(report, photo, worker);
       _tasks = await _fieldWorkerRepo.getMyTasks(worker.id);
       return true;
     } on Exception catch (e) {

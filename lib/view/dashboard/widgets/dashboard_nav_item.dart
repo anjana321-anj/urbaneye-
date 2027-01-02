@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 
 /// One tab of the citizen bottom bar (icon + label).
@@ -28,7 +29,7 @@ class DashboardNavItem extends StatelessWidget {
             Icon(icon, color: color),
             const SizedBox(height: 2),
             Text(
-              label,
+              tr(label),
               style: TextStyle(
                 fontSize: 11,
                 color: color,

@@ -18,4 +18,8 @@ abstract class UserRepo {
   Future<void> addUser(String id, UserModel model);
   Future<void> editProfile(String id, UserModel model);
   Future<UserModel?> getUserById(String id);
+
+  //US-27 truck arrival alerts (home location of the citizen)
+  Future<void> updateTruckAlerts(
+      String id, bool enabled, double? latitude, double? longitude);
 }

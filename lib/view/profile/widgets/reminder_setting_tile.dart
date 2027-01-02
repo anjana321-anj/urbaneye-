@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/viewmodel/schedule_view_model.dart';
 import 'package:urban_eye/viewmodel/user_view_model.dart';
@@ -14,8 +15,8 @@ class ReminderSettingTile extends StatelessWidget {
 
     return SwitchListTile(
       secondary: const Icon(Icons.alarm),
-      title: const Text("Collection day reminder"),
-      subtitle: const Text("7:00 AM on your ward's collection days"),
+      title: const TText("Collection day reminder"),
+      subtitle: const TText("7:00 AM on your ward's collection days"),
       value: schedule.reminderOn,
       onChanged: (value) async {
         if (value && schedule.schedule == null && user?.homeWard != null) {

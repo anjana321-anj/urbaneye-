@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:latlong2/latlong.dart';
@@ -36,7 +38,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
     await vm.setPinLocation(pin.latitude, pin.longitude);
     if (!mounted) return;
     if (vm.outsideBoundary) {
-      Fluttertoast.showToast(msg: "Warning: location is outside the municipality");
+      Fluttertoast.showToast(msg: tr("Warning: location is outside the municipality"));
     }
     Navigator.pop(context);
   }
@@ -46,7 +48,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
     final vm = context.watch<ReportViewModel>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Set location")),
+      appBar: AppBar(title: const TText("Set location")),
       body: Stack(
         children: [
           FlutterMap(

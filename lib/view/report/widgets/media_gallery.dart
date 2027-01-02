@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/view/common/widgets/net_image.dart';
@@ -48,7 +49,7 @@ class _MediaGalleryState extends State<MediaGallery> {
               children: [
                 Icon(Icons.play_circle_fill, color: Colors.white, size: 56),
                 SizedBox(height: 6),
-                Text("Play video", style: TextStyle(color: Colors.white)),
+                TText("Play video", style: TextStyle(color: Colors.white)),
               ],
             ),
           ),

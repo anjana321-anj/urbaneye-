@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 
 /// One settings row in the profile card.
 class ProfileMenuTile extends StatelessWidget {
@@ -21,7 +22,7 @@ class ProfileMenuTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: Icon(icon, color: color),
-      title: Text(title, style: TextStyle(color: color)),
+      title: Text(tr(title), style: TextStyle(color: color)),
       trailing: showArrow ? const Icon(Icons.chevron_right) : null,
       onTap: onTap,
     );

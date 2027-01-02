@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/view/common/widgets/primary_button.dart';
 
 /// US-73: bottom bar shown while reports are selected.
@@ -20,7 +21,7 @@ class BulkAssignBar extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: PrimaryButton(
-          label: "Assign $count to a field worker",
+          label: "${tr("Assign")} $count ${tr("to a field worker")}",
           icon: Icons.engineering_outlined,
           loading: loading,
           onPressed: onAssign,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
@@ -39,7 +41,7 @@ class _TrafficPoliceSettingsScreenState extends State<TrafficPoliceSettingsScree
 
   Future<void> _save(AdminViewModel vm) async {
     final ok = await vm.saveTrafficPoliceEmail(emailController.text);
-    Fluttertoast.showToast(msg: ok ? "Saved" : (vm.error ?? "Could not save"));
+    Fluttertoast.showToast(msg: tr(ok ? "Saved" : (vm.error ?? "Could not save")));
   }
 
   @override
@@ -50,13 +52,13 @@ class _TrafficPoliceSettingsScreenState extends State<TrafficPoliceSettingsScree
       allowed: const [Roles.deptAdmin, Roles.superAdmin],
       department: Categories.parking,
       child: Scaffold(
-        appBar: AppBar(title: const Text("Traffic police email")),
+        appBar: AppBar(title: const TText("Traffic police email")),
         body: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              const TText(
                 "Verified parking reports are emailed here when you tap 'Forward to Traffic Police'.",
                 style: TextStyle(color: AppColors.textGrey),
               ),

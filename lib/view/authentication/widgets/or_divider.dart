@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/common/widgets/t_text.dart';
 
 /// "──── OR ────" separator.
 class OrDivider extends StatelessWidget {
@@ -13,7 +14,7 @@ class OrDivider extends StatelessWidget {
           Expanded(child: Divider(color: Colors.grey, thickness: 1, height: 1)),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 10),
-            child: Text("OR"),
+            child: TText("OR"),
           ),
           Expanded(child: Divider(color: Colors.grey, thickness: 1, height: 1)),
         ],

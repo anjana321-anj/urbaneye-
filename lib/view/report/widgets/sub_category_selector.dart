@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/constants/app_language.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/constants/report_categories.dart';
@@ -30,7 +31,7 @@ class SubCategorySelector extends StatelessWidget {
           children: [
             for (final sub in category.subCategories)
               ChoiceChip(
-                label: Text(sub),
+                label: Text(tr(sub)),
                 selected: draft.subCategory == sub,
                 selectedColor: category.color.withValues(alpha: 0.18),
                 avatar: Categories.urgentSubCategories.contains(sub)
