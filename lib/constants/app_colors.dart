@@ -14,6 +14,11 @@ class AppColors {
   static const Color textGrey = Color(0xFF6B7280);
   static const Color border = Color(0xFFE5E7EB);
 
+  // waves on the splash / login header
+  static const Color waveDeep = Color(0xFF0A2A4D);
+  static const Color waveSky = Color(0xFF5FC3EE);
+  static const Color waveIce = Color(0xFFBDE6F8);
+
   // status colours
   static const Color success = Color(0xFF16A34A);
   static const Color danger = Color(0xFFDC2626);
