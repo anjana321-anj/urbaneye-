@@ -65,6 +65,8 @@ class ReportModel {
   int commentCount;
 
   // Sprint 7
+  DateTime? dueAt; // US-72 SLA deadline
+  bool escalated; // US-72 sent to the Super Admin
   bool rejectedAsFake; // US-04 counts towards flagging the account
 
   // US-61 rate resolution quality (1 - 5 stars)
@@ -128,6 +130,8 @@ class ReportModel {
     this.rating,
     this.ratingComment,
     this.ratedAt,
+    this.dueAt,
+    this.escalated = false,
     this.rejectedAsFake = false,
     this.isUrgent = false,
     this.priorityScore = 0,
@@ -160,6 +164,14 @@ class ReportModel {
     return status == 'resolved' &&
         at != null &&
         DateTime.now().difference(at).inDays < AppRules.reopenDays;
+  }
+
+  /// US-72: open and past its SLA deadline. Reports from before Sprint 7
+  /// have no deadline and use the old 7-day rule.
+  bool get isOverdue {
+    if (!isOpen) return false;
+    final due = dueAt ?? createdAt.add(const Duration(days: AppRules.overdueDays));
+    return DateTime.now().isAfter(due);
   }
 
   /// US-61: the reporter can rate the work once, within 7 days of resolution.
@@ -233,6 +245,8 @@ class ReportModel {
       'reopenPhotoUrl': reopenPhotoUrl,
       'reopenCount': reopenCount,
       'commentCount': commentCount,
+      'dueAt': dueAt == null ? null : Timestamp.fromDate(dueAt!),
+      'escalated': escalated,
       'rejectedAsFake': rejectedAsFake,
       'rating': rating,
       'ratingComment': ratingComment,
@@ -297,6 +311,8 @@ class ReportModel {
       reopenPhotoUrl: map['reopenPhotoUrl'] as String?,
       reopenCount: (map['reopenCount'] as num?)?.toInt() ?? 0,
       commentCount: (map['commentCount'] as num?)?.toInt() ?? 0,
+      dueAt: readDate(map['dueAt']),
+      escalated: map['escalated'] as bool? ?? false,
       rejectedAsFake: map['rejectedAsFake'] as bool? ?? false,
       rating: (map['rating'] as num?)?.toInt(),
       ratingComment: map['ratingComment'] as String?,

@@ -39,6 +39,8 @@ import 'package:urban_eye/repository/routing_repo.dart';
 import 'package:urban_eye/repository/routing_repo_impl.dart';
 import 'package:urban_eye/repository/schedule_repo.dart';
 import 'package:urban_eye/repository/schedule_repo_impl.dart';
+import 'package:urban_eye/repository/sla_repo.dart';
+import 'package:urban_eye/repository/sla_repo_impl.dart';
 import 'package:urban_eye/repository/spam_repo.dart';
 import 'package:urban_eye/repository/spam_repo_impl.dart';
 import 'package:urban_eye/repository/staff_repo.dart';
@@ -120,6 +122,9 @@ class MyApp extends StatelessWidget {
           create: (context) => SpamViewModel(spamRepo: context.read<SpamRepo>()),
         ),
 
+        // ---------- SLA deadlines and escalation (US-72) ----------
+        Provider<SlaRepo>(create: (_) => SlaRepoImpl()),
+
         // ---------- reporting (routing is used by the report repo) ----------
         Provider<RoutingRepo>(
           create: (context) => RoutingRepoImpl(
@@ -131,6 +136,7 @@ class MyApp extends StatelessWidget {
             routingRepo: context.read<RoutingRepo>(),
             notificationRepo: context.read<NotificationRepo>(),
             spamRepo: context.read<SpamRepo>(),
+            slaRepo: context.read<SlaRepo>(),
           ),
         ),
         ChangeNotifierProvider<ReportViewModel>(

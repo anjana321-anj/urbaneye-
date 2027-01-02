@@ -12,6 +12,7 @@ import 'package:urban_eye/model/user_model.dart';
 import 'package:urban_eye/repository/notification_repo.dart';
 import 'package:urban_eye/repository/report_repo.dart';
 import 'package:urban_eye/repository/routing_repo.dart';
+import 'package:urban_eye/repository/sla_repo.dart';
 import 'package:urban_eye/repository/spam_repo.dart';
 import 'package:urban_eye/services/priority_service.dart';
 import 'package:urban_eye/services/profanity_filter.dart';
@@ -23,11 +24,13 @@ class ReportRepoImpl implements ReportRepo {
   final RoutingRepo routingRepo;
   final NotificationRepo notificationRepo;
   final SpamRepo spamRepo; // US-04 (Sprint 7)
+  final SlaRepo slaRepo; // US-72 (Sprint 7)
 
   ReportRepoImpl({
     required this.routingRepo,
     required this.notificationRepo,
     required this.spamRepo,
+    required this.slaRepo,
   });
 
   // ---------------- US-11 tracking ID ----------------
@@ -166,6 +169,8 @@ class ReportRepoImpl implements ReportRepo {
       capturedAt: draft.capturedAt,
       createdAt: now,
       updatedAt: now,
+      // US-72: deadline from the Super Admin's SLA times
+      dueAt: (await slaRepo.getSla()).dueFrom(now, draft.category, draft.subCategory),
     );
 
     await docRef.set(report.toMap());

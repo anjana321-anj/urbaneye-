@@ -228,8 +228,9 @@ service cloud.firestore {
 
     // ---------------- app settings (US-21 traffic police email) ----------------
     match /settings/{doc} {
-      allow read: if isStaff();
-      allow write: if isSuper() || (isAdmin() && myDept() == 'illegal_parking');
+      // US-72: everyone reads the SLA times (deadline of a new report)
+      allow read: if isStaff() || (signedIn() && doc == 'sla');
+      allow write: if isSuper() || (isAdmin() && myDept() == 'illegal_parking' && doc != 'sla');
     }
   }
 }

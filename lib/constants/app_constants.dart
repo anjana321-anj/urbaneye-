@@ -20,6 +20,9 @@ class Collections {
   static const String roadClosures = "road_closures"; // US-39
   static const String floodAreas = "flood_areas"; // US-45
   static const String permits = "building_permits"; // US-51
+
+  // ---------- Sprint 7 ----------
+  static const String slaDoc = "sla"; // settings/sla  US-72 deadlines
 }
 
 class Roles {
