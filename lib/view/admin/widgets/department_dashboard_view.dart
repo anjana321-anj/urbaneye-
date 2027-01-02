@@ -26,6 +26,7 @@ import 'package:urban_eye/viewmodel/user_view_model.dart';
 ///  - filters by ward, date, status and department type
 ///  - sorted by priority score by default (US-56)
 ///  - long-press to select many reports and assign them at once (US-73)
+///  - average citizen rating of resolved work (US-61, Sprint 6)
 class DepartmentDashboardView extends StatefulWidget {
   final DashboardConfig config;
   final bool showBack;

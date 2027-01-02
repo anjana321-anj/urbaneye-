@@ -46,6 +46,28 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
     super.dispose();
   }
 
+  /// US-10: keeps the report on the phone as "Pending upload".
+  Future<void> _saveOffline(ReportViewModel vm, OfflineViewModel offline) async {
+    final user = context.read<UserViewModel>().currentUser;
+    if (user == null) return;
+    final problem = vm.validate();
+    if (problem != null) {
+      Fluttertoast.showToast(msg: tr(problem));
+      return;
+    }
+    final ok = await offline.saveOffline(vm.draft!, user);
+    if (!mounted) return;
+    if (!ok) {
+      Fluttertoast.showToast(msg: tr(offline.error ?? "Could not save"));
+      return;
+    }
+    Fluttertoast.showToast(
+      msg: tr("No internet - report saved on your phone. It will upload automatically."),
+      toastLength: Toast.LENGTH_LONG,
+    );
+    Navigator.pop(context);
+  }
+
   Future<void> _submit(ReportViewModel vm) async {
     FocusScope.of(context).unfocus();
     vm.setDescription(descriptionController.text);
@@ -100,7 +122,11 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
+          if (!vm.isEditing) const OfflineBanner(), // US-10
           const MediaPickerSection(),
+          // US-38 AI pothole detection on road photos (Sprint 7)
+          if (draft.category == Categories.road && !vm.isEditing)
+            const PotholeSuggestionCard(),
           const SubCategorySelector(),
           if (draft.category == Categories.streetLight) const StreetlightFields(),
           if (draft.category == Categories.road) const SeveritySelector(),

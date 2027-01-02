@@ -157,6 +157,17 @@ class AdminRepoImpl implements AdminRepo {
     );
   }
 
+  /// US-57: Resolved needs an after photo taken within 100 m.
+  @override
+  Future<void> resolveWithAfterPhoto(
+      ReportModel report, AfterPhoto photo, UserModel actor) async {
+    return await statusHelper.resolveWithAfterPhoto(
+      report: report,
+      photo: photo,
+      actor: actor,
+    );
+  }
+
   /// US-37: Road Admin can change the severity after inspection.
   @override
   Future<void> changeSeverity(

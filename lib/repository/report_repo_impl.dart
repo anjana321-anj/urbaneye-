@@ -148,6 +148,9 @@ class ReportRepoImpl implements ReportRepo {
       plateNumber: draft.plateNumber.trim().isEmpty
           ? null
           : draft.plateNumber.trim().toUpperCase(),
+      plateKey: draft.plateNumber.trim().isEmpty
+          ? null
+          : ReportModel.plateKeyOf(draft.plateNumber),
       wasteTypes: draft.wasteTypes,
       plateKey: draft.plateNumber.trim().isEmpty
           ? null
@@ -191,6 +194,16 @@ class ReportRepoImpl implements ReportRepo {
       } catch (_) {}
     }
 
+    for (final shared in report.sharedDepartments) {
+      try {
+        final sharedAdmin = await routingRepo.findAdminFor(shared, ward);
+        if (sharedAdmin != null) {
+          await routingRepo.forwardToAdmin(report, sharedAdmin);
+        }
+      } catch (_) {}
+    }
+
+    // US-49: debris on the road is shared with the Road Admin as well
     for (final shared in report.sharedDepartments) {
       try {
         final sharedAdmin = await routingRepo.findAdminFor(shared, ward);
@@ -253,6 +266,9 @@ class ReportRepoImpl implements ReportRepo {
         'plateNumber': draft.plateNumber.trim().isEmpty
             ? null
             : draft.plateNumber.trim().toUpperCase(),
+        'plateKey': draft.plateNumber.trim().isEmpty
+            ? null
+            : ReportModel.plateKeyOf(draft.plateNumber),
         'wasteTypes': draft.wasteTypes,
         'plateKey': draft.plateNumber.trim().isEmpty
             ? null
