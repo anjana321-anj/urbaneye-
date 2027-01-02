@@ -117,6 +117,11 @@ class AppRules {
   // US-61 rating is open for 7 days after resolution
   static const int ratingDays = 7;
 
+  // ---------- Sprint 7 ----------
+  // US-04 spam and abuse protection
+  static const int maxReportsPerHour = 10;
+  static const int fakeReportsToFlag = 3;
+
   static bool isInsideMunicipality(double lat, double lng) {
     return lat >= boundaryMinLat &&
         lat <= boundaryMaxLat &&

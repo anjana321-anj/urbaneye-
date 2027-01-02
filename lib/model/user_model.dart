@@ -17,6 +17,13 @@ class UserModel {
   bool truckAlerts; // US-27 garbage truck arrival alerts
   double? homeLatitude; // US-27 where to measure the truck distance from
   double? homeLongitude;
+
+  // US-04 spam and abuse protection (Sprint 7)
+  int fakeCount; // reports rejected as fake
+  bool flaggedForReview; // 3+ fake reports
+  bool isBlocked; // blocked by the Super Admin: cannot submit reports
+  String? blockReason;
+
   DateTime createdAt;
 
   //named argument constructor
@@ -35,6 +42,10 @@ class UserModel {
     this.truckAlerts = false,
     this.homeLatitude,
     this.homeLongitude,
+    this.fakeCount = 0,
+    this.flaggedForReview = false,
+    this.isBlocked = false,
+    this.blockReason,
     required this.createdAt,
   });
 
@@ -59,6 +70,10 @@ class UserModel {
       'truckAlerts': truckAlerts,
       'homeLatitude': homeLatitude,
       'homeLongitude': homeLongitude,
+      'fakeCount': fakeCount,
+      'flaggedForReview': flaggedForReview,
+      'isBlocked': isBlocked,
+      'blockReason': blockReason,
       'createdAt': Timestamp.fromDate(createdAt),
     };
   }
@@ -81,6 +96,10 @@ class UserModel {
       truckAlerts: map['truckAlerts'] as bool? ?? false,
       homeLatitude: (map['homeLatitude'] as num?)?.toDouble(),
       homeLongitude: (map['homeLongitude'] as num?)?.toDouble(),
+      fakeCount: (map['fakeCount'] as num?)?.toInt() ?? 0,
+      flaggedForReview: map['flaggedForReview'] as bool? ?? false,
+      isBlocked: map['isBlocked'] as bool? ?? false,
+      blockReason: map['blockReason'] as String?,
       createdAt: readDate(map['createdAt']) ?? DateTime.now(),
     );
   }
@@ -109,6 +128,10 @@ class UserModel {
       truckAlerts: truckAlerts ?? this.truckAlerts,
       homeLatitude: homeLatitude ?? this.homeLatitude,
       homeLongitude: homeLongitude ?? this.homeLongitude,
+      fakeCount: fakeCount,
+      flaggedForReview: flaggedForReview,
+      isBlocked: isBlocked,
+      blockReason: blockReason,
       createdAt: createdAt,
     );
   }

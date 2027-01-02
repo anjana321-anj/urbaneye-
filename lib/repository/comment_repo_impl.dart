@@ -5,6 +5,7 @@ import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/user_model.dart';
 import 'package:urban_eye/repository/comment_repo.dart';
 import 'package:urban_eye/repository/notification_repo.dart';
+import 'package:urban_eye/services/profanity_filter.dart';
 
 class CommentRepoImpl implements CommentRepo {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
@@ -48,7 +49,7 @@ class CommentRepoImpl implements CommentRepo {
       userId: user.id,
       userName: user.name,
       isAnonymous: anonymous,
-      text: text.trim(),
+      text: ProfanityFilter.clean(text.trim()), // US-04.4
       createdAt: DateTime.now(),
     );
 
