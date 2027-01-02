@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "25" # lint of release builds needs 21 or newer
           cache: gradle
       - uses: subosito/flutter-action@v2
         with:
