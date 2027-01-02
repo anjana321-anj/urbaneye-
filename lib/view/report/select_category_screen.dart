@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/constants/report_categories.dart';
+import 'package:urban_eye/view/account_review/widgets/blocked_banner.dart';
 import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:urban_eye/view/permit/permit_lookup_screen.dart';
 import 'package:urban_eye/view/report/create_report_screen.dart';
@@ -19,6 +20,11 @@ class SelectCategoryScreen extends StatelessWidget {
       appBar: AppBar(title: const TText("What do you want to report?")),
       body: CustomScrollView(
         slivers: [
+          // US-04 blocked accounts see why (Sprint 7)
+          const SliverPadding(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+            sliver: SliverToBoxAdapter(child: BlockedBanner()),
+          ),
           SliverPadding(
             padding: const EdgeInsets.all(16),
             sliver: SliverGrid.builder(

@@ -68,6 +68,7 @@ import 'package:urban_eye/viewmodel/repeat_offender_view_model.dart';
 import 'package:urban_eye/viewmodel/report_view_model.dart';
 import 'package:urban_eye/viewmodel/road_alert_view_model.dart';
 import 'package:urban_eye/viewmodel/schedule_view_model.dart';
+import 'package:urban_eye/viewmodel/spam_view_model.dart';
 import 'package:urban_eye/viewmodel/staff_view_model.dart';
 import 'package:urban_eye/viewmodel/super_admin_view_model.dart';
 import 'package:urban_eye/viewmodel/truck_view_model.dart';
@@ -114,6 +115,9 @@ class MyApp extends StatelessWidget {
         Provider<SpamRepo>(
           create: (context) =>
               SpamRepoImpl(notificationRepo: context.read<NotificationRepo>()),
+        ),
+        ChangeNotifierProvider<SpamViewModel>(
+          create: (context) => SpamViewModel(spamRepo: context.read<SpamRepo>()),
         ),
 
         // ---------- reporting (routing is used by the report repo) ----------
