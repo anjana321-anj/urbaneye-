@@ -18,6 +18,7 @@ import 'package:urban_eye/viewmodel/user_view_model.dart';
 
 /// Sprint 6 - US-32 (Streetlight Admin): add a pole with its ID, ward and
 /// map position. After saving, its QR code can be printed.
+/// Sprint 7 - US-33: status and last repair date for the street light map.
 class PoleFormScreen extends StatefulWidget {
   final PoleModel? existing;
 
@@ -33,6 +34,8 @@ class _PoleFormScreenState extends State<PoleFormScreen> {
   int? ward;
   LatLng? point;
   PoleModel? saved;
+  late String status; // US-33 (Sprint 7)
+  DateTime? lastRepairAt;
 
   @override
   void initState() {
@@ -43,6 +46,18 @@ class _PoleFormScreenState extends State<PoleFormScreen> {
     ward = e?.ward;
     point = e == null ? null : LatLng(e.latitude, e.longitude);
     saved = e;
+    status = e?.status ?? PoleModel.working;
+    lastRepairAt = e?.lastRepairAt;
+  }
+
+  Future<void> _pickRepairDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: lastRepairAt ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) setState(() => lastRepairAt = picked);
   }
 
   @override
@@ -83,6 +98,12 @@ class _PoleFormScreenState extends State<PoleFormScreen> {
       address: addressController.text.trim(),
       addedBy: admin.name,
       createdAt: widget.existing?.createdAt ?? DateTime.now(),
+      status: status,
+      lastRepairAt: lastRepairAt,
+      lastReportId: widget.existing?.lastReportId,
+      statusUpdatedAt: status == widget.existing?.status
+          ? widget.existing?.statusUpdatedAt
+          : DateTime.now(),
     );
     final ok = await vm.savePole(pole);
     if (!mounted) return;
@@ -130,6 +151,32 @@ class _PoleFormScreenState extends State<PoleFormScreen> {
             label: "Address",
             hint: "Street or landmark",
             prefixIcon: Icons.signpost_outlined,
+          ),
+          // US-33: status shown on the street light map
+          const SectionTitle("Status"),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final s in PoleModel.statuses)
+                ChoiceChip(
+                  label: Text(tr(PoleModel.statusLabel(s))),
+                  selected: status == s,
+                  onSelected: (_) => setState(() {
+                    status = s;
+                    if (s == PoleModel.working && widget.existing?.status != s) {
+                      lastRepairAt = DateTime.now();
+                    }
+                  }),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _pickRepairDate,
+            icon: const Icon(Icons.build_outlined),
+            label: Text(
+              "${tr("Last repair")}: ${lastRepairAt == null ? tr("Not set") : "${lastRepairAt!.day}/${lastRepairAt!.month}/${lastRepairAt!.year}"}",
+            ),
           ),
           const SizedBox(height: 20),
           PrimaryButton(

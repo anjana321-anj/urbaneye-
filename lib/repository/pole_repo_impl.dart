@@ -33,6 +33,18 @@ class PoleRepoImpl implements PoleRepo {
     return await _poles.doc(pole.poleId).set(pole.toMap());
   }
 
+  /// US-33: a citizen report turns the pole yellow ("Faulty") on the map.
+  @override
+  Future<void> markFaulty(String poleId, String reportId) async {
+    final id = PoleModel.normalise(poleId);
+    if (id.isEmpty) return;
+    return await _poles.doc(id).update({
+      'status': PoleModel.faulty,
+      'lastReportId': reportId,
+      'statusUpdatedAt': Timestamp.now(),
+    });
+  }
+
   @override
   Future<void> deletePole(String poleId) async {
     return await _poles.doc(PoleModel.normalise(poleId)).delete();

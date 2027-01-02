@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/constants/report_categories.dart';
+import 'package:urban_eye/view/account_review/widgets/blocked_banner.dart';
+import 'package:urban_eye/view/ai/widgets/ai_entry_card.dart';
 import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:urban_eye/view/permit/permit_lookup_screen.dart';
 import 'package:urban_eye/view/report/create_report_screen.dart';
@@ -10,6 +12,7 @@ import 'package:urban_eye/viewmodel/report_view_model.dart';
 
 /// US-08: the six categories; choosing one is required.
 /// Sprint 6 - US-51: "Check a building permit" before reporting construction.
+/// Sprint 7 - US-53: "Not sure? Take a photo" - AI suggests the category.
 class SelectCategoryScreen extends StatelessWidget {
   const SelectCategoryScreen({super.key});
 
@@ -19,6 +22,13 @@ class SelectCategoryScreen extends StatelessWidget {
       appBar: AppBar(title: const TText("What do you want to report?")),
       body: CustomScrollView(
         slivers: [
+          // US-04 blocked accounts see why; US-53 let the AI choose (Sprint 7)
+          const SliverPadding(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+            sliver: SliverToBoxAdapter(
+              child: Column(children: [BlockedBanner(), AiEntryCard()]),
+            ),
+          ),
           SliverPadding(
             padding: const EdgeInsets.all(16),
             sliver: SliverGrid.builder(

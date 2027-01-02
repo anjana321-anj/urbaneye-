@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/account_review/account_review_screen.dart';
+import 'package:urban_eye/view/sla/widgets/overdue_alert_banner.dart';
 import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/view/common/widgets/t_text.dart';
 import 'package:provider/provider.dart';
@@ -46,6 +48,15 @@ class _AllReportsScreenState extends State<AllReportsScreen> {
         automaticallyImplyLeading: false,
         title: const TText("All reports"),
         actions: [
+          // US-04 flagged / blocked accounts (Sprint 7)
+          IconButton(
+            tooltip: tr("Account review"),
+            icon: const Icon(Icons.shield_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const AccountReviewScreen()),
+            ),
+          ),
           FilterIconButton(
             active: !vm.filter.isEmpty,
             onPressed: () => showAllReportsFilterSheet(context),
@@ -58,6 +69,7 @@ class _AllReportsScreenState extends State<AllReportsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            const OverdueAlertBanner(), // US-72.3 (Sprint 7)
             SummaryCountRow(vm: vm),
             const SizedBox(height: 12),
             Text(

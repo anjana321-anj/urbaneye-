@@ -6,6 +6,7 @@ import 'package:urban_eye/model/department_stats.dart';
 import 'package:urban_eye/view/super_admin/widgets/stat_cell.dart';
 
 /// US-70: one department's totals, resolved share and average time.
+/// Sprint 6 - US-61: average citizen rating.
 class DepartmentStatsCard extends StatelessWidget {
   final DepartmentStats stats;
   final VoidCallback onTap;
@@ -73,6 +74,14 @@ class DepartmentStatsCard extends StatelessWidget {
               Text(
                 "${(stats.resolvedPercent * 100).round()}% ${tr("resolved")} · ${tr("Average resolution time")}: ${_duration(stats.averageResolution)}",
                 style: const TextStyle(fontSize: 12.5, color: AppColors.textGrey),
+              ),
+              // US-61.3 average citizen rating (Sprint 6)
+              const SizedBox(height: 4),
+              Text(
+                stats.averageRating == null
+                    ? tr("No citizen ratings yet")
+                    : "${tr("Average rating")}: ${stats.averageRating!.toStringAsFixed(1)} / 5 (${stats.ratingCount})",
+                style: const TextStyle(fontSize: 12.5, color: AppColors.warning, fontWeight: FontWeight.w600),
               ),
             ],
           ),

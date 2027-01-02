@@ -10,7 +10,8 @@ import 'package:urban_eye/view/common/widgets/osm_tile_layer.dart';
 import 'package:urban_eye/view/common/widgets/primary_button.dart';
 import 'package:urban_eye/view/common/widgets/t_text.dart';
 
-/// Pick one place on the map (Sprint 6, used by the admin for poles US-32).
+/// Pick one place on the map (Sprint 6, used by admins for poles US-32,
+/// road closures US-39 and flood-prone areas US-45).
 /// Drag the map (the pin stays in the centre) or tap; returns a LatLng.
 class PointPickerScreen extends StatefulWidget {
   final String title;

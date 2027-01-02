@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/road_closure/road_closures_screen.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/constants/report_categories.dart';
@@ -62,6 +63,14 @@ class RoadAdminDashboard extends StatelessWidget {
             ),
           ],
           appBarActions: (context) => [
+            IconButton(
+              tooltip: "Road closures",
+              icon: const Icon(Icons.block),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const RoadClosuresScreen()),
+              ),
+            ),
             IconButton(
               tooltip: "Road alerts",
               icon: const Icon(Icons.campaign_outlined),

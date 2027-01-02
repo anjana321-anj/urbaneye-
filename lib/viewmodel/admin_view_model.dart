@@ -6,6 +6,7 @@ import 'package:urban_eye/repository/admin_repo.dart';
 import 'package:urban_eye/services/after_photo_service.dart';
 import 'package:urban_eye/viewmodel/report_filter.dart';
 import 'package:urban_eye/viewmodel/offender_view_model.dart';
+import 'package:urban_eye/viewmodel/rating_view_model.dart';
 
 /// Department Admin dashboards and report actions.
 /// US-15 Parking, US-22 Waste, US-30 Street Light, US-35 Road,
@@ -63,6 +64,11 @@ class AdminViewModel extends ChangeNotifier {
 
   int get resolvedCount =>
       _reports.where((r) => r.status == ReportStatus.resolved).length;
+
+  // US-61.3 average rating of the department (Sprint 6)
+  double? get averageRating => RatingViewModel.averageOf(_reports);
+
+  int get ratedCount => RatingViewModel.ratedCount(_reports);
 
   // US-19.1 verified violations per number plate (parking, Sprint 6)
   Map<String, int> get violationsByPlate => OffenderViewModel.countByPlate(_reports);
@@ -132,14 +138,15 @@ class AdminViewModel extends ChangeNotifier {
     return ok;
   }
 
-  Future<bool> reject(ReportModel report, String reason, UserModel actor) async {
+  /// US-04.2 (Sprint 7): [fake] counts towards flagging the account.
+  Future<bool> reject(ReportModel report, String reason, UserModel actor,
+      {bool fake = false}) async {
     if (reason.trim().isEmpty) {
       setErrorMessage("Enter the reason for rejection");
       return false;
     }
-    final ok = await _run(() => _adminRepo.updateStatus(
-        report, ReportStatus.rejected, actor,
-        remark: reason.trim()));
+    final ok = await _run(() =>
+        _adminRepo.rejectReport(report, reason.trim(), actor, fake: fake));
     if (ok) await _reload(report.id);
     return ok;
   }

@@ -9,6 +9,7 @@ import 'package:urban_eye/services/connectivity_service.dart';
 import 'package:urban_eye/view/common/widgets/app_text_field.dart';
 import 'package:urban_eye/view/common/widgets/primary_button.dart';
 import 'package:urban_eye/view/common/widgets/section_title.dart';
+import 'package:urban_eye/view/ai/widgets/pothole_suggestion_card.dart';
 import 'package:urban_eye/view/offline/widgets/offline_banner.dart';
 import 'package:urban_eye/view/report/report_success_screen.dart';
 import 'package:urban_eye/view/report/widgets/anonymous_switch_card.dart';
@@ -36,6 +37,7 @@ import 'package:urban_eye/viewmodel/user_view_model.dart';
 ///   Construction -> ConfidentialSwitchCard (US-48, US-49, US-50)
 /// Also used to edit a report while it is "Submitted" (US-13).
 /// Sprint 6: US-10 saved on the phone when offline, US-32 pole QR check.
+/// Sprint 7: US-38 AI pothole suggestion, US-04 limits and word filter (repo).
 class CreateReportScreen extends StatefulWidget {
   const CreateReportScreen({super.key});
 
@@ -156,6 +158,9 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
         children: [
           if (!vm.isEditing) const OfflineBanner(), // US-10
           const MediaPickerSection(),
+          // US-38 AI pothole detection on road photos (Sprint 7)
+          if (draft.category == Categories.road && !vm.isEditing)
+            const PotholeSuggestionCard(),
           const SubCategorySelector(),
 
           // ---------- category specific widgets ----------

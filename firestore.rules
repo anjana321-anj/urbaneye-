@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Urban Eye - Firestore security rules (Sprint 1 - 4)
+// Urban Eye - Firestore security rules (Sprint 1 - 7)
 // US-02.3: a user cannot use the data/APIs of another role.
 // US-02.4: Department Admins only change reports of their own department.
 service cloud.firestore {
@@ -35,7 +35,11 @@ service cloud.firestore {
       allow read: if signedIn() && (request.auth.uid == uid || isStaff());
 
       // citizens register themselves; staff copy role + department from their invite
-      allow create: if signedIn() && request.auth.uid == uid && (
+      // US-04 / US-60: nobody starts with points, flags or a block
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.get('points', 0) == 0
+        && request.resource.data.get('isBlocked', false) == false
+        && request.resource.data.get('fakeCount', 0) == 0 && (
         request.resource.data.role == 'citizen' ||
         (request.auth.token.email != null
           && exists(/databases/$(database)/documents/staff/$(request.auth.token.email))
@@ -46,9 +50,16 @@ service cloud.firestore {
 
       allow update: if signedIn() && (
         // own profile: name, ward, FCM token - never role / department / status
-        (request.auth.uid == uid && !changed().hasAny(['role', 'department', 'isActive', 'wards', 'isDefaultAdmin']))
+        (request.auth.uid == uid && !changed().hasAny(['role', 'department', 'isActive', 'wards', 'isDefaultAdmin',
+            'points', 'fakeCount', 'flaggedForReview', 'isBlocked', 'blockReason']))
         || isSuper()
         || (isAdmin() && resource.data.role == 'field_worker' && resource.data.department == myDept())
+        // US-60 staff add civic points (10 verified + 5 resolved at most)
+        || (isStaff() && changed().hasOnly(['points'])
+            && request.resource.data.points > resource.data.get('points', 0)
+            && request.resource.data.points <= resource.data.get('points', 0) + 15)
+        // US-04.2 admins count fake reports and flag the account
+        || ((isAdmin() || isSuper()) && changed().hasOnly(['fakeCount', 'flaggedForReview']))
       );
       allow delete: if isSuper();
     }
@@ -74,9 +85,12 @@ service cloud.firestore {
       allow read: if signedIn();
 
       allow create: if hasProfile()
+        && me().get('isBlocked', false) != true            // US-04.3 blocked users
         && request.resource.data.reporterId == request.auth.uid
         && request.resource.data.status == 'submitted'
-        && request.resource.data.isPublished == false;
+        && request.resource.data.isPublished == false
+        && request.resource.data.get('pointsVerified', false) == false   // US-60
+        && request.resource.data.get('pointsResolved', false) == false;
 
       allow update: if
         // US-13 reporter edits or withdraws while still "Submitted"
@@ -95,6 +109,13 @@ service cloud.firestore {
           && request.resource.data.status == 'in_progress'
           && changed().hasOnly(['status', 'timeline', 'reopenReason', 'reopenPhotoUrl',
                                 'reopenCount', 'afterPhotoUrl', 'afterPhotoDistance', 'updatedAt']))
+        // US-61 reporter rates the work once, after it is resolved (Sprint 6)
+        || (signedIn() && request.auth.uid in resource.data.reporterIds
+          && resource.data.status == 'resolved'
+          && resource.data.get('rating', null) == null
+          && changed().hasOnly(['rating', 'ratingComment', 'ratedAt'])
+          && request.resource.data.rating is int
+          && request.resource.data.rating >= 1 && request.resource.data.rating <= 5)
         // US-59 comment counter on published reports
         || (signedIn() && resource.data.isPublished == true
           && changed().hasOnly(['commentCount'])
@@ -112,7 +133,8 @@ service cloud.firestore {
         || (isSuper() && resolvedHasPhoto())
         // US-71 / US-57 field worker on their own task
         || (isWorker() && resource.data.assignedWorkerId == request.auth.uid
-            && changed().hasOnly(['status', 'timeline', 'updatedAt', 'afterPhotoUrl', 'afterPhotoDistance'])
+            && changed().hasOnly(['status', 'timeline', 'updatedAt', 'afterPhotoUrl', 'afterPhotoDistance',
+                                  'pointsVerified', 'pointsResolved'])
             && request.resource.data.status in ['in_progress', 'resolved']
             && resolvedHasPhoto());
 
@@ -134,6 +156,7 @@ service cloud.firestore {
         function parent() { return get(/databases/$(database)/documents/reports/$(id)).data; }
         allow read: if signedIn();
         allow create: if hasProfile()
+          && me().get('isBlocked', false) != true
           && parent().isPublished == true
           && request.resource.data.userId == request.auth.uid
           && request.resource.data.isHidden == false;
@@ -174,6 +197,18 @@ service cloud.firestore {
       allow write: if isSuper() || (isAdmin() && myDept() == 'illegal_construction');
     }
 
+    // ---------------- no-parking zones (US-20) ----------------
+    match /parking_zones/{id} {
+      allow read: if signedIn();
+      allow write: if isSuper() || (isAdmin() && myDept() == 'illegal_parking');
+    }
+
+    // ---------------- road closures (US-39) ----------------
+    match /road_closures/{id} {
+      allow read: if signedIn();
+      allow write: if isSuper() || (isAdmin() && myDept() == 'road');
+    }
+
     // ---------------- road closure and repair alerts ----------------
     match /road_alerts/{id} {
       allow read: if signedIn();
@@ -190,6 +225,13 @@ service cloud.firestore {
     match /poles/{poleId} {
       allow read: if signedIn();
       allow write: if isSuper() || (isAdmin() && myDept() == 'street_light');
+      // US-33: a citizen report marks the pole faulty; staff of the
+      // department move it to under repair / working
+      allow update: if (hasProfile()
+          && changed().hasOnly(['status', 'lastReportId', 'statusUpdatedAt'])
+          && request.resource.data.status == 'faulty')
+        || (isStaff() && myDept() == 'street_light'
+          && changed().hasOnly(['status', 'lastReportId', 'statusUpdatedAt', 'lastRepairAt']));
     }
 
     // ---------------- tracking ID counters (US-11) ----------------
@@ -220,8 +262,9 @@ service cloud.firestore {
 
     // ---------------- app settings (US-21 traffic police email) ----------------
     match /settings/{doc} {
-      allow read: if isStaff();
-      allow write: if isSuper() || (isAdmin() && myDept() == 'illegal_parking');
+      // US-72: everyone reads the SLA times (deadline of a new report)
+      allow read: if isStaff() || (signedIn() && doc == 'sla');
+      allow write: if isSuper() || (isAdmin() && myDept() == 'illegal_parking' && doc != 'sla');
     }
   }
 }

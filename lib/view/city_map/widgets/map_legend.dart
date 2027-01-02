@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/view/common/widgets/t_text.dart';
 
-/// Colour legend: severity of road reports, waterlogging and flood-prone areas (US-45).
+/// Colour legend: severity of road reports, waterlogging,
+/// road closures (US-39) and flood-prone areas (US-45).
 class MapLegend extends StatelessWidget {
   const MapLegend({super.key});
 
@@ -19,7 +20,9 @@ class MapLegend extends StatelessWidget {
             _LegendRow(color: AppColors.warning, label: "Major"),
             _LegendRow(color: AppColors.danger, label: "Dangerous"),
             _LegendRow(color: AppColors.accent, label: "Waterlogging"),
+            _LegendRow(color: AppColors.danger, label: "Road closed"),
             _LegendRow(color: AppColors.info, label: "Flood-prone area"),
+            _LegendRow(color: AppColors.danger, label: "No-parking zone"),
           ],
         ),
       ),

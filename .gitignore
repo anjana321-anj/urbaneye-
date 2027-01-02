@@ -13,3 +13,6 @@ node_modules/
 **/ios/Flutter/flutter_export_environment.sh
 **/windows/flutter/ephemeral/
 **/GeneratedPluginRegistrant.*
+
+# Firebase config of the real project (CI writes it from a secret)
+android/app/google-services.json

@@ -9,6 +9,7 @@ import 'package:urban_eye/model/user_model.dart';
 import 'package:urban_eye/repository/admin_repo.dart';
 import 'package:urban_eye/repository/notification_repo.dart';
 import 'package:urban_eye/repository/report_status_helper.dart';
+import 'package:urban_eye/repository/spam_repo.dart';
 import 'package:urban_eye/services/location_service.dart';
 import 'package:urban_eye/services/priority_service.dart';
 
@@ -16,9 +17,27 @@ class AdminRepoImpl implements AdminRepo {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
   final NotificationRepo notificationRepo;
   final ReportStatusHelper statusHelper;
+  final SpamRepo spamRepo; // US-04 (Sprint 7)
 
-  AdminRepoImpl({required this.notificationRepo})
+  AdminRepoImpl({required this.notificationRepo, required this.spamRepo})
       : statusHelper = ReportStatusHelper(notificationRepo: notificationRepo);
+
+  @override
+  Future<void> rejectReport(
+      ReportModel report, String reason, UserModel actor, {bool fake = false}) async {
+    await statusHelper.changeStatus(
+      report: report,
+      status: ReportStatus.rejected,
+      actor: actor,
+      remark: reason,
+      extra: {'rejectedAsFake': fake},
+    );
+    if (fake && !report.rejectedAsFake) {
+      try {
+        await spamRepo.recordFakeReport(report.reporterId);
+      } catch (_) {}
+    }
+  }
 
   List<ReportModel> _toReports(QuerySnapshot<Map<String, dynamic>> data) {
     List<ReportModel> reports = [];
