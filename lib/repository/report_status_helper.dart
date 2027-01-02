@@ -6,17 +6,22 @@ import 'package:urban_eye/model/after_photo.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/timeline_entry.dart';
 import 'package:urban_eye/model/user_model.dart';
+import 'package:urban_eye/repository/notification_repo.dart';
 import 'package:urban_eye/services/watermark_service.dart';
 
 /// Shared by the admin dashboards and the field worker app so every status
 /// change behaves the same way:
-///  - adds a timeline step with date, time and who updated it
+///  - adds a timeline step with date, time and who updated it (US-12)
+///  - publishes verified reports to the public feed (US-14)
+///  - notifies every reporter, including merged ones (US-55, US-63)
 ///  - "Resolved" only with an after photo taken near the report (US-57)
-///  - Sprint 7: streetlight pole status on the map (US-33)
+///  - Sprint 7: civic points for the reporter (US-60) and the street light
+///    pole status on the map (US-33)
 class ReportStatusHelper {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
+  final NotificationRepo notificationRepo;
 
-  ReportStatusHelper();
+  ReportStatusHelper({required this.notificationRepo});
 
   Future<void> changeStatus({
     required ReportModel report,
@@ -55,6 +60,8 @@ class ReportStatusHelper {
       update['rejectReason'] = remark;
     }
 
+    // US-60: 10 points once the report is verified (or moves past
+    // "Submitted"), 5 bonus points when it is resolved. Rejected = 0.
     int points = 0;
     if (status != ReportStatus.rejected &&
         status != ReportStatus.withdrawn &&
@@ -76,14 +83,38 @@ class ReportStatusHelper {
 
     if (points > 0) await _givePoints(report, points);
     await _updatePole(report, status);
+
+    final body = status == ReportStatus.rejected
+        ? "${report.trackingId} was rejected: ${remark ?? ''}"
+        : "${report.trackingId} is now ${ReportStatus.englishLabel(status)}";
+
+    final reporters = report.reporterIds.isEmpty
+        ? [report.reporterId]
+        : report.reporterIds;
+
+    await notificationRepo.sendToMany(
+      userIds: reporters.where((id) => id != actor.id).toList(),
+      title: "Report ${ReportStatus.englishLabel(status)}",
+      body: body,
+      reportId: report.id,
+    );
   }
 
+  /// US-60: adds points to the reporter's profile and tells them.
   Future<void> _givePoints(ReportModel report, int points) async {
     try {
       await firestore.collection(Collections.users).doc(report.reporterId).update({
         'points': FieldValue.increment(points),
       });
-    } catch (_) {}
+      await notificationRepo.send(
+        userId: report.reporterId,
+        title: "You earned $points civic points",
+        body: "Thank you for reporting ${report.trackingId}.",
+        reportId: report.id,
+      );
+    } catch (_) {
+      // points are a bonus: never block the status change
+    }
   }
 
   /// US-33: the pole on the street light map follows the report.
@@ -106,7 +137,9 @@ class ReportStatusHelper {
         'statusUpdatedAt': Timestamp.now(),
         if (poleStatus == 'working') 'lastRepairAt': Timestamp.now(),
       });
-    } catch (_) {}
+    } catch (_) {
+      // pole not registered (typed ID before Sprint 6): nothing to update
+    }
   }
 
   /// US-57: upload the after photo (stamped with date, time and GPS) and

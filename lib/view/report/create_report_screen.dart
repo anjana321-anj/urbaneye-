@@ -5,21 +5,39 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/constants/report_categories.dart';
+import 'package:urban_eye/services/connectivity_service.dart';
 import 'package:urban_eye/view/common/widgets/app_text_field.dart';
 import 'package:urban_eye/view/common/widgets/primary_button.dart';
 import 'package:urban_eye/view/common/widgets/section_title.dart';
+import 'package:urban_eye/view/ai/widgets/pothole_suggestion_card.dart';
+import 'package:urban_eye/view/offline/widgets/offline_banner.dart';
 import 'package:urban_eye/view/report/report_success_screen.dart';
 import 'package:urban_eye/view/report/widgets/anonymous_switch_card.dart';
 import 'package:urban_eye/view/report/widgets/confidential_switch_card.dart';
 import 'package:urban_eye/view/report/widgets/location_section.dart';
 import 'package:urban_eye/view/report/widgets/media_picker_section.dart';
+import 'package:urban_eye/view/report/widgets/parking_fields.dart';
 import 'package:urban_eye/view/report/widgets/severity_selector.dart';
 import 'package:urban_eye/view/report/widgets/streetlight_fields.dart';
 import 'package:urban_eye/view/report/widgets/sub_category_selector.dart';
+import 'package:urban_eye/view/report/widgets/waste_type_selector.dart';
+import 'package:urban_eye/view/report/widgets/water_depth_selector.dart';
+import 'package:urban_eye/viewmodel/offline_view_model.dart';
 import 'package:urban_eye/viewmodel/pole_view_model.dart';
 import 'package:urban_eye/viewmodel/report_view_model.dart';
 import 'package:urban_eye/viewmodel/user_view_model.dart';
 
+/// One form for every category. The category decides which extra widget
+/// is shown, so each feature lives in its own file in widgets/:
+///   Parking      -> ParkingFields      (US-16, US-17)
+///   Waste        -> WasteTypeSelector  (US-23, US-24)
+///   Street light -> StreetlightFields  (US-31)
+///   Road         -> SeveritySelector   (US-36, US-37)
+///   Water        -> WaterDepthSelector (US-42, US-43, US-44)
+///   Construction -> ConfidentialSwitchCard (US-48, US-49, US-50)
+/// Also used to edit a report while it is "Submitted" (US-13).
+/// Sprint 6: US-10 saved on the phone when offline, US-32 pole QR check.
+/// Sprint 7: US-38 AI pothole suggestion, US-04 limits and word filter (repo).
 class CreateReportScreen extends StatefulWidget {
   const CreateReportScreen({super.key});
 
@@ -34,7 +52,9 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
   void initState() {
     super.initState();
     final vm = context.read<ReportViewModel>();
+    context.read<OfflineViewModel>().isOnline(); // US-10 offline banner
     descriptionController = TextEditingController(text: vm.draft?.description ?? "");
+    // US-06: location is filled automatically for a new report
     if (!vm.isEditing) {
       WidgetsBinding.instance.addPostFrameCallback((_) => vm.detectLocation());
     }
@@ -73,9 +93,12 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
     vm.setDescription(descriptionController.text);
     final user = context.read<UserViewModel>().currentUser;
     if (user == null) return;
+    final offline = context.read<OfflineViewModel>();
     final poleVm = context.read<PoleViewModel>();
+    final online = await offline.isOnline();
 
-    if (vm.needsPoleCheck) {
+    // US-32.3: a typed pole ID must be a real pole
+    if (vm.needsPoleCheck && online) {
       final pole = await poleVm.lookup(vm.draft!.poleId);
       if (!mounted) return;
       if (pole == null) {
@@ -85,9 +108,20 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       vm.applyPole(pole);
     }
 
+    // US-10.1: no internet -> save on the phone
+    if (!online && !vm.isEditing) {
+      await _saveOffline(vm, offline);
+      return;
+    }
+
     final success = await vm.submit(user);
     if (!mounted) return;
     if (!success) {
+      // the connection dropped while uploading
+      if (!vm.isEditing && ConnectivityService.isNetworkError(vm.error ?? "")) {
+        await _saveOffline(vm, offline);
+        return;
+      }
       Fluttertoast.showToast(msg: tr(vm.error ?? "Could not submit"));
       return;
     }
@@ -128,8 +162,14 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
           if (draft.category == Categories.road && !vm.isEditing)
             const PotholeSuggestionCard(),
           const SubCategorySelector(),
+
+          // ---------- category specific widgets ----------
+          if (draft.category == Categories.parking) const ParkingFields(),
+          if (draft.category == Categories.waste) const WasteTypeSelector(),
           if (draft.category == Categories.streetLight) const StreetlightFields(),
           if (draft.category == Categories.road) const SeveritySelector(),
+          if (vm.isWaterlogging) const WaterDepthSelector(),
+
           const LocationSection(),
           const SectionTitle("Description", subtitle: "Optional"),
           AppTextField(

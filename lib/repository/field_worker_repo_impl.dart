@@ -5,13 +5,15 @@ import 'package:urban_eye/model/after_photo.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/user_model.dart';
 import 'package:urban_eye/repository/field_worker_repo.dart';
+import 'package:urban_eye/repository/notification_repo.dart';
 import 'package:urban_eye/repository/report_status_helper.dart';
 
 class FieldWorkerRepoImpl implements FieldWorkerRepo {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
   final ReportStatusHelper statusHelper;
 
-  FieldWorkerRepoImpl() : statusHelper = ReportStatusHelper();
+  FieldWorkerRepoImpl({required NotificationRepo notificationRepo})
+      : statusHelper = ReportStatusHelper(notificationRepo: notificationRepo);
 
   /// Field worker sees only tasks assigned to them.
   @override
@@ -25,6 +27,7 @@ class FieldWorkerRepoImpl implements FieldWorkerRepo {
     for (int i = 0; i < data.docs.length; i++) {
       tasks.add(ReportModel.fromMap(data.docs[i].data()));
     }
+    // open tasks first, highest priority first
     tasks.sort((a, b) {
       if (a.isOpen != b.isOpen) return a.isOpen ? -1 : 1;
       return b.priorityScore.compareTo(a.priorityScore);

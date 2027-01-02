@@ -17,6 +17,7 @@ import 'package:urban_eye/view/common/widgets/pill.dart';
 import 'package:urban_eye/view/common/widgets/section_title.dart';
 import 'package:urban_eye/view/common/widgets/status_timeline.dart';
 import 'package:urban_eye/view/offender/widgets/plate_history_tile.dart';
+import 'package:urban_eye/view/rating/widgets/given_rating_card.dart';
 import 'package:urban_eye/view/report/widgets/media_gallery.dart';
 import 'package:urban_eye/viewmodel/admin_view_model.dart';
 import 'package:urban_eye/viewmodel/report_view_model.dart';
@@ -25,7 +26,7 @@ import 'package:urban_eye/viewmodel/user_view_model.dart';
 /// Report screen for Department Admins and the Super Admin:
 /// reporter (US-09), actions (AdminActionsSection) and the full
 /// timeline (US-12, US-69), comments with moderation (US-59).
-/// Sprint 6: plate violation history (US-19).
+/// Sprint 6: plate violation history (US-19), citizen rating (US-61).
 /// Updates live from Firestore.
 class AdminReportDetailScreen extends StatefulWidget {
   final String reportId;
@@ -107,6 +108,9 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
                     // US-19 violation history of the vehicle (Sprint 6)
                     if (report.category == Categories.parking && report.plateNumber != null)
                       PlateHistoryTile(plateNumber: report.plateNumber!),
+                    // US-61 citizen rating of the work (Sprint 6)
+                    if (report.rating != null)
+                      GivenRatingCard(report: report, title: "Citizen rating"),
                     if (!_closed.contains(report.status))
                       AdminActionsSection(report: report, actor: actor),
                     if (!report.isConfidential) CommentsPreviewCard(report: report),

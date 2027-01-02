@@ -2,6 +2,7 @@
  * UrbanEye AI - Cloud Functions
  *  - sendPushOnNotification  US-63 push notification for every notification doc
  *  - truckArrivalAlert       US-27 garbage truck arrival alert (Sprint 5)
+ *  - roadClosureAlert        US-39 road closure alert to nearby wards (Sprint 6)
  *  - slaEscalation           US-72 overdue reports -> Super Admin email + alert (Sprint 7)
  *
  * US-63 details:
@@ -117,6 +118,58 @@ exports.truckArrivalAlert = onDocumentUpdated(
           if (err.code !== 6 /* ALREADY_EXISTS */) console.error("Truck alert failed", err);
         }
       }
+    }
+  }
+);
+
+// ---------------------------------------------------------------------------
+// US-39 Road closure and repair alerts (Sprint 6)
+// When the Road Admin posts a closure, every citizen whose home ward is in
+// `nearbyWards` gets a notification (pushed by sendPushOnNotification).
+// ---------------------------------------------------------------------------
+exports.roadClosureAlert = onDocumentCreated(
+  { document: "road_closures/{closureId}", region: "asia-south1" },
+  async (event) => {
+    const closure = event.data && event.data.data();
+    if (!closure) return;
+    const wards = closure.nearbyWards || [];
+    if (wards.length === 0) return;
+
+    const db = getFirestore();
+    const format = (ts) =>
+      ts && ts.toDate ? ts.toDate().toISOString().substring(0, 10) : "";
+    const title = `Road closed: ${closure.roadName}`;
+    const body = `${closure.reason}. ${format(closure.startDate)} to ${format(closure.endDate)}. Please plan another route.`;
+
+    for (let i = 0; i < wards.length; i += 30) {
+      const users = await db
+        .collection("users")
+        .where("homeWard", "in", wards.slice(i, i + 30))
+        .get();
+
+      // a batch holds up to 500 writes
+      let batch = db.batch();
+      let count = 0;
+      for (const doc of users.docs) {
+        if (doc.get("role") !== "citizen") continue;
+        const id = `closure_${event.params.closureId}_${doc.id}`;
+        batch.set(db.collection("notifications").doc(id), {
+          id,
+          userId: doc.id,
+          title,
+          body,
+          reportId: null,
+          isRead: false,
+          createdAt: Timestamp.now(),
+        });
+        count++;
+        if (count === 450) {
+          await batch.commit();
+          batch = db.batch();
+          count = 0;
+        }
+      }
+      if (count > 0) await batch.commit();
     }
   }
 );

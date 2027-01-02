@@ -142,6 +142,8 @@ class SuperAdminViewModel extends ChangeNotifier {
         resolved: resolved.length,
         overdue: overdue,
         averageResolution: average,
+        averageRating: RatingViewModel.averageOf(resolved), // US-61
+        ratingCount: RatingViewModel.ratedCount(resolved),
       );
     }).toList();
   }

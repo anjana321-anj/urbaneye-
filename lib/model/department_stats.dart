@@ -6,6 +6,8 @@ class DepartmentStats {
   final int resolved;
   final int overdue;
   final Duration? averageResolution;
+  final double? averageRating; // US-61 (Sprint 6)
+  final int ratingCount;
 
   const DepartmentStats({
     required this.department,
@@ -14,6 +16,8 @@ class DepartmentStats {
     required this.resolved,
     required this.overdue,
     required this.averageResolution,
+    this.averageRating,
+    this.ratingCount = 0,
   });
 
   double get resolvedPercent => total == 0 ? 0 : resolved / total;

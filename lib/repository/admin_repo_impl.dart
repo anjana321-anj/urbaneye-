@@ -7,6 +7,7 @@ import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/timeline_entry.dart';
 import 'package:urban_eye/model/user_model.dart';
 import 'package:urban_eye/repository/admin_repo.dart';
+import 'package:urban_eye/repository/notification_repo.dart';
 import 'package:urban_eye/repository/report_status_helper.dart';
 import 'package:urban_eye/repository/spam_repo.dart';
 import 'package:urban_eye/services/location_service.dart';
@@ -14,6 +15,7 @@ import 'package:urban_eye/services/priority_service.dart';
 
 class AdminRepoImpl implements AdminRepo {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
+  final NotificationRepo notificationRepo;
   final ReportStatusHelper statusHelper;
   final SpamRepo spamRepo; // US-04 (Sprint 7)
 
@@ -45,115 +47,46 @@ class AdminRepoImpl implements AdminRepo {
     return reports;
   }
 
+  // ---------------- dashboards ----------------
+
+  /// US-15/22/30/35/41/47: each dashboard lists only its own department,
+  /// plus reports shared with it (US-49: debris on road -> Road Admin).
   @override
-  Future<List<ReportModel>> getAdminReports({
-    required String department,
-    int? ward,
-  }) async {
-    Query<Map<String, dynamic>> query = firestore
+  Future<List<ReportModel>> getDepartmentReports(String department) async {
+    final own = await firestore
         .collection(Collections.reports)
-        .where('category', isEqualTo: department);
-
-    if (ward != null && ward > 0) {
-      query = query.where('ward', isEqualTo: ward);
-    }
-
-    final data = await query.get();
-    final reports = _toReports(data);
-    reports.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-    return reports;
-  }
-
-  @override
-  Future<List<ReportModel>> getUnassignedReports(String department) async {
-    final data = await firestore
-        .collection(Collections.reports)
-        .where('category', isEqualTo: department)
-        .where('status', isEqualTo: ReportStatus.verified)
-        .where('assignedWorkerId', isNull: true)
+        .where('department', isEqualTo: department)
         .get();
-
-    final reports = _toReports(data);
-    reports.sort((a, b) => b.priorityScore.compareTo(a.priorityScore));
-    return reports;
+    final shared = await firestore
+        .collection(Collections.reports)
+        .where('sharedDepartments', arrayContains: department)
+        .get();
+    return [..._toReports(own), ..._toReports(shared)]
+        .where((r) => r.status != ReportStatus.withdrawn)
+        .toList();
   }
 
+  /// US-69: Super Admin sees a copy of every report from all departments.
   @override
-  Future<void> verifyReport(ReportModel report, UserModel actor) async {
-    await statusHelper.changeStatus(
-      report: report,
-      status: ReportStatus.verified,
-      actor: actor,
-    );
+  Future<List<ReportModel>> getAllReports() async {
+    final data = await firestore.collection(Collections.reports).get();
+    return _toReports(data);
   }
 
+  // ---------------- status / severity ----------------
+
   @override
-  Future<void> assignWorker({
-    required ReportModel report,
-    required String workerId,
-    required String workerName,
-    required UserModel actor,
+  Future<void> updateStatus(
+    ReportModel report,
+    String status,
+    UserModel actor, {
+    String? remark,
   }) async {
-    await statusHelper.changeStatus(
+    return await statusHelper.changeStatus(
       report: report,
-      status: ReportStatus.assigned,
+      status: status,
       actor: actor,
-      remark: "Assigned to $workerName",
-      extra: {
-        'assignedWorkerId': workerId,
-        'assignedWorkerName': workerName,
-      },
-    );
-  }
-
-  @override
-  Future<void> bulkAssign({
-    required List<ReportModel> reports,
-    required String workerId,
-    required String workerName,
-    required UserModel actor,
-  }) async {
-    for (final r in reports) {
-      await assignWorker(
-        report: r,
-        workerId: workerId,
-        workerName: workerName,
-        actor: actor,
-      );
-    }
-  }
-
-  @override
-  Future<void> reassignAdmin({
-    required ReportModel report,
-    required String newAdminId,
-    required String newAdminEmail,
-    required String newAdminName,
-    required UserModel actor,
-  }) async {
-    await statusHelper.changeStatus(
-      report: report,
-      status: report.status,
-      actor: actor,
-      remark: "Forwarded to $newAdminName",
-      extra: {
-        'assignedAdminId': newAdminId,
-        'assignedAdminEmail': newAdminEmail,
-        'assignedAdminName': newAdminName,
-      },
-    );
-  }
-
-  @override
-  Future<void> resolveWithAfterPhoto({
-    required ReportModel report,
-    required AfterPhoto photo,
-    required UserModel actor,
-  }) async {
-    await statusHelper.resolveWithAfterPhoto(
-      report: report,
-      photo: photo,
-      actor: actor,
+      remark: remark,
     );
   }
 
@@ -274,37 +207,37 @@ class AdminRepoImpl implements AdminRepo {
   /// Same category, within 50 m and 7 days.
   @override
   Future<List<ReportModel>> findDuplicates(ReportModel report) async {
-    final data = await firestore
-        .collection(Collections.reports)
-        .where('category', isEqualTo: report.category)
-        .get();
+    final all = await getDepartmentReports(report.department);
+    final closed = [
+      ReportStatus.merged,
+      ReportStatus.withdrawn,
+      ReportStatus.rejected,
+      ReportStatus.resolved,
+    ];
 
-    final reports = _toReports(data);
-    return reports.where((other) {
+    return all.where((other) {
       if (other.id == report.id) return false;
-      if (other.status == ReportStatus.merged ||
-          other.status == ReportStatus.rejected ||
-          other.status == ReportStatus.withdrawn) {
-        return false;
-      }
-      final dist = LocationService.distanceMeters(
+      if (other.category != report.category) return false;
+      if (closed.contains(other.status)) return false;
+      final days = other.createdAt.difference(report.createdAt).inHours.abs() / 24;
+      if (days > AppRules.duplicateDays) return false;
+      final meters = LocationService.distanceInMeters(
         report.latitude,
         report.longitude,
         other.latitude,
         other.longitude,
       );
-      final minutes =
-          other.createdAt.difference(report.createdAt).inMinutes.abs();
-      return dist <= 50 && minutes <= 1440;
+      return meters <= AppRules.duplicateRadiusMeters;
     }).toList();
   }
 
+  /// The merged issue shows the number of reporters and every merged
+  /// reporter receives the same status updates from now on.
   @override
-  Future<void> mergeReports({
-    required ReportModel primary,
-    required List<ReportModel> duplicates,
-    required UserModel actor,
-  }) async {
+  Future<void> mergeReports(
+      ReportModel parent, List<ReportModel> duplicates, UserModel actor) async {
+    if (duplicates.isEmpty) return;
+
     final batch = firestore.batch();
     final now = DateTime.now();
     final reporterIds = <String>{...parent.reporterIds};
@@ -314,22 +247,26 @@ class AdminRepoImpl implements AdminRepo {
     final isUrgent = parent.isUrgent || duplicates.any((d) => d.isUrgent);
 
     for (final dup in duplicates) {
-      final dupRef = firestore.collection(Collections.reports).doc(dup.id);
+      reporterIds.addAll(dup.reporterIds.isEmpty ? [dup.reporterId] : dup.reporterIds);
+      reportCount += dup.reportCount;
+      for (final id in dup.upvoterIds) {
+        if (upvoterIds.add(id)) upvotes++;
+      }
+
       final entry = TimelineEntry(
         status: ReportStatus.merged,
-        at: DateTime.now(),
+        at: now,
         byId: actor.id,
-        byName: actor.name,
-        remark: "Merged into ${primary.trackingId}",
+        byName: "${actor.name} (${Roles.englishLabel(actor.role)})",
+        remark: "Merged into ${parent.trackingId}",
       );
-      batch.update(dupRef, {
+      batch.update(firestore.collection(Collections.reports).doc(dup.id), {
         'status': ReportStatus.merged,
+        'mergedInto': parent.id,
         'isPublished': false,
         'timeline': FieldValue.arrayUnion([entry.toMap()]),
-        'updatedAt': Timestamp.now(),
+        'updatedAt': Timestamp.fromDate(now),
       });
-      reporterIds.addAll(dup.reporterIds);
-      newCount += dup.reportCount;
     }
 
     batch.update(firestore.collection(Collections.reports).doc(parent.id), {
@@ -344,17 +281,128 @@ class AdminRepoImpl implements AdminRepo {
         reportCount: reportCount,
         upvotes: upvotes,
       ),
-      'updatedAt': Timestamp.now(),
+      'updatedAt': Timestamp.fromDate(now),
     });
-
     await batch.commit();
+
+    for (final dup in duplicates) {
+      await notificationRepo.sendToMany(
+        userIds: dup.reporterIds.isEmpty ? [dup.reporterId] : dup.reporterIds,
+        title: "Report merged",
+        body:
+            "${dup.trackingId} was merged into ${parent.trackingId}. You will get the same updates.",
+        reportId: parent.id,
+      );
+    }
+  }
+
+  // ---------------- US-21 traffic police ----------------
+
+  @override
+  Future<String?> getTrafficPoliceEmail() async {
+    final snap =
+        await firestore.collection(Collections.settings).doc('app').get();
+    return snap.data()?['trafficPoliceEmail'] as String?;
   }
 
   @override
-  Future<List<ReportModel>> getAllReports() async {
-    final data = await firestore.collection(Collections.reports).get();
-    final reports = _toReports(data);
-    reports.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return reports;
+  Future<void> saveTrafficPoliceEmail(String email) async {
+    return await firestore
+        .collection(Collections.settings)
+        .doc('app')
+        .set({'trafficPoliceEmail': email.trim().toLowerCase()},
+            SetOptions(merge: true));
+  }
+
+  @override
+  Future<void> forwardToTrafficPolice(
+      ReportModel report, UserModel actor) async {
+    final email = await getTrafficPoliceEmail();
+    if (email == null || email.isEmpty) {
+      throw Exception("Traffic police email is not saved yet. Add it in dashboard settings.");
+    }
+
+    final mapLink =
+        "https://www.google.com/maps?q=${report.latitude},${report.longitude}";
+    final time = DateFormat('yyyy-MM-dd HH:mm').format(report.capturedAt);
+    final photos =
+        report.mediaUrls.map((u) => '<p><img src="$u" width="480"/></p>').join();
+
+    await firestore.collection(Collections.mail).add({
+      'to': [email],
+      'reportId': report.id,
+      'type': 'traffic_police',
+      'createdAt': FieldValue.serverTimestamp(),
+      'message': {
+        'subject': "Illegal parking ${report.plateNumber ?? ''} - ${report.trackingId}",
+        'html': '''
+<h2>Illegal parking report forwarded by Kathmandu Metropolitan City</h2>
+<p><b>Tracking ID:</b> ${report.trackingId}</p>
+<p><b>Plate number:</b> ${report.plateNumber ?? 'Not read'}</p>
+<p><b>Violation:</b> ${report.violationType ?? report.subCategory}</p>
+<p><b>Time:</b> $time</p>
+<p><b>Location:</b> Ward ${report.ward}, ${report.address} - <a href="$mapLink">map</a></p>
+$photos
+''',
+      },
+    });
+
+    await statusHelper.changeStatus(
+      report: report,
+      status: ReportStatus.forwarded,
+      actor: actor,
+      remark: "Forwarded to traffic police ($email)",
+      extra: {'forwardedAt': Timestamp.now()},
+    );
+  }
+
+  // ---------------- US-09 / US-68 ----------------
+
+  /// US-09: Department Admin and Super Admin can still see the reporter.
+  /// US-47 / US-50: confidential (whistleblower) reports stay hidden.
+  @override
+  Future<Map<String, dynamic>?> getReporterIdentity(String reportId) async {
+    final report = await firestore
+        .collection(Collections.reports)
+        .doc(reportId)
+        .get();
+    if (report.data()?['isConfidential'] == true) return null;
+    final snap = await firestore
+        .collection(Collections.reports)
+        .doc(reportId)
+        .collection('private')
+        .doc('reporter')
+        .get();
+    return snap.data();
+  }
+
+  @override
+  Future<List<UserModel>> getDepartmentAdmins(String department) async {
+    final data = await firestore
+        .collection(Collections.users)
+        .where('role', isEqualTo: Roles.deptAdmin)
+        .where('department', isEqualTo: department)
+        .get();
+    return data.docs
+        .map((d) => UserModel.fromMap(d.data()))
+        .where((u) => u.isActive)
+        .toList();
+  }
+
+  /// US-68: Super Admin can reassign a report manually.
+  @override
+  Future<void> reassignAdmin(ReportModel report, UserModel admin) async {
+    await firestore.collection(Collections.reports).doc(report.id).update({
+      'assignedAdminId': admin.id,
+      'assignedAdminEmail': admin.email,
+      'assignedAdminName': admin.name,
+      'updatedAt': Timestamp.now(),
+    });
+    await notificationRepo.send(
+      userId: admin.id,
+      title: "Report reassigned to you",
+      body: "${report.trackingId} - Ward ${report.ward}",
+      reportId: report.id,
+    );
   }
 }

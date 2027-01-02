@@ -68,6 +68,8 @@ class ReportModel {
   DateTime? dueAt; // US-72 SLA deadline
   bool escalated; // US-72 sent to the Super Admin
   bool rejectedAsFake; // US-04 counts towards flagging the account
+  bool pointsVerified; // US-60 10 points already given
+  bool pointsResolved; // US-60 5 bonus points already given
 
   // US-61 rate resolution quality (1 - 5 stars)
   int? rating;
@@ -133,6 +135,8 @@ class ReportModel {
     this.dueAt,
     this.escalated = false,
     this.rejectedAsFake = false,
+    this.pointsVerified = false,
+    this.pointsResolved = false,
     this.isUrgent = false,
     this.priorityScore = 0,
     this.upvotes = 0,
@@ -248,6 +252,8 @@ class ReportModel {
       'dueAt': dueAt == null ? null : Timestamp.fromDate(dueAt!),
       'escalated': escalated,
       'rejectedAsFake': rejectedAsFake,
+      'pointsVerified': pointsVerified,
+      'pointsResolved': pointsResolved,
       'rating': rating,
       'ratingComment': ratingComment,
       'ratedAt': ratedAt == null ? null : Timestamp.fromDate(ratedAt!),
@@ -314,6 +320,8 @@ class ReportModel {
       dueAt: readDate(map['dueAt']),
       escalated: map['escalated'] as bool? ?? false,
       rejectedAsFake: map['rejectedAsFake'] as bool? ?? false,
+      pointsVerified: map['pointsVerified'] as bool? ?? false,
+      pointsResolved: map['pointsResolved'] as bool? ?? false,
       rating: (map['rating'] as num?)?.toInt(),
       ratingComment: map['ratingComment'] as String?,
       ratedAt: readDate(map['ratedAt']),

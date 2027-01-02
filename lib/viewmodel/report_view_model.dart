@@ -21,6 +21,8 @@ import 'package:urban_eye/services/ocr_service.dart';
 /// Sprint 5: US-44 water depth, US-49 unsafe construction,
 /// US-50 confidential mode, US-62 reopen
 /// Sprint 6: US-32 pole QR scan fills the pole ID and location
+/// (US-10 offline saving is in OfflineViewModel)
+/// Sprint 7: US-53 AI photo attached, US-38 AI road suggestion applied
 class ReportViewModel extends ChangeNotifier {
   final ReportRepo _reportRepo;
   final ImagePicker _picker = ImagePicker();

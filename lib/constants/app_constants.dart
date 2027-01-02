@@ -22,6 +22,7 @@ class Collections {
   static const String permits = "building_permits"; // US-51
 
   // ---------- Sprint 7 ----------
+  static const String parkingZones = "parking_zones"; // US-20
   static const String slaDoc = "sla"; // settings/sla  US-72 deadlines
 }
 
@@ -124,6 +125,14 @@ class AppRules {
   // US-04 spam and abuse protection
   static const int maxReportsPerHour = 10;
   static const int fakeReportsToFlag = 3;
+
+  // US-38 / US-53 AI suggestion must appear within 5 seconds
+  static const int aiTimeoutSeconds = 5;
+  static const double aiMinConfidence = 0.5;
+
+  // US-60 civic points and badges
+  static const int pointsVerified = 10;
+  static const int pointsResolvedBonus = 5;
 
   static bool isInsideMunicipality(double lat, double lng) {
     return lat >= boundaryMinLat &&

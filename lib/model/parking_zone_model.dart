@@ -37,7 +37,7 @@ class ParkingZoneModel {
   });
 
   /// Middle of the area, used for the label marker.
-  RoutePoint get centre {
+  ParkingZonePoint get centre {
     double lat = 0, lng = 0;
     for (final p in points) {
       lat += p.latitude;

@@ -1,4 +1,4 @@
-# UrbanEye AI — Flutter app (Sprint 1 → Sprint 5)
+# UrbanEye AI — Flutter app (Sprint 1 → Sprint 7)
 
 Civic issue reporting app for Kathmandu Metropolitan City.
 Citizens report problems (parking, waste, street lights, roads, water & drainage,
@@ -14,7 +14,7 @@ department admin, handled by field workers, and tracked on a status timeline.
   buttons use **flutter_spinkit**.
 * **Database / backend:** Firebase Auth, Cloud Firestore, Firebase Storage,
   Firebase Cloud Messaging, one Cloud Function, Trigger Email extension.
-* **Scope:** the 52 user stories planned for Sprints 1–5 in `UrbanEye.xlsx`.
+* **Scope:** the 68 user stories planned for Sprints 1–7 in `UrbanEye.xlsx`.
 * **Language:** Nepali / English toggle on the login screen and in Profile (US-03).
 * **Logo & colours:** UrbanEye AI logo (`assets/images/logo.png`), palette taken from the logo.
 
@@ -31,7 +31,7 @@ Same top-level layout as the reference repo:
 | `repository/user_repo.dart` + `user_repo_impl.dart` | `repository/<feature>_repo.dart` + `<feature>_repo_impl.dart` |
 | `viewmodel/user_view_model.dart` | `viewmodel/<feature>_view_model.dart` |
 | `view/splash_screen.dart` | `view/splash_screen.dart` |
-| `view/authentication/login_screen.dart`, `register_screen.dart`, `forget_password.dart`, `widgets/` | same files + `staff_activation_screen.dart` |
+| `view/authentication/login_screen.dart`, `register_screen.dart`, `forget_password.dart`, `widgets/` | same files (sign up is part of `login_screen.dart`) + `staff_activation_screen.dart` |
 | `view/dashboard/dashboard_screen.dart`, `home_screen.dart`, `widgets/` | citizen dashboard (bottom bar) + home feed |
 | `assets/images/` | `assets/images/logo.png` |
 
@@ -46,6 +46,7 @@ lib/
 ├── firebase_options.dart
 ├── main.dart
 ├── constants/
+│   ├── abusive_words.dart
 │   ├── app_colors.dart
 │   ├── app_constants.dart
 │   ├── app_images.dart
@@ -57,12 +58,23 @@ lib/
 │   └── sort_by.dart
 ├── model/
 │   ├── after_photo.dart
+│   ├── ai_suggestion.dart
+│   ├── building_permit_model.dart
+│   ├── civic_badge.dart
 │   ├── comment_model.dart
 │   ├── department_stats.dart
+│   ├── flood_area_model.dart
+│   ├── missed_pickup_model.dart
 │   ├── notification_model.dart
+│   ├── parking_zone_model.dart
+│   ├── pending_report.dart
+│   ├── plate_history.dart
+│   ├── pole_model.dart
 │   ├── report_draft.dart
 │   ├── report_model.dart
+│   ├── road_closure_model.dart
 │   ├── schedule_model.dart
+│   ├── sla_config.dart
 │   ├── staff_model.dart
 │   ├── timeline_entry.dart
 │   ├── truck_model.dart
@@ -76,17 +88,39 @@ lib/
 │   ├── feed_repo_impl.dart
 │   ├── field_worker_repo.dart
 │   ├── field_worker_repo_impl.dart
+│   ├── flood_area_repo.dart
+│   ├── flood_area_repo_impl.dart
 │   ├── map_repo.dart
 │   ├── map_repo_impl.dart
+│   ├── missed_pickup_repo.dart
+│   ├── missed_pickup_repo_impl.dart
 │   ├── notification_repo.dart
 │   ├── notification_repo_impl.dart
+│   ├── offender_repo.dart
+│   ├── offender_repo_impl.dart
+│   ├── offline_repo.dart
+│   ├── offline_repo_impl.dart
+│   ├── parking_zone_repo.dart
+│   ├── parking_zone_repo_impl.dart
+│   ├── permit_repo.dart
+│   ├── permit_repo_impl.dart
+│   ├── pole_repo.dart
+│   ├── pole_repo_impl.dart
+│   ├── rating_repo.dart
+│   ├── rating_repo_impl.dart
 │   ├── report_repo.dart
 │   ├── report_repo_impl.dart
 │   ├── report_status_helper.dart
+│   ├── road_closure_repo.dart
+│   ├── road_closure_repo_impl.dart
 │   ├── routing_repo.dart
 │   ├── routing_repo_impl.dart
 │   ├── schedule_repo.dart
 │   ├── schedule_repo_impl.dart
+│   ├── sla_repo.dart
+│   ├── sla_repo_impl.dart
+│   ├── spam_repo.dart
+│   ├── spam_repo_impl.dart
 │   ├── staff_repo.dart
 │   ├── staff_repo_impl.dart
 │   ├── truck_repo.dart
@@ -95,17 +129,28 @@ lib/
 │   └── user_repo_impl.dart
 ├── services/
 │   ├── after_photo_service.dart
+│   ├── ai_vision_service.dart
+│   ├── connectivity_service.dart
+│   ├── flood_cluster_service.dart
+│   ├── geo_service.dart
 │   ├── local_notification_service.dart
 │   ├── location_service.dart
 │   ├── media_check_service.dart
 │   ├── navigation_service.dart
 │   ├── ocr_service.dart
 │   ├── priority_service.dart
+│   ├── profanity_filter.dart
 │   ├── push_notification_service.dart
 │   └── watermark_service.dart
 ├── view/
 │   ├── role_router.dart
 │   ├── splash_screen.dart
+│   ├── account_review/
+│   │   ├── account_review_screen.dart
+│   │   └── widgets/
+│   │       ├── account_tile.dart
+│   │       ├── block_account_sheet.dart
+│   │       └── blocked_banner.dart
 │   ├── admin/
 │   │   ├── admin_report_detail_screen.dart
 │   │   ├── dept_admin_home_screen.dart
@@ -135,10 +180,17 @@ lib/
 │   │       ├── reporter_info.dart
 │   │       ├── score_badge.dart
 │   │       └── verify_reject_buttons.dart
+│   ├── ai/
+│   │   ├── ai_category_screen.dart
+│   │   └── widgets/
+│   │       ├── ai_analyzing_card.dart
+│   │       ├── ai_category_result.dart
+│   │       ├── ai_entry_card.dart
+│   │       ├── confidence_bar.dart
+│   │       └── pothole_suggestion_card.dart
 │   ├── authentication/
 │   │   ├── forget_password.dart
 │   │   ├── login_screen.dart
-│   │   ├── register_screen.dart
 │   │   ├── staff_activation_screen.dart
 │   │   └── widgets/
 │   │       ├── auth_header.dart
@@ -149,6 +201,7 @@ lib/
 │   ├── city_map/
 │   │   ├── city_map_screen.dart
 │   │   └── widgets/
+│   │       ├── closure_map_marker.dart
 │   │       ├── map_layer_panel.dart
 │   │       ├── map_legend.dart
 │   │       ├── map_report_sheet.dart
@@ -161,6 +214,7 @@ lib/
 │   │       └── comments_preview_card.dart
 │   ├── common/
 │   │   ├── access_denied_screen.dart
+│   │   ├── point_picker_screen.dart
 │   │   ├── role_guard.dart
 │   │   └── widgets/
 │   │       ├── app_logo.dart
@@ -172,6 +226,7 @@ lib/
 │   │       ├── language_toggle.dart
 │   │       ├── list_tile_shimmer.dart
 │   │       ├── net_image.dart
+│   │       ├── osm_tile_layer.dart
 │   │       ├── pill.dart
 │   │       ├── primary_button.dart
 │   │       ├── report_card.dart
@@ -200,6 +255,21 @@ lib/
 │   │   └── widgets/
 │   │       ├── task_action_bar.dart
 │   │       └── task_list.dart
+│   ├── flood_area/
+│   │   ├── flood_area_form_screen.dart
+│   │   ├── flood_areas_screen.dart
+│   │   └── widgets/
+│   │       ├── flood_area_sheet.dart
+│   │       ├── flood_area_tile.dart
+│   │       └── radius_slider.dart
+│   ├── missed_pickup/
+│   │   ├── missed_pickup_form_screen.dart
+│   │   ├── missed_pickups_admin_screen.dart
+│   │   └── widgets/
+│   │       ├── missed_pickup_card.dart
+│   │       ├── missed_pickup_status_pill.dart
+│   │       ├── missed_pickup_tile.dart
+│   │       └── reschedule_sheet.dart
 │   ├── my_reports/
 │   │   ├── my_reports_screen.dart
 │   │   └── widgets/
@@ -210,6 +280,52 @@ lib/
 │   │   └── widgets/
 │   │       ├── notification_bell.dart
 │   │       └── notification_tile.dart
+│   ├── offender/
+│   │   ├── plate_history_screen.dart
+│   │   ├── plate_search_screen.dart
+│   │   └── widgets/
+│   │       ├── plate_history_tile.dart
+│   │       ├── plate_summary_card.dart
+│   │       ├── repeat_offender_pill.dart
+│   │       └── violation_tile.dart
+│   ├── offline/
+│   │   ├── pending_uploads_screen.dart
+│   │   └── widgets/
+│   │       ├── offline_banner.dart
+│   │       ├── pending_upload_card.dart
+│   │       └── pending_uploads_banner.dart
+│   ├── parking_zone/
+│   │   ├── parking_zone_editor_screen.dart
+│   │   ├── parking_zones_screen.dart
+│   │   └── widgets/
+│   │       ├── zone_info_sheet.dart
+│   │       ├── zone_polygons.dart
+│   │       └── zone_tile.dart
+│   ├── permit/
+│   │   ├── manage_permits_screen.dart
+│   │   ├── permit_form_screen.dart
+│   │   ├── permit_lookup_screen.dart
+│   │   └── widgets/
+│   │       ├── permit_not_found_card.dart
+│   │       ├── permit_result_card.dart
+│   │       ├── permit_search_bar.dart
+│   │       ├── permit_status_pill.dart
+│   │       └── permit_tile.dart
+│   ├── points/
+│   │   ├── my_points_screen.dart
+│   │   └── widgets/
+│   │       ├── badge_tile.dart
+│   │       ├── how_to_earn_card.dart
+│   │       ├── points_history_tile.dart
+│   │       └── points_summary_card.dart
+│   ├── pole/
+│   │   ├── manage_poles_screen.dart
+│   │   ├── pole_form_screen.dart
+│   │   ├── pole_scanner_screen.dart
+│   │   └── widgets/
+│   │       ├── pole_qr_card.dart
+│   │       ├── pole_tile.dart
+│   │       └── scan_frame_overlay.dart
 │   ├── profile/
 │   │   ├── profile_screen.dart
 │   │   └── widgets/
@@ -218,6 +334,13 @@ lib/
 │   │       ├── profile_header_card.dart
 │   │       ├── profile_menu_tile.dart
 │   │       └── reminder_setting_tile.dart
+│   ├── rating/
+│   │   ├── rate_resolution_screen.dart
+│   │   └── widgets/
+│   │       ├── given_rating_card.dart
+│   │       ├── rate_resolution_card.dart
+│   │       ├── rating_summary_card.dart
+│   │       └── star_rating_bar.dart
 │   ├── report/
 │   │   ├── create_report_screen.dart
 │   │   ├── map_picker_screen.dart
@@ -258,6 +381,13 @@ lib/
 │   │       ├── water_depth_option.dart
 │   │       ├── water_depth_selector.dart
 │   │       └── withdraw_dialog.dart
+│   ├── road_closure/
+│   │   ├── road_closure_form_screen.dart
+│   │   ├── road_closures_screen.dart
+│   │   └── widgets/
+│   │       ├── closure_dates_card.dart
+│   │       ├── closure_map_sheet.dart
+│   │       └── road_closure_tile.dart
 │   ├── schedule/
 │   │   ├── collection_schedule_screen.dart
 │   │   ├── edit_ward_schedule_screen.dart
@@ -268,6 +398,12 @@ lib/
 │   │       ├── schedule_shimmer.dart
 │   │       ├── slot_editor_card.dart
 │   │       └── ward_schedule_tile.dart
+│   ├── sla/
+│   │   ├── overdue_reports_screen.dart
+│   │   ├── sla_settings_screen.dart
+│   │   └── widgets/
+│   │       ├── overdue_alert_banner.dart
+│   │       └── sla_hours_tile.dart
 │   ├── staff/
 │   │   ├── staff_form_screen.dart
 │   │   ├── staff_list_screen.dart
@@ -275,6 +411,13 @@ lib/
 │   │       ├── replace_admin_dialog.dart
 │   │       ├── staff_tile.dart
 │   │       └── ward_chip_selector.dart
+│   ├── streetlight_map/
+│   │   ├── streetlight_map_screen.dart
+│   │   └── widgets/
+│   │       ├── pole_status_legend.dart
+│   │       ├── pole_status_marker.dart
+│   │       ├── pole_status_sheet.dart
+│   │       └── pole_status_style.dart
 │   ├── super_admin/
 │   │   ├── all_reports_screen.dart
 │   │   ├── departments_screen.dart
@@ -287,23 +430,43 @@ lib/
 │   │       └── summary_count_row.dart
 │   └── truck/
 │       ├── driver_duty_screen.dart
+│       ├── live_truck_map_screen.dart
 │       ├── manage_trucks_screen.dart
+│       ├── route_editor_screen.dart
 │       ├── truck_form_screen.dart
 │       └── widgets/
 │           ├── duty_status_card.dart
+│           ├── live_tracking_card.dart
+│           ├── route_summary_tile.dart
 │           ├── truck_alert_card.dart
-│           └── truck_tile.dart
+│           ├── truck_eta_card.dart
+│           ├── truck_map_marker.dart
+│           ├── truck_tile.dart
+│           └── working_hours_fields.dart
 └── viewmodel/
     ├── admin_view_model.dart
+    ├── ai_view_model.dart
     ├── comment_view_model.dart
     ├── feed_view_model.dart
     ├── field_worker_view_model.dart
+    ├── flood_area_view_model.dart
     ├── language_view_model.dart
     ├── map_view_model.dart
+    ├── missed_pickup_view_model.dart
     ├── notification_view_model.dart
+    ├── offender_view_model.dart
+    ├── offline_view_model.dart
+    ├── parking_zone_view_model.dart
+    ├── permit_view_model.dart
+    ├── points_view_model.dart
+    ├── pole_view_model.dart
+    ├── rating_view_model.dart
     ├── report_filter.dart
     ├── report_view_model.dart
+    ├── road_closure_view_model.dart
     ├── schedule_view_model.dart
+    ├── sla_view_model.dart
+    ├── spam_view_model.dart
     ├── staff_view_model.dart
     ├── super_admin_view_model.dart
     ├── truck_view_model.dart
@@ -391,6 +554,36 @@ search the project for `US-15` (for example) to find all of its code.
 | US-62 | Reopen within 7 days with reason + new photo | `view/report/reopen_report_screen.dart`, `widgets/reopen_card.dart`, `widgets/reopen_photo_box.dart`, `report_repo_impl.dart → reopenReport` |
 | US-70 | Department-wise dashboard (total, pending, resolved, overdue, avg time, date range) | `view/super_admin/departments_screen.dart`, `widgets/department_stats_card.dart`, `stat_cell.dart`, `super_admin_view_model.dart → departmentStats` |
 
+### Sprint 6
+| Story | Feature | Main files |
+|---|---|---|
+| US-10 | Offline report saving with auto-sync ("Pending upload", upload when internet returns, confirmation, original time + GPS kept) | `view/offline/*`, `viewmodel/offline_view_model.dart`, `repository/offline_repo_impl.dart` (phone storage), `services/connectivity_service.dart`, `model/pending_report.dart` |
+| US-19 | Repeat offender vehicle tracking (verified violations per plate, "Repeat Offender" from 3, full history) | `view/offender/*`, `viewmodel/offender_view_model.dart`, `repository/offender_repo_impl.dart`, `model/plate_history.dart`, parking dashboard |
+| US-28 | Live garbage truck tracking (every 30 s, only in working hours, route + arrival time) | `view/truck/live_truck_map_screen.dart`, `route_editor_screen.dart`, `truck/widgets/*`, `viewmodel/truck_view_model.dart`, `services/geo_service.dart` |
+| US-29 | Missed pickup complaint (after the slot has passed, sent to Waste Admin, reschedule + notify) | `view/missed_pickup/*`, `viewmodel/missed_pickup_view_model.dart`, `repository/missed_pickup_repo_impl.dart` |
+| US-32 | QR code / pole ID scan (fills pole ID + location, typed ID, invalid ID error) | `view/pole/*`, `report/widgets/streetlight_fields.dart`, `viewmodel/pole_view_model.dart`, `repository/pole_repo_impl.dart` |
+| US-39 | Road closure and repair alerts (Road Admin posts, nearby wards notified, on map until end date) | `view/road_closure/*`, `viewmodel/road_closure_view_model.dart`, `repository/road_closure_repo_impl.dart`, `functions/index.js → roadClosureAlert`, city map layer |
+| US-45 | Flood-prone area map (3+ waterlogging reports within 300 m, admin add/remove, layer on/off) | `view/flood_area/*`, `services/flood_cluster_service.dart`, `viewmodel/flood_area_view_model.dart`, `repository/flood_area_repo_impl.dart`, city map layer |
+| US-51 | Building permit verification lookup (permit / house / ward search, status + floors + validity, "Report this building") | `view/permit/*`, `viewmodel/permit_view_model.dart`, `repository/permit_repo_impl.dart` |
+| US-61 | Rate resolution quality (1-5 stars + comment, 7 days, average on department dashboard) | `view/rating/*`, `viewmodel/rating_view_model.dart`, `repository/rating_repo_impl.dart`, department dashboard + Super Admin stats |
+
+### Sprint 7
+| Story | Feature | Main files |
+|---|---|---|
+| US-04 | Spam and abuse protection (10 reports / hour, 3 fake = flagged, Super Admin blocks / unblocks, abusive words filtered) | `view/account_review/*`, `viewmodel/spam_view_model.dart`, `repository/spam_repo_impl.dart`, `services/profanity_filter.dart`, `constants/abusive_words.dart`, reject dialog "Fake / spam report" |
+| US-20 | No-parking zone map layer (red areas, Parking Admin add / edit / remove, tap for name + rules) | `view/parking_zone/*`, `viewmodel/parking_zone_view_model.dart`, `repository/parking_zone_repo_impl.dart`, city map layer, `services/geo_service.dart → pointInPolygon` |
+| US-33 | Streetlight status map (green / yellow / orange, tap for ID + status + last repair, live updates) | `view/streetlight_map/*`, `model/pole_model.dart` (status), `repository/report_status_helper.dart → _updatePole`, pole form status |
+| US-38 | AI pothole detection (sub-category + severity in ≤ 5 s, accept or change) | `view/ai/widgets/pothole_suggestion_card.dart`, `services/ai_vision_service.dart → detectPothole`, `viewmodel/ai_view_model.dart`, `ml/` |
+| US-53 | AI auto-categorization (one of six categories in ≤ 5 s, accept or change) | `view/ai/ai_category_screen.dart`, `ai/widgets/*`, `services/ai_vision_service.dart → suggestCategory`, `ml/` |
+| US-60 | Civic points and badges (10 verified + 5 resolved, badges at 50 / 200 / 500, rejected = 0) | `view/points/*`, `model/civic_badge.dart`, `viewmodel/points_view_model.dart`, `repository/report_status_helper.dart → _givePoints` |
+| US-72 | SLA deadlines and auto-escalation (time per category, "Overdue", email + dashboard alert) | `view/sla/*`, `model/sla_config.dart`, `viewmodel/sla_view_model.dart`, `repository/sla_repo_impl.dart`, `functions/index.js → slaEscalation`, "Overdue" pill on every report card |
+
+**AI models (US-38, US-53):** the app code is complete and runs on the phone with ML Kit, but the
+trained models are **not included** - they need your own photos. Follow `ml/README.md`
+(collect → `train_model.py` → `evaluate_model.py` shows the ≥ 80% accuracy for the
+acceptance criteria → copy to `assets/models/`). Without them the app falls back to
+ML Kit's built-in labels and tells the user it is a basic model.
+
 **Change from the spreadsheet:** US-01 asked for phone OTP; as requested it now uses
 **email + password** login (with a verification email on sign-up and a forget-password link).
 
@@ -417,12 +610,24 @@ notification permissions added). **iOS:** after the first run set
    `firebase deploy --only firestore:rules,storage`
 4. **Emails** (staff invitations, new-report emails, traffic police): install the
    **"Trigger Email from Firestore"** extension, collection `mail`, any SMTP account.
-5. **Push notifications + truck alerts** (Blaze plan):
-   `cd functions && npm install && cd .. && firebase deploy --only functions,firestore:indexes`
-   (`truckArrivalAlert` uses the users index in `firestore.indexes.json`).
+5. **Push notifications, truck alerts, road closure alerts, SLA escalation** (Blaze plan):
+   `cd functions && npm install && cd .. && firebase deploy --only functions,firestore:indexes,firestore:rules`
+   (`slaEscalation` runs every 30 minutes and emails overdue reports to the Super Admin, US-72;
+   it needs the composite indexes in `firestore.indexes.json`)
+   (`truckArrivalAlert` uses the users index in `firestore.indexes.json`;
+   `roadClosureAlert` notifies citizens of the nearby wards, US-39).
 6. **Truck alerts (US-27):** the Waste Admin adds trucks from the truck icon on the Waste dashboard;
    a Waste field worker opens **Truck duty** (truck icon on My tasks) and keeps the screen open while driving;
    citizens turn on **Garbage truck arrival alert** on the Schedule tab.
+7. **Sprint 6 admin data** (each from an icon on that department's dashboard):
+   * Waste Admin: truck **working hours** and **route on the map** (truck form, US-28), **Missed pickups** (US-29)
+   * Streetlight Admin: **Poles and QR codes** — add each pole, then print its QR code (US-32)
+   * Road Admin: **Road closures** (US-39) · Water Admin: **Flood-prone areas** (US-45)
+   * Construction Admin: **Building permits** (US-51) · Parking Admin: **Search number plate** (US-19)
+8. **Sprint 7 setup:**
+   * Super Admin → Departments tab → timer icon: **SLA deadlines** (US-72); Reports tab → shield icon: **Account review** (US-04)
+   * Parking Admin → **No-parking zones** (US-20) · Streetlight Admin → **Street light map**; set pole status in the pole form (US-33)
+   * AI models: see `ml/README.md` (US-38, US-53)
 
 ### 3.3 First Super Admin
 1. Authentication → *Add user* (email + password) → copy the **UID**.
@@ -440,6 +645,8 @@ notification permissions added). **iOS:** after the first run set
 flutter run
 flutter test        # logic tests, no Firebase needed
 ```
+Offline saving (US-10) keeps reports **on the phone only** (`shared_preferences` + the app folder),
+never in Firebase, until they upload.
 
 ## 4. Firestore collections
 | Collection | Purpose |
@@ -448,7 +655,14 @@ flutter test        # logic tests, no Firebase needed
 | `staff/{email}` | invited admins / field workers |
 | `reports/{id}` + `private/reporter` | report (public data) + reporter identity for admins |
 | `reports/{id}/comments` | comments (US-59) |
-| `trucks/{id}` | garbage trucks, route wards, live position while on duty (US-27) |
+| `trucks/{id}` | garbage trucks, route wards, working hours, route, live position while on duty (US-27, US-28) |
+| `missed_pickups/{citizenId_date}` | missed pickup complaints (US-29) |
+| `poles/{poleId}` | street light poles for the QR scan (US-32) |
+| `road_closures/{id}` | road closures shown until the end date (US-39) |
+| `flood_areas/{id}` | flood-prone areas added / removed by the Water Admin (US-45) |
+| `building_permits/{permitNo}` | permits for the citizen lookup (US-51) |
+| `parking_zones/{id}` | no-parking zones (US-20) |
+| `settings/sla` | SLA hours per category / sub-category (US-72) |
 | `counters`, `notifications`, `mail`, `collection_schedules`, `settings` | tracking numbers, notification centre, emails, ward schedules, traffic police email |
 
 ## 5. Design & language

@@ -29,6 +29,20 @@ class MapLayerPanel extends StatelessWidget {
               selected: vm.showWater,
               onSelected: vm.toggleWater,
             ),
+            // US-39 closed roads (Sprint 6)
+            FilterChip(
+              avatar: const Icon(Icons.block, size: 18, color: AppColors.danger),
+              label: Text("${tr("Road closures")} (${vm.closureCount})"),
+              selected: vm.showClosures,
+              onSelected: vm.toggleClosures,
+            ),
+            // US-20 no-parking zones (Sprint 7)
+            FilterChip(
+              avatar: const Icon(Icons.do_not_disturb_on_outlined, size: 18, color: AppColors.danger),
+              label: Text("${tr("No-parking zones")} (${vm.zoneCount})"),
+              selected: vm.showZones,
+              onSelected: vm.toggleZones,
+            ),
             // US-45.3 flood-prone areas on / off (Sprint 6)
             FilterChip(
               avatar: const Icon(Icons.flood_outlined, size: 18, color: AppColors.info),

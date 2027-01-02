@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:urban_eye/view/parking_zone/parking_zones_screen.dart';
 import 'package:urban_eye/constants/app_colors.dart';
 import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/constants/report_categories.dart';
@@ -45,6 +46,14 @@ class ParkingAdminDashboard extends StatelessWidget {
             RepeatOffenderPill(report: report), // US-19
           ],
           appBarActions: (context) => [
+            IconButton(
+              tooltip: "No-parking zones",
+              icon: const Icon(Icons.do_not_disturb_on_outlined),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const ParkingZonesScreen()),
+              ),
+            ),
             IconButton(
               tooltip: "Repeat offenders",
               icon: const Icon(Icons.warning_amber_outlined),

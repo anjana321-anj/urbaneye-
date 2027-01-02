@@ -52,6 +52,12 @@ flutter {
     source = "../.."
 }
 
+// google_mlkit_image_labeling pulls in the obsolete firebase-iid, whose classes
+// clash with firebase-messaging. It is only needed for Firebase-hosted models.
+configurations.all {
+    exclude(group = "com.google.firebase", module = "firebase-iid")
+}
+
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

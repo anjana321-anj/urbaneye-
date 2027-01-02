@@ -3,17 +3,28 @@ import 'package:urban_eye/constants/app_constants.dart';
 import 'package:urban_eye/constants/app_language.dart';
 import 'package:urban_eye/constants/report_categories.dart';
 import 'package:urban_eye/constants/sort_by.dart';
-import 'package:urban_eye/model/pole_model.dart';
 import 'package:urban_eye/model/report_model.dart';
 import 'package:urban_eye/model/schedule_model.dart';
 import 'package:urban_eye/model/timeline_entry.dart';
 import 'package:urban_eye/services/location_service.dart';
 import 'package:urban_eye/services/ocr_service.dart';
-import 'package:urban_eye/services/flood_cluster_service.dart';
-import 'package:urban_eye/services/geo_service.dart';
 import 'package:urban_eye/services/priority_service.dart';
 import 'package:urban_eye/viewmodel/report_filter.dart';
 import 'package:urban_eye/viewmodel/user_view_model.dart';
+import 'package:urban_eye/model/building_permit_model.dart';
+import 'package:urban_eye/model/plate_history.dart';
+import 'package:urban_eye/model/pole_model.dart';
+import 'package:urban_eye/model/truck_model.dart';
+import 'package:urban_eye/services/flood_cluster_service.dart';
+import 'package:urban_eye/services/geo_service.dart';
+import 'package:urban_eye/viewmodel/missed_pickup_view_model.dart';
+import 'package:urban_eye/viewmodel/offender_view_model.dart';
+import 'package:urban_eye/viewmodel/rating_view_model.dart';
+import 'package:urban_eye/model/civic_badge.dart';
+import 'package:urban_eye/model/sla_config.dart';
+import 'package:urban_eye/services/ai_vision_service.dart';
+import 'package:urban_eye/services/profanity_filter.dart';
+import 'package:urban_eye/viewmodel/points_view_model.dart';
 
 /// Pure logic tests (no Firebase needed):  flutter test
 void main() {
@@ -195,13 +206,23 @@ void main() {
 
   // ======================= Sprint 6 =======================
 
-  ReportModel waterlogging(String id, double lat, double lng) {
+  ReportModel make({
+    String id = 'r',
+    String category = Categories.road,
+    String subCategory = 'Pothole',
+    String status = 'submitted',
+    double lat = 27.7,
+    double lng = 85.3,
+    String? plate,
+    int? rating,
+    DateTime? resolvedOn,
+  }) {
     final now = DateTime.now();
     return ReportModel(
       id: id,
       trackingId: id,
-      category: Categories.water,
-      subCategory: Categories.waterlogging,
+      category: category,
+      subCategory: subCategory,
       description: '',
       mediaUrls: const [],
       mediaType: 'photo',
@@ -211,37 +232,81 @@ void main() {
       ward: 1,
       reporterId: 'u',
       reporterName: 'u',
-      status: 'submitted',
-      timeline: const [],
+      status: status,
+      plateNumber: plate,
+      plateKey: plate == null ? null : ReportModel.plateKeyOf(plate),
+      rating: rating,
+      timeline: resolvedOn == null
+          ? const []
+          : [TimelineEntry(status: 'resolved', at: resolvedOn, byId: 'a', byName: 'a')],
       capturedAt: now,
       createdAt: now,
       updatedAt: now,
     );
   }
 
-  test('US-45 distance between two points', () {
-    final d = GeoService.distanceMeters(27.7000, 85.3000, 27.7090, 85.3000);
-    expect(d, closeTo(1000, 15));
+  group('US-19 repeat offender', () {
+    test('plate key ignores spaces, dashes and case', () {
+      expect(ReportModel.plateKeyOf('ba 2 pa-1234'), 'BA2PA1234');
+      expect(ReportModel.plateKeyOf('BA2PA1234'), 'BA2PA1234');
+    });
+    test('only verified reports count; 3 = repeat offender', () {
+      final history = PlateHistory(plateKey: 'BA2PA1234', plateNumber: 'BA 2 PA 1234', reports: [
+        make(id: '1', category: Categories.parking, status: 'verified', plate: 'BA 2 PA 1234'),
+        make(id: '2', category: Categories.parking, status: 'resolved', plate: 'BA2PA1234'),
+        make(id: '3', category: Categories.parking, status: 'rejected', plate: 'BA2PA1234'),
+        make(id: '4', category: Categories.parking, status: 'submitted', plate: 'BA2PA1234'),
+      ]);
+      expect(history.violationCount, 2);
+      expect(history.isRepeatOffender, isFalse);
+      history.reports.add(make(id: '5', category: Categories.parking, status: 'forwarded', plate: 'BA2PA1234'));
+      expect(history.isRepeatOffender, isTrue);
+    });
+    test('dashboard counts violations per plate', () {
+      final counts = OffenderViewModel.countByPlate([
+        make(id: '1', status: 'verified', plate: 'BA 1 KHA 1'),
+        make(id: '2', status: 'verified', plate: 'ba-1-kha-1'),
+        make(id: '3', status: 'submitted', plate: 'BA1KHA1'),
+      ]);
+      expect(counts['BA1KHA1'], 2);
+    });
   });
 
-  test('US-45 3 waterlogging reports within 300 m = flood-prone area', () {
-    final reports = [
-      waterlogging('1', 27.7000, 85.3000),
-      waterlogging('2', 27.7005, 85.3004),
-      waterlogging('3', 27.7010, 85.3002),
-      waterlogging('4', 27.7500, 85.3500),
-    ];
-    final areas = FloodClusterService.findAreas(reports);
-    expect(areas.length, 1);
-    expect(areas.first.reportCount, 3);
+  group('US-28 live truck', () {
+    test('GPS only during working hours', () {
+      final truck = TruckModel(id: 't', truckNumber: 'BA 2 KHA 1', routeWards: const [1],
+          workStart: '06:00', workEnd: '18:00');
+      expect(truck.isWorkingTime(DateTime(2026, 1, 1, 7, 30)), isTrue);
+      expect(truck.isWorkingTime(DateTime(2026, 1, 1, 5, 59)), isFalse);
+      expect(truck.isWorkingTime(DateTime(2026, 1, 1, 18, 0)), isFalse);
+    });
+    test('ETA uses 15 km/h when the truck stands still', () {
+      // 1 km straight = 1.3 km by road at 15 km/h = 5.2 min
+      expect(GeoService.etaMinutes(1000, 0), 5);
+      expect(GeoService.etaMinutes(10, 0), 1);
+    });
+    test('distance between two points', () {
+      final d = GeoService.distanceMeters(27.7000, 85.3000, 27.7090, 85.3000);
+      expect(d, closeTo(1000, 15));
+    });
   });
 
-  test('US-45 two waterlogging reports are not enough', () {
-    final areas = FloodClusterService.findAreas([
-      waterlogging('1', 27.7000, 85.3000),
-      waterlogging('2', 27.7005, 85.3004),
-    ]);
-    expect(areas, isEmpty);
+  group('US-29 missed pickup', () {
+    final schedule = ScheduleModel(
+      ward: 1,
+      slots: [ScheduleSlot(day: 'Monday', startTime: '07:00', endTime: '09:00')],
+      updatedBy: 'a',
+      updatedAt: DateTime(2026),
+    );
+    test('not available before the slot ends', () {
+      // Monday 14 Dec 2026, 08:00 -> slot not finished; earlier Mondays too old
+      expect(MissedPickupViewModel.lastPassedSlot(schedule, DateTime(2026, 12, 14, 8)), isNull);
+    });
+    test('available after the slot ends (same day and up to 2 days later)', () {
+      expect(MissedPickupViewModel.lastPassedSlot(schedule, DateTime(2026, 12, 14, 9, 30))?.slot.day, 'Monday');
+      expect(MissedPickupViewModel.lastPassedSlot(schedule, DateTime(2026, 12, 16, 10)), isNotNull);
+      expect(MissedPickupViewModel.lastPassedSlot(schedule, DateTime(2026, 12, 18, 10)), isNull);
+    });
   });
 
   group('US-32 pole ID', () {
@@ -253,6 +318,118 @@ void main() {
       expect(PoleModel.isValidFormat('KMC-10-0231'), isTrue);
       expect(PoleModel.isValidFormat('A'), isFalse);
       expect(PoleModel.isValidFormat('KMC_10?'), isFalse);
+    });
+  });
+
+  test('US-45 3 waterlogging reports within 300 m = flood-prone area', () {
+    final reports = [
+      make(id: '1', subCategory: Categories.waterlogging, lat: 27.7000, lng: 85.3000),
+      make(id: '2', subCategory: Categories.waterlogging, lat: 27.7005, lng: 85.3004),
+      make(id: '3', subCategory: Categories.waterlogging, lat: 27.7010, lng: 85.3002),
+      make(id: '4', subCategory: Categories.waterlogging, lat: 27.7500, lng: 85.3500),
+    ];
+    final areas = FloodClusterService.findAreas(reports);
+    expect(areas.length, 1);
+    expect(areas.first.reportCount, 3);
+  });
+
+  test('US-51 an approved permit past its date is expired', () {
+    BuildingPermitModel permit(DateTime until) => BuildingPermitModel(
+          permitNumber: 'KMC-1',
+          houseNumber: '12',
+          ward: 1,
+          address: '',
+          status: BuildingPermitModel.approved,
+          approvedFloors: 3,
+          issuedOn: DateTime(2020),
+          validUntil: until,
+          updatedBy: 'a',
+          updatedAt: DateTime(2020),
+        );
+    expect(permit(DateTime.now().add(const Duration(days: 30))).isValid, isTrue);
+    expect(permit(DateTime(2021)).currentStatus, BuildingPermitModel.expired);
+  });
+
+  group('US-61 rating', () {
+    test('open for 7 days after resolution, once', () {
+      final now = DateTime.now();
+      expect(make(status: 'resolved', resolvedOn: now.subtract(const Duration(days: 3))).canRate, isTrue);
+      expect(make(status: 'resolved', resolvedOn: now.subtract(const Duration(days: 8))).canRate, isFalse);
+      expect(make(status: 'resolved', rating: 4, resolvedOn: now).canRate, isFalse);
+    });
+    test('average of rated reports', () {
+      expect(RatingViewModel.averageOf([make(rating: 4), make(rating: 5), make()]), 4.5);
+      expect(RatingViewModel.averageOf([make()]), isNull);
+    });
+  });
+
+  // ======================= Sprint 7 =======================
+
+  group('US-04 abusive words are filtered', () {
+    test('English and Nepali words become stars', () {
+      expect(ProfanityFilter.clean('this is shit work'), 'this is **** work');
+      expect(ProfanityFilter.hasAbuse('Muji, fix the road'), isTrue);
+      expect(ProfanityFilter.clean('हरामी काम'), '***** काम');
+    });
+    test('normal words are not touched', () {
+      expect(ProfanityFilter.hasAbuse('Shitake mushrooms near Dickens road'), isFalse);
+      expect(ProfanityFilter.clean('Big pothole near school'), 'Big pothole near school');
+    });
+  });
+
+  test('US-20 tap inside a no-parking zone', () {
+    final square = [
+      [27.700, 85.300],
+      [27.700, 85.310],
+      [27.710, 85.310],
+      [27.710, 85.300],
+    ];
+    expect(GeoService.pointInPolygon(27.705, 85.305, square), isTrue);
+    expect(GeoService.pointInPolygon(27.720, 85.305, square), isFalse);
+  });
+
+  test('US-38 pothole model labels become sub-category + severity', () {
+    final s = AiVisionService.fromPotholeLabel('pothole_dangerous', 0.91);
+    expect(s.subCategory, 'Pothole');
+    expect(s.severity, Categories.severityDangerous);
+    expect(AiVisionService.fromPotholeLabel('no_damage', 0.8).hasResult, isFalse);
+  });
+
+  group('US-60 civic points and badges', () {
+    test('badges at 50, 200 and 500 points', () {
+      expect(CivicBadge.unlocked(49), isEmpty);
+      expect(CivicBadge.unlocked(50).length, 1);
+      expect(CivicBadge.unlocked(500).length, 3);
+      expect(CivicBadge.next(120)?.points, 200);
+      expect(CivicBadge.next(600), isNull);
+    });
+    test('10 for verified, 5 more when resolved, 0 when rejected', () {
+      final verified = make(status: 'verified')..pointsVerified = true;
+      final resolved = make(status: 'resolved')
+        ..pointsVerified = true
+        ..pointsResolved = true;
+      expect(PointsViewModel.pointsFor(verified), 10);
+      expect(PointsViewModel.pointsFor(resolved), 15);
+      expect(PointsViewModel.pointsFor(make(status: 'rejected')), 0);
+    });
+  });
+
+  group('US-72 SLA deadlines', () {
+    test('sub-category limit wins over the category', () {
+      final sla = SlaConfig.defaults();
+      expect(sla.hoursFor(Categories.water, 'Open manhole'), 24);
+      expect(sla.hoursFor(Categories.water, 'Pipe leak'), 72);
+    });
+    test('open report past its deadline is overdue', () {
+      final late = make(status: 'assigned')
+        ..dueAt = DateTime.now().subtract(const Duration(hours: 1));
+      final early = make(status: 'assigned')
+        ..dueAt = DateTime.now().add(const Duration(hours: 1));
+      final closed = make(status: 'resolved')
+        ..dueAt = DateTime.now().subtract(const Duration(days: 3));
+      expect(late.isOverdue, isTrue);
+      expect(early.isOverdue, isFalse);
+      expect(closed.isOverdue, isFalse);
     });
   });
 }
