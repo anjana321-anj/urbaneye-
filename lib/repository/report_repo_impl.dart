@@ -12,7 +12,9 @@ import 'package:urban_eye/model/user_model.dart';
 import 'package:urban_eye/repository/notification_repo.dart';
 import 'package:urban_eye/repository/report_repo.dart';
 import 'package:urban_eye/repository/routing_repo.dart';
+import 'package:urban_eye/repository/spam_repo.dart';
 import 'package:urban_eye/services/priority_service.dart';
+import 'package:urban_eye/services/profanity_filter.dart';
 import 'package:urban_eye/services/watermark_service.dart';
 
 class ReportRepoImpl implements ReportRepo {
@@ -20,8 +22,13 @@ class ReportRepoImpl implements ReportRepo {
   final FirebaseStorage storage = FirebaseStorage.instance;
   final RoutingRepo routingRepo;
   final NotificationRepo notificationRepo;
+  final SpamRepo spamRepo; // US-04 (Sprint 7)
 
-  ReportRepoImpl({required this.routingRepo, required this.notificationRepo});
+  ReportRepoImpl({
+    required this.routingRepo,
+    required this.notificationRepo,
+    required this.spamRepo,
+  });
 
   // ---------------- US-11 tracking ID ----------------
 
@@ -85,6 +92,9 @@ class ReportRepoImpl implements ReportRepo {
 
   @override
   Future<ReportModel> submitReport(ReportDraft draft, UserModel user) async {
+    // US-04.1 / 04.3: 10 reports per hour, blocked accounts cannot report
+    await spamRepo.checkCanSubmit(user.id);
+
     final docRef = firestore.collection(Collections.reports).doc();
     final trackingId = await generateTrackingId(draft.category);
     final mediaUrls = await _uploadMedia(docRef.id, draft, trackingId);
@@ -108,7 +118,7 @@ class ReportRepoImpl implements ReportRepo {
       trackingId: trackingId,
       category: draft.category,
       subCategory: draft.subCategory,
-      description: draft.description.trim(),
+      description: ProfanityFilter.clean(draft.description.trim()), // US-04.4
       mediaUrls: mediaUrls,
       mediaType: draft.video != null ? 'video' : 'photo',
       latitude: draft.latitude ?? AppRules.defaultLat,
@@ -233,7 +243,7 @@ class ReportRepoImpl implements ReportRepo {
       tx.update(ref, {
         // tracking ID stays the same (US-13)
         'subCategory': draft.subCategory,
-        'description': draft.description.trim(),
+        'description': ProfanityFilter.clean(draft.description.trim()), // US-04.4
         'latitude': draft.latitude ?? report.latitude,
         'longitude': draft.longitude ?? report.longitude,
         'address': draft.address,

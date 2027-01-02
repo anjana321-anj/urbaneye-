@@ -35,7 +35,10 @@ service cloud.firestore {
       allow read: if signedIn() && (request.auth.uid == uid || isStaff());
 
       // citizens register themselves; staff copy role + department from their invite
-      allow create: if signedIn() && request.auth.uid == uid && (
+      // US-04: nobody starts with flags or a block
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.get('isBlocked', false) == false
+        && request.resource.data.get('fakeCount', 0) == 0 && (
         request.resource.data.role == 'citizen' ||
         (request.auth.token.email != null
           && exists(/databases/$(database)/documents/staff/$(request.auth.token.email))
@@ -46,9 +49,12 @@ service cloud.firestore {
 
       allow update: if signedIn() && (
         // own profile: name, ward, FCM token - never role / department / status
-        (request.auth.uid == uid && !changed().hasAny(['role', 'department', 'isActive', 'wards', 'isDefaultAdmin']))
+        (request.auth.uid == uid && !changed().hasAny(['role', 'department', 'isActive', 'wards', 'isDefaultAdmin',
+            'fakeCount', 'flaggedForReview', 'isBlocked', 'blockReason']))
         || isSuper()
         || (isAdmin() && resource.data.role == 'field_worker' && resource.data.department == myDept())
+        // US-04.2 admins count fake reports and flag the account
+        || ((isAdmin() || isSuper()) && changed().hasOnly(['fakeCount', 'flaggedForReview']))
       );
       allow delete: if isSuper();
     }
@@ -74,6 +80,7 @@ service cloud.firestore {
       allow read: if signedIn();
 
       allow create: if hasProfile()
+        && me().get('isBlocked', false) != true            // US-04.3 blocked users
         && request.resource.data.reporterId == request.auth.uid
         && request.resource.data.status == 'submitted'
         && request.resource.data.isPublished == false;
@@ -134,6 +141,7 @@ service cloud.firestore {
         function parent() { return get(/databases/$(database)/documents/reports/$(id)).data; }
         allow read: if signedIn();
         allow create: if hasProfile()
+          && me().get('isBlocked', false) != true
           && parent().isPublished == true
           && request.resource.data.userId == request.auth.uid
           && request.resource.data.isHidden == false;
